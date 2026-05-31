@@ -8,7 +8,26 @@ import { FontProvider } from "@/context/font-provider";
 import { DirectionProvider } from "@/context/direction-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { useState, useEffect } from "react";
+import { usePublicConfig } from "@/hooks/use-public-config";
 import "@/i18n/config";
+
+function DevtoolGuard({ children }: { children: React.ReactNode }) {
+  const { publicConfig } = usePublicConfig();
+
+  useEffect(() => {
+    if (
+      process.env.NODE_ENV === "production" &&
+      publicConfig?.security?.disableDevtool === true
+    ) {
+      import("disable-devtool").then((mod) => {
+        const disableDevtool = mod.default || mod;
+        disableDevtool();
+      });
+    }
+  }, [publicConfig]);
+
+  return <>{children}</>;
+}
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -23,25 +42,18 @@ export function Providers({ children }: { children: React.ReactNode }) {
       })
   );
 
-  useEffect(() => {
-    if (process.env.NODE_ENV === "production") {
-      import("disable-devtool").then((mod) => {
-        const disableDevtool = mod.default || mod;
-        disableDevtool();
-      });
-    }
-  }, []);
-
   return (
     <ThemeProvider defaultTheme="system">
       <ThemeCustomizationProvider>
         <FontProvider>
           <DirectionProvider>
             <QueryClientProvider client={queryClient}>
-              <TooltipProvider>
-                {children}
-                <Toaster />
-              </TooltipProvider>
+              <DevtoolGuard>
+                <TooltipProvider>
+                  {children}
+                  <Toaster />
+                </TooltipProvider>
+              </DevtoolGuard>
             </QueryClientProvider>
           </DirectionProvider>
         </FontProvider>

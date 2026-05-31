@@ -20,6 +20,7 @@ const DEFAULTS = {
   logo: "",
   copyright: "",
   icp: "",
+  version: "",
   watermarkEnabled: true,
   watermarkType: "username",
   watermarkOpacity: 0.08,
@@ -69,6 +70,12 @@ export function SystemForm({ group }: { group: SysConfigGroup }) {
           label={f("icp")}
           value={values.icp}
           onChange={(v) => setField("icp", v)}
+        />
+        <FieldText
+          id="version"
+          label={t("system.config.f.version", "系统版本")}
+          value={values.version}
+          onChange={(v) => setField("version", v)}
         />
       </FormSection>
 

@@ -1,15 +1,24 @@
-import { Injectable, NotFoundException, BadRequestException } from "@nestjs/common";
+import { Injectable, BadRequestException, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "../../prisma/prisma.service";
 import { EmailService } from "../email/email.service";
 import { SmsService } from "../sms/sms.service";
+import { BaseCrudService } from "../../common/services/base-crud.service";
 
 @Injectable()
-export class NoticeService {
+export class NoticeService extends BaseCrudService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly emailService: EmailService,
     private readonly smsService: SmsService,
-  ) {}
+  ) {
+    super();
+  }
+
+  protected get delegate() {
+    return this.prisma.sysNotice;
+  }
+
+  protected readonly notFoundMessage = "通知公告不存在";
 
   async create(dto: any, userId: number) {
     const data = {
@@ -34,7 +43,7 @@ export class NoticeService {
     return record;
   }
 
-  async findAll(page: number, pageSize: number, query?: { title?: string; noticeType?: number; status?: number }) {
+  async findAll(query: { page?: number; pageSize?: number; title?: string; noticeType?: number; status?: number }) {
     const where: any = { deleted: 0 };
     if (query?.title) {
       where.title = { contains: query.title };
@@ -46,17 +55,12 @@ export class NoticeService {
       where.status = query.status;
     }
 
-    const [list, total] = await Promise.all([
-      this.prisma.sysNotice.findMany({
-        where,
-        skip: (page - 1) * pageSize,
-        take: pageSize,
-        orderBy: { createdAt: "desc" },
-      }),
-      this.prisma.sysNotice.count({ where }),
-    ]);
-
-    return { list, total };
+    return this.paginate({
+      where,
+      page: query.page,
+      pageSize: query.pageSize,
+      orderBy: { createdAt: "desc" },
+    });
   }
 
   async findOne(id: number) {
@@ -314,7 +318,13 @@ export class NoticeService {
       readTime: un.readTime,
     }));
 
-    return { list: items, total };
+    return {
+      items,
+      total,
+      page: query.page,
+      pageSize: query.pageSize,
+      totalPages: Math.ceil(total / query.pageSize),
+    };
   }
 
   async read(id: number, userId: number) {
@@ -363,7 +373,13 @@ export class NoticeService {
       }),
       this.prisma.sysNoticeSendLog.count({ where }),
     ]);
-    return { list, total };
+    return {
+      items: list,
+      total,
+      page,
+      pageSize,
+      totalPages: Math.ceil(total / pageSize),
+    };
   }
 
   // 重试发送通知（重新进行推送分发）

@@ -40,7 +40,6 @@ export function useConfigDraft<T extends Record<string, ConfigValue>>(
       // 后端保存后已使分组缓存失效；前端同步刷新相关查询。
       queryClient.invalidateQueries({ queryKey: ["sys-config"] })
       queryClient.invalidateQueries({ queryKey: ["public-config"] })
-      queryClient.invalidateQueries({ queryKey: ["status"] })
     },
     onError: (err: { response?: { data?: { message?: string } } }) =>
       toast.error(err?.response?.data?.message || t("common.updateFail")),

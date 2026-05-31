@@ -50,6 +50,15 @@ export class JobController {
     });
   }
 
+  // ================= 定时任务统计 =================
+
+  @Get("stats")
+  @RequirePermissions("monitor:job:list")
+  @ApiOperation({ summary: "Get job execution statistics" })
+  getStats() {
+    return this.jobService.getStats();
+  }
+
   // ================= 定时任务日志 =================
 
   @Get("log")

@@ -63,23 +63,63 @@ export class ApiAccessLogService {
 
   /** 获取统计摘要：总请求数、成功率、平均耗时 + 图表数据 */
   async stats() {
-    const [totalCount, successCount, avgResult, methodStats, topPaths, dailyStats] = await Promise.all([
+    // 1. 获取基本计数和平均值
+    const [totalCount, successCount, avgResult] = await Promise.all([
       this.prisma.sysApiAccessLog.count(),
       this.prisma.sysApiAccessLog.count({ where: { success: 1 } }),
       this.prisma.sysApiAccessLog.aggregate({ _avg: { costTime: true } }),
-      // 按请求方式分组统计
-      this.prisma.$queryRawUnsafe<{ method: string; count: number }[]>(
-        `SELECT method, COUNT(*)::int as count FROM monitor.sys_api_access_log GROUP BY method ORDER BY count DESC`
-      ),
-      // Top 10 路径
-      this.prisma.$queryRawUnsafe<{ api_path: string; count: number }[]>(
-        `SELECT api_path, COUNT(*)::int as count FROM monitor.sys_api_access_log GROUP BY api_path ORDER BY count DESC LIMIT 10`
-      ),
-      // 最近 7 天每日趋势
-      this.prisma.$queryRawUnsafe<{ date: string; count: number }[]>(
-        `SELECT TO_CHAR(start_time::date, 'YYYY-MM-DD') as date, COUNT(*)::int as count FROM monitor.sys_api_access_log WHERE start_time >= NOW() - INTERVAL '7 days' GROUP BY start_time::date ORDER BY date`
-      ),
     ]);
+
+    // 2. 利用 Prisma 官方支持的 groupBy 安全进行分组，自动处理驼峰列名和模式隔离，防范 SQL 注入和大小写错误
+    const methodStatsRaw = await this.prisma.sysApiAccessLog.groupBy({
+      by: ["method"],
+      _count: {
+        _all: true,
+      },
+      orderBy: {
+        _count: {
+          method: "desc",
+        },
+      },
+    });
+
+    const topPathsRaw = await this.prisma.sysApiAccessLog.groupBy({
+      by: ["apiPath"],
+      _count: {
+        _all: true,
+      },
+      orderBy: {
+        _count: {
+          apiPath: "desc",
+        },
+      },
+      take: 10,
+    });
+
+    // 3. 每日趋势中，因为涉及日期格式化转换，使用兼容大小写表名和列名的安全原生 SQL
+    const dailyStatsRaw = await this.prisma.$queryRawUnsafe<{ date: string; count: number }[]>(
+      `SELECT TO_CHAR("startTime"::date, 'YYYY-MM-DD') as date, COUNT(*)::int as count FROM "monitor"."SysApiAccessLog" WHERE "startTime" >= NOW() - INTERVAL '7 days' GROUP BY "startTime"::date ORDER BY date`
+    );
+
+    // 4. 将提取的数据映射和排序为前端需要的格式
+    const methodDistribution = methodStatsRaw
+      .map((item) => ({
+        name: item.method || "UNKNOWN",
+        value: Number(item._count._all),
+      }))
+      .sort((a, b) => b.value - a.value);
+
+    const topPaths = topPathsRaw
+      .map((item) => ({
+        name: item.apiPath || "UNKNOWN",
+        value: Number(item._count._all),
+      }))
+      .sort((a, b) => b.value - a.value);
+
+    const dailyTrend = dailyStatsRaw.map((item) => ({
+      date: item.date,
+      count: Number(item.count),
+    }));
 
     return {
       totalCount,
@@ -87,10 +127,9 @@ export class ApiAccessLogService {
       failCount: totalCount - successCount,
       successRate: totalCount > 0 ? Number(((successCount / totalCount) * 100).toFixed(2)) : 0,
       avgCostTime: Number(avgResult._avg.costTime || 0),
-      // 图表数据
-      methodDistribution: methodStats.map(m => ({ name: m.method, value: Number(m.count) })),
-      topPaths: topPaths.map(p => ({ name: p.api_path, value: Number(p.count) })),
-      dailyTrend: dailyStats.map(d => ({ date: d.date, count: Number(d.count) })),
+      methodDistribution,
+      topPaths,
+      dailyTrend,
     };
   }
 }

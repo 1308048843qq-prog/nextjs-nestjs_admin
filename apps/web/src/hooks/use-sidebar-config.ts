@@ -1,6 +1,5 @@
 import { useMemo } from 'react'
 import { useAuthStore } from '@/stores/auth-store'
-import { useStatus } from '@/hooks/use-status'
 import type { NavGroup, NavItem } from '@/components/layout/types'
 
 type SidebarSectionConfig = {
@@ -58,46 +57,19 @@ const URL_TO_CONFIG_MAP: Record<string, { section: string; module: string }> = {
   '/system-settings/site': { section: 'admin', module: 'setting' },
 }
 
-function parseSidebarConfig(value: string | null | undefined): SidebarModulesAdminConfig {
-  if (!value || value.trim() === '') return DEFAULT_SIDEBAR_MODULES
-  try {
-    const parsed = JSON.parse(value) as SidebarModulesAdminConfig
-    return mergeWithDefaultSidebarModules(parsed)
-  } catch {
-    return DEFAULT_SIDEBAR_MODULES
-  }
-}
-
-function parseUserSidebarConfig(value: string | null | undefined): SidebarModulesUserConfig {
-  if (!value || value.trim() === '') return null
-  try {
-    const parsed = JSON.parse(value) as SidebarModulesAdminConfig
-    if (!parsed || typeof parsed !== 'object') return null
-    return parsed
-  } catch {
-    return null
-  }
-}
-
-function isModuleEnabled(url: string, adminConfig: SidebarModulesAdminConfig, userConfig: SidebarModulesUserConfig): boolean {
+function isModuleEnabled(url: string, userConfig: SidebarModulesUserConfig): boolean {
   const mapping = URL_TO_CONFIG_MAP[url]
   if (!mapping) return true
-  const { section, module } = mapping
-  const adminSection = adminConfig[section]
-  const adminAllowed = Boolean(adminSection && adminSection.enabled && adminSection[module] === true)
-  if (!adminAllowed) return false
   if (!userConfig) return true
+  const { section, module } = mapping
   const userSection = userConfig[section]
   if (!userSection) return true
   if (userSection.enabled === false) return false
   return userSection[module] !== false
 }
 
-function isNavItemVisible(item: NavItem, adminConfig: SidebarModulesAdminConfig, userConfig: SidebarModulesUserConfig): boolean {
+function isNavItemVisible(item: NavItem, userConfig: SidebarModulesUserConfig): boolean {
   if ('type' in item && item.type === 'chat-presets') {
-    const adminChat = adminConfig.chat
-    const adminAllowed = Boolean(adminChat?.enabled && adminChat.chat === true)
-    if (!adminAllowed) return false
     if (!userConfig) return true
     const userChat = userConfig.chat
     if (!userChat) return true
@@ -106,40 +78,42 @@ function isNavItemVisible(item: NavItem, adminConfig: SidebarModulesAdminConfig,
   }
   if ('url' in item && item.url) {
     const configUrls = item.configUrls ?? [item.url]
-    return configUrls.some((url) => isModuleEnabled(url as string, adminConfig, userConfig))
+    return configUrls.some((url) => isModuleEnabled(url as string, userConfig))
   }
   if ('items' in item && item.items) {
-    return item.items.some((subItem) => isModuleEnabled(subItem.url as string, adminConfig, userConfig))
+    return item.items.some((subItem) => isModuleEnabled(subItem.url as string, userConfig))
   }
   return true
 }
 
-function filterNavItems(items: NavItem[], adminConfig: SidebarModulesAdminConfig, userConfig: SidebarModulesUserConfig): NavItem[] {
+function filterNavItems(items: NavItem[], userConfig: SidebarModulesUserConfig): NavItem[] {
   return items
     .map((item) => {
       if ('items' in item && item.items) {
         const filteredSubItems = item.items.filter((subItem) =>
-          isModuleEnabled(subItem.url as string, adminConfig, userConfig)
+          isModuleEnabled(subItem.url as string, userConfig)
         )
         return { ...item, items: filteredSubItems }
       }
       return item
     })
-    .filter((item) => isNavItemVisible(item, adminConfig, userConfig))
+    .filter((item) => isNavItemVisible(item, userConfig))
 }
 
 export function useSidebarConfig(navGroups: NavGroup[]): NavGroup[] {
-  const { status } = useStatus()
   const { auth } = useAuthStore()
-
-  const adminConfig = useMemo(
-    () => parseSidebarConfig(status?.SidebarModulesAdmin as string | null | undefined),
-    [status?.SidebarModulesAdmin]
-  )
 
   const userConfig = useMemo(() => {
     if (auth?.user?.permissions?.sidebar_settings === false) return null
-    return parseUserSidebarConfig(auth?.user?.sidebar_modules)
+    const raw = auth?.user?.sidebar_modules
+    if (!raw || String(raw).trim() === '') return null
+    try {
+      const parsed = JSON.parse(String(raw)) as SidebarModulesAdminConfig
+      if (!parsed || typeof parsed !== 'object') return null
+      return parsed
+    } catch {
+      return null
+    }
   }, [auth?.user?.permissions?.sidebar_settings, auth?.user?.sidebar_modules])
 
   const filteredNavGroups = useMemo(
@@ -147,10 +121,10 @@ export function useSidebarConfig(navGroups: NavGroup[]): NavGroup[] {
       navGroups
         .map((group) => ({
           ...group,
-          items: filterNavItems(group.items, adminConfig, userConfig),
+          items: filterNavItems(group.items, userConfig),
         }))
         .filter((group) => group.items.length > 0),
-    [navGroups, adminConfig, userConfig]
+    [navGroups, userConfig]
   )
 
   return filteredNavGroups

@@ -178,6 +178,7 @@ export class SystemConfigService implements OnModuleInit, OnModuleDestroy {
         footerHtml: system.footerHtml,
         icp: system.icp,
         copyright: system.copyright,
+        version: system.version || "v1.0.0",
       },
       login: {
         captchaEnabled: login.captchaEnabled,

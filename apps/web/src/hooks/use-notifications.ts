@@ -1,27 +1,16 @@
 import { useState, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { sysNoticeApi, getNotice } from '@/lib/api'
-import { useStatus } from '@/hooks/use-status'
+import { sysNoticeApi } from '@/lib/api'
+import { useSystemConfigStore } from '@/stores/system-config-store'
 
 export function useNotifications() {
   const [popoverOpen, setPopoverOpen] = useState(false)
   const [activeTab, setActiveTab] = useState<'notice' | 'announcements'>('notice')
 
-  // 检测是否已登录以防止401报错
   const hasToken = typeof window !== 'undefined' ? !!window.localStorage.getItem('token') : false
 
-  // 1. 获取全局广播（选项卡 1 "Notice"）
-  const {
-    data: noticeResponse,
-    isLoading: noticeLoading,
-    refetch: refetchNotice,
-  } = useQuery({
-    queryKey: ['notice'],
-    queryFn: getNotice,
-    staleTime: 1000 * 60 * 5,
-  })
+  const noticeText = useSystemConfigStore((s) => s.config.noticeText ?? '')
 
-  // 2. 获取个人收件箱列表（选项卡 2 "Timeline"）
   const {
     data: myNoticeRes,
     isLoading: myNoticeLoading,
@@ -32,7 +21,6 @@ export function useNotifications() {
     enabled: hasToken,
   })
 
-  // 3. 轮询未读数（实现红点伪实时更新）
   const {
     data: unreadRes,
     refetch: refetchUnreadCount,
@@ -40,18 +28,11 @@ export function useNotifications() {
     queryKey: ['unread-notice-count'],
     queryFn: () => sysNoticeApi.unreadCount(),
     enabled: hasToken,
-    refetchInterval: 15000, // 每15秒轮询一次
+    refetchInterval: 15000,
   })
 
-  const { status, loading: statusLoading } = useStatus()
-  
-  const noticeContent = noticeResponse?.success
-    ? (noticeResponse.data || '').trim()
-    : ''
-
-  // 转换站内信列表为 Timeline 格式数据
   const announcements = useMemo(() => {
-    const list = myNoticeRes?.list || myNoticeRes?.data?.list || []
+    const list = myNoticeRes?.items || myNoticeRes?.data?.items || []
     return list.map((item: any) => ({
       id: item.id,
       type: item.noticeType === 2 ? 'warning' : 'info',
@@ -101,9 +82,9 @@ export function useNotifications() {
   }
 
   return {
-    notice: noticeContent,
+    notice: noticeText,
     announcements,
-    loading: noticeLoading || myNoticeLoading || statusLoading,
+    loading: myNoticeLoading,
     unreadCount,
     popoverOpen,
     setPopoverOpen: handlePopoverOpenChange,
@@ -111,7 +92,6 @@ export function useNotifications() {
     setActiveTab: handleTabChange,
     openPopover: handleOpenPopover,
     closePopover: () => setPopoverOpen(false),
-    refetchNotice,
     refetchMyNotices,
   }
 }

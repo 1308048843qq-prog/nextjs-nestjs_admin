@@ -12,11 +12,13 @@ import { SmsStrategy } from "./strategies/sms.strategy";
 import { LoginAttemptService } from "./login-attempt.service";
 import { EmailModule } from "../sys/email/email.module";
 import { SmsModule } from "../sys/sms/sms.module";
+import { SysMenuModule } from "../sys/menu/menu.module";
 
 @Module({
   imports: [
     EmailModule,
     SmsModule,
+    SysMenuModule,
     PassportModule.register({ defaultStrategy: "jwt" }),
     JwtModule.registerAsync({
       useFactory: () => ({

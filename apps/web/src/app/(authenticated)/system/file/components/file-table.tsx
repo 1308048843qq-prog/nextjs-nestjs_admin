@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState, useEffect } from "react"
+import { useMemo, useState, useEffect, useCallback } from "react"
 import { useTranslation } from "react-i18next"
 import {
   ColumnDef,
@@ -262,7 +262,28 @@ export function FileTable({
     [t, queryParams.page, queryParams.pageSize, onDelete, onCopyLink, onRename, onPreview]
   )
 
-  const [rowSelection, setRowSelection] = useState<Record<string, boolean>>({})
+  // 将外部传入的 selectedIds 转换为 React Table 的 rowSelection 格式，作为单一数据源
+  const rowSelection = useMemo(() => {
+    const selection: Record<string, boolean> = {}
+    selectedIds.forEach((id) => {
+      selection[String(id)] = true
+    })
+    return selection
+  }, [selectedIds])
+
+  const handleRowSelectionChange = useCallback(
+    (updaterOrValue: any) => {
+      const newSelection =
+        typeof updaterOrValue === "function"
+          ? updaterOrValue(rowSelection)
+          : updaterOrValue
+      const ids = Object.keys(newSelection)
+        .filter((key) => newSelection[key])
+        .map(Number)
+      onSelectedIdsChange(ids)
+    },
+    [rowSelection, onSelectedIdsChange]
+  )
 
   const table = useReactTable({
     data: files,
@@ -273,24 +294,9 @@ export function FileTable({
     state: {
       rowSelection,
     },
-    onRowSelectionChange: setRowSelection,
+    onRowSelectionChange: handleRowSelectionChange,
     getRowId: (row) => String(row.id),
   })
-
-  // 同步多选 IDs
-  useEffect(() => {
-    const ids = Object.keys(rowSelection)
-      .filter((key) => rowSelection[key])
-      .map(Number)
-    onSelectedIdsChange(ids)
-  }, [rowSelection, onSelectedIdsChange])
-
-  // 清空选中
-  useEffect(() => {
-    if (selectedIds.length === 0 && Object.keys(rowSelection).length > 0) {
-      setRowSelection({})
-    }
-  }, [selectedIds, rowSelection])
 
   return (
     <TooltipProvider>

@@ -1,6 +1,5 @@
 // System Configuration
 export { useSystemConfig } from './use-system-config'
-export { useStatus } from './use-status'
 export { usePublicConfig } from './use-public-config'
 export { useNotifications } from './use-notifications'
 export { useTopNavLinks } from './use-top-nav-links'

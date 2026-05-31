@@ -9,6 +9,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel"
+import { useSystemConfig } from "@/hooks/use-system-config"
 import { Rocket, Code, Globe, Container } from "lucide-react"
 
 const BANNERS = [
@@ -43,6 +44,7 @@ const BANNERS = [
  */
 export function HeroCarousel() {
   const { t } = useTranslation()
+  const { systemName, siteDescription } = useSystemConfig()
 
   return (
     <Carousel
@@ -52,14 +54,17 @@ export function HeroCarousel() {
       <CarouselContent>
         {BANNERS.map((banner, idx) => {
           const Icon = banner.icon
+          const title = idx === 0 ? (systemName || t(banner.titleKey)) : t(banner.titleKey)
+          const desc = idx === 0 ? (siteDescription || t(banner.descKey)) : t(banner.descKey)
+
           return (
             <CarouselItem key={idx}>
               <Card className={`bg-gradient-to-r ${banner.gradient} border-0 text-white overflow-hidden`}>
                 <CardContent className="flex items-center gap-4 py-5 px-5">
                   <Icon className="h-12 w-12 shrink-0 opacity-80" />
                   <div className="min-w-0">
-                    <h3 className="text-base font-bold mb-0.5 truncate">{t(banner.titleKey)}</h3>
-                    <p className="text-xs opacity-90 line-clamp-2">{t(banner.descKey)}</p>
+                    <h3 className="text-base font-bold mb-0.5 truncate">{title}</h3>
+                    <p className="text-xs opacity-90 line-clamp-2">{desc}</p>
                   </div>
                 </CardContent>
               </Card>

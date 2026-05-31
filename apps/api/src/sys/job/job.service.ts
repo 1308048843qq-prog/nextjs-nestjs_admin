@@ -140,6 +140,60 @@ export class JobService implements OnModuleInit {
     return { success: true };
   }
 
+  // === 定时任务统计 ===
+
+  async getStats() {
+    // 1. 总体成功/失败计数
+    const [successCount, failCount] = await Promise.all([
+      this.prisma.sysJobLog.count({ where: { status: 0 } }),
+      this.prisma.sysJobLog.count({ where: { status: 1 } }),
+    ])
+
+    // 2. 最近 7 天每日执行趋势
+    const now = new Date()
+    const days: string[] = []
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(now)
+      d.setDate(d.getDate() - i)
+      days.push(d.toISOString().slice(0, 10))
+    }
+
+    const startDate = new Date(days[0] + "T00:00:00.000Z")
+    const endDate = new Date(days[6] + "T23:59:59.999Z")
+
+    const logs = await this.prisma.sysJobLog.findMany({
+      where: {
+        startTime: { gte: startDate, lte: endDate },
+      },
+      select: { startTime: true, status: true },
+    })
+
+    const dailyMap: Record<string, { success: number; fail: number }> = {}
+    for (const d of days) {
+      dailyMap[d] = { success: 0, fail: 0 }
+    }
+    for (const log of logs) {
+      const key = log.startTime.toISOString().slice(0, 10)
+      if (dailyMap[key]) {
+        if (log.status === 0) dailyMap[key].success++
+        else dailyMap[key].fail++
+      }
+    }
+
+    const dailyTrend = days.map((date) => ({
+      date,
+      success: dailyMap[date].success,
+      fail: dailyMap[date].fail,
+    }))
+
+    return {
+      total: successCount + failCount,
+      successCount,
+      failCount,
+      dailyTrend,
+    }
+  }
+
   // === 定时任务日志 ===
 
   async findJobLogs(

@@ -1,12 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useTranslation } from "react-i18next";
-import { useAuthStore } from "@/stores/auth-store";
+import { useAuthStore, type MenuTreeNode } from "@/stores/auth-store";
 import { api } from "@/lib/api";
 import { AuthenticatedLayout } from "@/components/layout/components/authenticated-layout";
 import { LoadingScreen } from "@/components/ui/loading-screen";
+
+/** Flatten menu tree into a Set of authorized paths. */
+function collectPaths(menus: MenuTreeNode[], out: Set<string>) {
+  for (const m of menus) {
+    if (m.path && m.path !== "#") out.add(m.path);
+    if (m.children) collectPaths(m.children, out);
+  }
+}
 
 let infoLoadedGlobal = false;
 
@@ -96,6 +104,16 @@ export default function AuthLayoutShell({
     }
   }
 
+  // Route guard: compute before any early returns (Rules of Hooks)
+  const allowedPaths = useMemo(() => {
+    const s = new Set<string>();
+    collectPaths(auth.menus, s);
+    return s;
+  }, [auth.menus]);
+
+  const isSuperAdmin = auth.user?.role === 100;
+  const isAllowed = isSuperAdmin || allowedPaths.has(pathname);
+
   if (!mounted) {
     return <LoadingScreen />;
   }
@@ -106,6 +124,17 @@ export default function AuthLayoutShell({
 
   if (!menusLoaded) {
     return <LoadingScreen text={t("common.loading")} />;
+  }
+
+  if (!isAllowed) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <div className="text-center space-y-2">
+          <h2 className="text-4xl font-bold">403</h2>
+          <p className="text-muted-foreground">{t("common.noPermission", "No Permission")}</p>
+        </div>
+      </div>
+    );
   }
 
   return <AuthenticatedLayout>{children}</AuthenticatedLayout>;

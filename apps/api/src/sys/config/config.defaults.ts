@@ -52,6 +52,7 @@ export const CONFIG_GROUPS: ConfigGroupDescriptor[] = [
       watermarkCustomText: "",
       notice: "",
       footerHtml: "",
+      version: "v1.0.0",
     },
   },
   {

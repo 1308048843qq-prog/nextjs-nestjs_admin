@@ -15,6 +15,7 @@ import { CryptoService } from "./crypto.service";
 import { PasswordStrategy } from "./strategies/password.strategy";
 import { SmsStrategy } from "./strategies/sms.strategy";
 import type { LoginStrategy } from "./strategies/login-strategy.interface";
+import { MenuService } from "../sys/menu/menu.service";
 
 @Injectable()
 export class AuthService {
@@ -35,6 +36,7 @@ export class AuthService {
     private emailService: EmailService,
     private smsService: SmsService,
     private cryptoService: CryptoService,
+    private menuService: MenuService,
   ) {
     this.strategies = new Map<string, LoginStrategy>();
     this.strategies.set("password", this.passwordStrategy);
@@ -91,6 +93,23 @@ export class AuthService {
       const user = await this.prisma.sysUser.findUnique({ where: { id: userId } });
       if (!user) throw new UnauthorizedException("用户不存在");
 
+      // 3.0.5 密码过期强制改密安全加固（非超级管理员生效）
+      const userRoles = await this.prisma.sysUserRole.findMany({
+        where: { userId: user.id },
+        include: { role: true },
+      });
+      const isSuper = userRoles.some((ur) => ur.role.code === "super_admin");
+      if (!isSuper) {
+        const passwordCfg = await this.systemConfig.getPassword();
+        if (passwordCfg?.expireDays && passwordCfg.expireDays > 0) {
+          const updateTime = user.updatedAt ? new Date(user.updatedAt).getTime() : new Date(user.createdAt).getTime();
+          const daysDiff = (Date.now() - updateTime) / (1000 * 60 * 60 * 24);
+          if (daysDiff > passwordCfg.expireDays) {
+            throw new UnauthorizedException("您的密码已超过设定有效期，为了您的账号安全，请前往重置/修改密码。");
+          }
+        }
+      }
+
       // 3.1 安全策略：单设备登录踢掉旧会话；按「记住我」选择令牌有效期。
       const security = await this.systemConfig.getSecurity();
       if (security.singleLogin) {
@@ -108,7 +127,7 @@ export class AuthService {
         ttlMinutes,
       );
 
-      await this.loginLogService.create({
+      await this.loginLogService.recordLogin({
         username: user.username,
         ipaddr: ip,
         browser,
@@ -120,7 +139,7 @@ export class AuthService {
       return result;
     } catch (error) {
       const identifier = params.username || params.phone || "unknown";
-      await this.loginLogService.create({
+      await this.loginLogService.recordLogin({
         username: String(identifier),
         ipaddr: ip,
         browser,
@@ -450,46 +469,7 @@ export class AuthService {
     ];
 
     const isSuperAdmin = roles.includes("super_admin");
-
-    let menus;
-    if (isSuperAdmin) {
-      menus = await this.prisma.sysMenu.findMany({
-        where: { status: 1, type: { in: [1, 2] } },
-        orderBy: { sort: "asc" },
-      });
-    } else {
-      const menuIds = [
-        ...new Set(
-          roleMenus
-            .filter((rm) => [1, 2].includes(rm.menu.type))
-            .map((rm) => rm.menuId),
-        ),
-      ];
-
-      const directMenus = await this.prisma.sysMenu.findMany({
-        where: { id: { in: menuIds }, status: 1 },
-      });
-
-      const allMenuIds = new Set(menuIds);
-      for (const menu of directMenus) {
-        let parentId = menu.parentId;
-        while (parentId) {
-          allMenuIds.add(parentId);
-          const parent = await this.prisma.sysMenu.findUnique({
-            where: { id: parentId },
-            select: { parentId: true },
-          });
-          parentId = parent?.parentId ?? null;
-        }
-      }
-
-      menus = await this.prisma.sysMenu.findMany({
-        where: { id: { in: [...allMenuIds] }, status: 1, type: { in: [1, 2] } },
-        orderBy: { sort: "asc" },
-      });
-    }
-
-    const menuTree = this.buildTree(menus);
+    const menuTree = await this.menuService.getUserMenuTree(roleIds, isSuperAdmin);
 
     return {
       user: {
@@ -530,44 +510,5 @@ export class AuthService {
     else if (ua.includes("curl")) browser = "curl";
 
     return { browser, os };
-  }
-
-  private buildTree(
-    menus: Array<{
-      id: number;
-      parentId: number | null;
-      name: string;
-      title: string;
-      type: number;
-      path: string | null;
-      component: string | null;
-      permission: string | null;
-      icon: string | null;
-      sort: number;
-      visible: number;
-      status: number;
-      isFrame: number;
-    }>,
-    parentId: number | null = null,
-  ): any[] {
-    return menus
-      .filter((m) => m.parentId === parentId)
-      .sort((a, b) => a.sort - b.sort)
-      .map((m) => ({
-        id: m.id,
-        parentId: m.parentId,
-        name: m.name,
-        title: m.title,
-        type: m.type,
-        path: m.path,
-        component: m.component,
-        permission: m.permission,
-        icon: m.icon,
-        sort: m.sort,
-        visible: m.visible,
-        status: m.status,
-        isFrame: m.isFrame,
-        children: this.buildTree(menus, m.id),
-      }));
   }
 }

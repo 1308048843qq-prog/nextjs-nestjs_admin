@@ -25,7 +25,9 @@ export interface CacheInfo {
     redis_version?: string
     uptime_in_seconds?: string | number
     connected_clients?: string | number
+    used_memory?: string | number
     used_memory_human?: string
+    maxmemory?: string | number
     maxmemory_human?: string
     used_memory_peak_human?: string
     mem_fragmentation_ratio?: string | number

@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState, useEffect } from "react"
+import { useMemo, useState, useEffect, useCallback } from "react"
 import { useTranslation } from "react-i18next"
 import {
   ColumnDef,
@@ -270,8 +270,28 @@ export function UserTable({
     [t, queryParams.page, queryParams.pageSize, onEdit, onResetPwd, onDelete, onStatusChange, onApprove, onReject, onQuitChange]
   )
 
-  // 借助 React State 实现行选
-  const [rowSelection, setRowSelection] = useState<Record<string, boolean>>({})
+  // 将外部传入的 selectedIds 转换为 React Table 的 rowSelection 格式，作为单一数据源
+  const rowSelection = useMemo(() => {
+    const selection: Record<string, boolean> = {}
+    selectedIds.forEach((id) => {
+      selection[String(id)] = true
+    })
+    return selection
+  }, [selectedIds])
+
+  const handleRowSelectionChange = useCallback(
+    (updaterOrValue: any) => {
+      const newSelection =
+        typeof updaterOrValue === "function"
+          ? updaterOrValue(rowSelection)
+          : updaterOrValue
+      const ids = Object.keys(newSelection)
+        .filter((key) => newSelection[key])
+        .map(Number)
+      onSelectedIdsChange(ids)
+    },
+    [rowSelection, onSelectedIdsChange]
+  )
 
   const table = useReactTable<UserRow>({
     data: users,
@@ -282,24 +302,9 @@ export function UserTable({
     state: {
       rowSelection,
     },
-    onRowSelectionChange: setRowSelection,
+    onRowSelectionChange: handleRowSelectionChange,
     getRowId: (row) => String(row.id),
   })
-
-  // 当行选变化时，实时回调同步到父组件
-  useEffect(() => {
-    const ids = Object.keys(rowSelection)
-      .filter((key) => rowSelection[key])
-      .map(Number)
-    onSelectedIdsChange(ids)
-  }, [rowSelection, onSelectedIdsChange])
-
-  // 当外部选中的 IDs 被清空时，同步清空内部行选
-  useEffect(() => {
-    if (selectedIds.length === 0 && Object.keys(rowSelection).length > 0) {
-      setRowSelection({})
-    }
-  }, [selectedIds, rowSelection])
 
   const totalPages = Math.ceil(total / (queryParams.pageSize || 10))
 

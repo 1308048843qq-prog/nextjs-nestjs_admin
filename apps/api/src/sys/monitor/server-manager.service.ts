@@ -1,33 +1,37 @@
-import { Injectable, NotFoundException, BadRequestException } from "@nestjs/common";
+import { Injectable, BadRequestException } from "@nestjs/common";
 import { PrismaService } from "../../prisma/prisma.service";
 import { CreateServerDto } from "./dto/create-server.dto";
 import { UpdateServerDto } from "./dto/update-server.dto";
 import * as net from "node:net";
+import { BaseCrudService } from "../../common/services/base-crud.service";
 
 @Injectable()
-export class ServerManagerService {
-  constructor(private readonly prisma: PrismaService) {}
+export class ServerManagerService extends BaseCrudService {
+  constructor(private readonly prisma: PrismaService) {
+    super();
+  }
 
-  async findAll(page = 1, pageSize = 10, name?: string, host?: string) {
+  protected get delegate() {
+    return this.prisma.sysServer;
+  }
+
+  protected readonly notFoundMessage = "未找到对应的服务器配置";
+
+  async findAll(query: { page?: number; pageSize?: number; name?: string; host?: string }) {
     const where: any = {};
-    if (name) {
-      where.name = { contains: name };
+    if (query?.name) {
+      where.name = { contains: query.name };
     }
-    if (host) {
-      where.host = { contains: host };
+    if (query?.host) {
+      where.host = { contains: query.host };
     }
 
-    const [list, total] = await Promise.all([
-      this.prisma.sysServer.findMany({
-        where,
-        skip: (page - 1) * pageSize,
-        take: pageSize,
-        orderBy: { sort: "asc" },
-      }),
-      this.prisma.sysServer.count({ where }),
-    ]);
-
-    return { list, total };
+    return this.paginate({
+      where,
+      page: query.page,
+      pageSize: query.pageSize,
+      orderBy: { sort: "asc" },
+    });
   }
 
   async findAllSimple() {
@@ -37,13 +41,7 @@ export class ServerManagerService {
   }
 
   async findOne(id: number) {
-    const server = await this.prisma.sysServer.findUnique({
-      where: { id },
-    });
-    if (!server) {
-      throw new NotFoundException("未找到对应的服务器配置");
-    }
-    return server;
+    return this.findOneOrThrow(id);
   }
 
   async create(dto: CreateServerDto) {

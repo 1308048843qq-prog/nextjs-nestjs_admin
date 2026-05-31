@@ -114,7 +114,7 @@ export default function NoticeManagementPage() {
     },
   })
 
-  const items: SysNotice[] = result?.list || result?.data?.list || []
+  const items: SysNotice[] = result?.items || result?.data?.items || []
   const total = result?.total || result?.data?.total || 0
 
   // 2. 获取用于选择的部门列表和用户列表（当选择特定对象时使用）
@@ -190,7 +190,7 @@ export default function NoticeManagementPage() {
     },
     enabled: !!selectedLogsNotice && logsDialogOpen,
   })
-  const logsList = logsResult?.list || logsResult?.data?.list || []
+  const logsList = logsResult?.items || logsResult?.data?.items || []
   const logsTotal = logsResult?.total || logsResult?.data?.total || 0
 
   const retryMutation = useMutation({

@@ -86,7 +86,7 @@ export class ChatService {
       this.prisma.sysChatMessage.count({ where }),
     ]);
 
-    return { list, total };
+    return { items: list, total };
   }
 
   async getGroupHistory(userId: number, groupId: number, page: number, pageSize: number) {
@@ -104,7 +104,7 @@ export class ChatService {
       this.prisma.sysChatGroupMessage.count({ where }),
     ]);
 
-    return { list, total };
+    return { items: list, total };
   }
 
   async savePrivateMessage(senderId: number, receiverId: number, content: string, msgType = 1) {

@@ -1,23 +1,6 @@
-﻿import { create } from 'zustand'
+import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { DEFAULT_SYSTEM_NAME, DEFAULT_LOGO } from '@/lib/constants'
-
-export type CurrencyDisplayType = 'USD' | 'CNY' | 'TOKENS' | 'CUSTOM'
-
-export interface CurrencyConfig {
-  /** Whether to render quota values as currency instead of raw units */
-  displayInCurrency: boolean
-  /** Currency presentation strategy configured by the admin */
-  quotaDisplayType: CurrencyDisplayType
-  /** Number of quota units that equal one USD */
-  quotaPerUnit: number
-  /** Exchange rate from USD to the configured local currency */
-  usdExchangeRate: number
-  /** Custom currency symbol configured by the admin (used when type === CUSTOM) */
-  customCurrencySymbol: string
-  /** Exchange rate from USD to the custom currency (used when type === CUSTOM) */
-  customCurrencyExchangeRate: number
-}
+import { DEFAULT_SYSTEM_NAME, DEFAULT_LOGO, DEFAULT_SYSTEM_VERSION } from '@/lib/constants'
 
 /** 水印配置（来自系统设置组，经 /sys/config/public 下发）。 */
 export interface WatermarkConfig {
@@ -46,26 +29,15 @@ export interface RegisterConfig {
 export interface SystemConfig {
   systemName: string
   logo: string
+  systemVersion?: string
   footerHtml?: string
   siteDescription?: string
   icp?: string
   copyright?: string
   noticeText?: string
-  demoSiteEnabled?: boolean
-  displayTokenStatEnabled?: boolean
-  currency: CurrencyConfig
   watermark: WatermarkConfig
   login: LoginConfig
   register: RegisterConfig
-}
-
-export const DEFAULT_CURRENCY_CONFIG: CurrencyConfig = {
-  displayInCurrency: true,
-  quotaDisplayType: 'USD',
-  quotaPerUnit: 500000,
-  usdExchangeRate: 1,
-  customCurrencySymbol: '¤',
-  customCurrencyExchangeRate: 1,
 }
 
 export const DEFAULT_WATERMARK_CONFIG: WatermarkConfig = {
@@ -107,7 +79,7 @@ export const useSystemConfigStore = create<SystemConfigState>()(
       config: {
         systemName: DEFAULT_SYSTEM_NAME,
         logo: DEFAULT_LOGO,
-        currency: { ...DEFAULT_CURRENCY_CONFIG },
+        systemVersion: DEFAULT_SYSTEM_VERSION,
         watermark: { ...DEFAULT_WATERMARK_CONFIG },
         login: { ...DEFAULT_LOGIN_CONFIG },
         register: { ...DEFAULT_REGISTER_CONFIG },
@@ -119,10 +91,6 @@ export const useSystemConfigStore = create<SystemConfigState>()(
           config: {
             ...state.config,
             ...newConfig,
-            currency: {
-              ...state.config.currency,
-              ...(newConfig.currency ?? {}),
-            },
             watermark: {
               ...state.config.watermark,
               ...(newConfig.watermark ?? {}),
@@ -156,7 +124,6 @@ export const useSystemConfigStore = create<SystemConfigState>()(
           config: {
             ...current.config,
             ...pc,
-            currency: { ...current.config.currency, ...(pc.currency ?? {}) },
             watermark: { ...current.config.watermark, ...(pc.watermark ?? {}) },
             login: { ...current.config.login, ...(pc.login ?? {}) },
             register: { ...current.config.register, ...(pc.register ?? {}) },

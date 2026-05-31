@@ -8,6 +8,8 @@ import {
   type Node,
   type Edge,
   type NodeTypes,
+  Handle,
+  Position,
 } from "@xyflow/react"
 import "@xyflow/react/dist/style.css"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -26,8 +28,13 @@ interface LayerNodeProps {
 function LayerNode({ data }: LayerNodeProps) {
   return (
     <div
-      className={`rounded-xl border-2 px-4 py-3 min-w-[200px] ${data.color}`}
+      className={`rounded-xl border-2 px-4 py-3 min-w-[200px] relative ${data.color}`}
     >
+      <Handle
+        type="target"
+        position={Position.Top}
+        className="!w-0 !h-0 opacity-0 pointer-events-none"
+      />
       <div className="text-[11px] font-semibold uppercase tracking-wider mb-1.5 opacity-60">
         {data.label}
       </div>
@@ -44,6 +51,11 @@ function LayerNode({ data }: LayerNodeProps) {
           </span>
         ))}
       </div>
+      <Handle
+        type="source"
+        position={Position.Bottom}
+        className="!w-0 !h-0 opacity-0 pointer-events-none"
+      />
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException, BadRequestException } from "@nestjs/common";
 import { PrismaService } from "../../prisma/prisma.service";
+import { RequestContext } from "../../common/context/request-context";
 import { CreateDictDataDto } from "./dto/create-dict-data.dto";
 import { UpdateDictDataDto } from "./dto/update-dict-data.dto";
 
@@ -10,6 +11,15 @@ export class DictDataService {
   async findAll(dictTypeId?: number, label?: string, status?: number) {
     const where: any = {};
     if (dictTypeId !== undefined) {
+      // 级联防越权校验：校验对应的字典类型在当前租户下是否存在且已被授权
+      const typeExists = await this.prisma.sysDictType.findUnique({
+        where: { id: dictTypeId },
+      });
+      if (!typeExists) {
+        throw new BadRequestException(
+          `Dict type '${dictTypeId}' does not exist or unauthorized.`,
+        );
+      }
       where.dictTypeId = dictTypeId;
     }
     if (label) {
@@ -27,15 +37,33 @@ export class DictDataService {
 
   // 公共接口：按字典类型编码（如 sys_user_sex）取启用的字典值，通过关联过滤
   async findByType(typeCode: string) {
+    // 级联租户拦截：首先根据当前租户上下文查询出有权读取的 SysDictType
+    const typeExists = await this.prisma.sysDictType.findFirst({
+      where: { dictType: typeCode },
+    });
+    if (!typeExists) {
+      return []; // 若字典类型不存在或属于其它租户，优雅进行直接熔断，防御级联穿透越权
+    }
+
     return this.prisma.sysDictData.findMany({
-      where: { type: { dictType: typeCode }, status: 1 },
+      where: { dictTypeId: typeExists.id, status: 1 },
       orderBy: [{ sort: "asc" }, { id: "asc" }],
     });
   }
 
   async findOne(id: number) {
-    const dictData = await this.prisma.sysDictData.findUnique({ where: { id } });
+    const dictData = await this.prisma.sysDictData.findUnique({
+      where: { id },
+      include: { type: true },
+    });
     if (!dictData) throw new NotFoundException("Dict data not found");
+
+    // 多租户级联鉴权校验：如果处于 Web 上下文，强力校验其绑定的 SysDictType 租户归属
+    const ctx = RequestContext.get();
+    if (ctx && !ctx.isSuperAdmin && ctx.userId !== 0 && dictData.type?.tenantId !== ctx.tenantId) {
+      throw new NotFoundException("Dict data not found");
+    }
+
     return dictData;
   }
 
@@ -78,3 +106,4 @@ export class DictDataService {
     return this.prisma.sysDictData.delete({ where: { id } });
   }
 }
+

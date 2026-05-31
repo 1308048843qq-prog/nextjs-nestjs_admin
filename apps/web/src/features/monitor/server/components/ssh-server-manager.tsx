@@ -158,7 +158,7 @@ export function SshServerManager() {
     },
   })
 
-  const items = result?.list || result?.data?.list || []
+  const items = result?.items || result?.data?.items || []
   const total = result?.total || result?.data?.total || 0
 
   // 2. Mutations

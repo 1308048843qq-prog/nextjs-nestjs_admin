@@ -83,7 +83,7 @@ export class NoticeController {
     const ps = Number(pageSize) || 10;
     const nt = noticeType !== undefined && noticeType !== "" ? Number(noticeType) : undefined;
     const s = status !== undefined && status !== "" ? Number(status) : undefined;
-    return this.service.findAll(p, ps, { title, noticeType: nt, status: s });
+    return this.service.findAll({ page: p, pageSize: ps, title, noticeType: nt, status: s });
   }
 
   @Get(":id")

@@ -46,6 +46,8 @@ export const sysServerManagerApi = {
 
 // 定时任务（含调度日志）
 export const sysJobApi = {
+  stats: () =>
+    api.get('/api/sys/job/stats').then(unwrap),
   list: (params?: Record<string, unknown>) =>
     api.get('/api/sys/job', { params }).then(unwrap),
   get: (id: number) =>

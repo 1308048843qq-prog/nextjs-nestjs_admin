@@ -1,8 +1,9 @@
 import Link from 'next/link'
+import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
-import { useStatus } from '@/hooks/use-status'
 import { useSystemConfig } from '@/hooks/use-system-config'
+import { DEFAULT_SYSTEM_VERSION } from '@/lib/constants'
 import {
   SidebarMenu,
   SidebarMenuButton,
@@ -28,14 +29,43 @@ type SystemBrandProps = {
  */
 export function SystemBrand(props: SystemBrandProps) {
   const { t } = useTranslation()
-  const { status } = useStatus()
-  const { logo } = useSystemConfig()
+  const { logo, systemName, systemVersion } = useSystemConfig()
+  const [logoError, setLogoError] = useState(false)
+
+  useEffect(() => {
+    setLogoError(false)
+  }, [logo])
 
   const variant = props.variant ?? 'sidebar'
-  const name = String(status?.system_name || props.defaultName || 'alanbulan-admin')
-  const version = String(
-    status?.version || props.defaultVersion || 'v1.0.0'
-  )
+  const name = String(systemName || props.defaultName || 'alanbulan-admin')
+  const version = String(props.defaultVersion || systemVersion || DEFAULT_SYSTEM_VERSION)
+
+  const isFallback = !logo || logoError
+  const firstChar = name.charAt(0).toUpperCase()
+
+  const renderLogo = (roundedClass: string) => {
+    if (isFallback) {
+      return (
+        <div
+          className={cn(
+            'bg-primary text-primary-foreground flex size-full items-center justify-center font-bold select-none',
+            'bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 text-[11px]',
+            roundedClass
+          )}
+        >
+          {firstChar}
+        </div>
+      )
+    }
+    return (
+      <img
+        src={logo}
+        alt={t('Logo')}
+        onError={() => setLogoError(true)}
+        className={cn('size-full object-cover', roundedClass)}
+      />
+    )
+  }
 
   if (variant === 'inline') {
     return (
@@ -48,11 +78,7 @@ export function SystemBrand(props: SystemBrandProps) {
         )}
       >
         <div className='flex size-5 items-center justify-center overflow-hidden rounded-md'>
-          <img
-            src={logo}
-            alt={t('Logo')}
-            className='size-full rounded-md object-cover'
-          />
+          {renderLogo('rounded-md')}
         </div>
         <span className='max-w-[12rem] truncate'>{name}</span>
       </Link>
@@ -68,11 +94,7 @@ export function SystemBrand(props: SystemBrandProps) {
           render={<div />}
         >
           <div className='flex aspect-square size-8 items-center justify-center overflow-hidden rounded-lg'>
-            <img
-              src={logo}
-              alt={t('Logo')}
-              className='size-full rounded-lg object-cover'
-            />
+            {renderLogo('rounded-lg')}
           </div>
           <div className='grid flex-1 text-start text-sm leading-tight group-data-[collapsible=icon]:hidden'>
             <span className='truncate font-semibold'>{name}</span>

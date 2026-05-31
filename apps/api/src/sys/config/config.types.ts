@@ -27,6 +27,7 @@ export interface SystemConfigValues {
   watermarkCustomText: string;
   notice: string;
   footerHtml: string;
+  version: string;
 }
 
 /** register —— 注册策略 */
@@ -204,6 +205,7 @@ export interface PublicConfig {
     footerHtml: string;
     icp: string;
     copyright: string;
+    version: string;
   };
   login: {
     captchaEnabled: boolean;

@@ -262,6 +262,7 @@
       "submit": "Submit",
       "view": "View"
     },
+    "all": "",
     "cannotUndo": "This action cannot be undone.",
     "confirmDelete": "Are you sure you want to delete?",
     "confirmDeleteTitle": "Confirm Deletion",
@@ -284,11 +285,13 @@
     "name": "Name",
     "nextPage": "Next",
     "noData": "No data",
+    "noPermission": "No Permission",
     "operation": "Actions",
     "optional": "Optional",
     "pageInfo": "Page {{page}}/{{totalPages}}, {{total}} total",
     "pageSizeLabel": "rows/page",
     "prevPage": "Previous",
+    "profile": "Profile",
     "remark": "Remark",
     "required": "This field is required",
     "saveSuccess": "Saved successfully",
@@ -307,6 +310,8 @@
       "success": "Success"
     },
     "statusLabel": "Status",
+    "systemSettings": "System Settings",
+    "to": "to",
     "total": "{{total}} total",
     "totalRecords": "{{total}} records total",
     "updateFail": "Update failed",
@@ -320,6 +325,7 @@
   "dashboard": {
     "activeNow": "Active Now",
     "analytics": "Analytics",
+    "architecture": "Architecture",
     "banner": {
       "docker": "One-Click Deploy",
       "dockerDesc": "Docker containerized deployment, ready to use",
@@ -330,7 +336,6 @@
       "techStack": "Advanced Tech Stack",
       "techStackDesc": "React 19 + NestJS 11 + Prisma 7 + PostgreSQL"
     },
-    "architecture": "Architecture",
     "changelog": "Changelog",
     "greeting": {
       "afternoon": "Good afternoon",
@@ -415,6 +420,34 @@
     "user": "Users"
   },
   "monitor": {
+    "accessLog": {
+      "avgCostTime": "Avg Cost Time",
+      "clean": "Clear Logs",
+      "cleanConfirm": "Clear all API access logs? This action cannot be undone.",
+      "cleanSuccess": "Access logs cleared",
+      "dailyTrend": "Daily Request Trend",
+      "failCount": "Failed",
+      "fields": {
+        "apiPath": "API Path",
+        "costTime": "Cost Time",
+        "ip": "IP",
+        "method": "Method",
+        "requestTime": "Request Time",
+        "result": "Result",
+        "statusCode": "Status Code",
+        "timeRange": "Time Range"
+      },
+      "methodDistribution": "Method Distribution",
+      "placeholder": {
+        "apiPath": "Search API path"
+      },
+      "requestCount": "Requests",
+      "statusFail": "Fail",
+      "statusOk": "Success",
+      "successRate": "Success Rate",
+      "topPaths": "Top 10 Paths",
+      "totalRequests": "Total Requests"
+    },
     "cache": {
       "actions": {
         "clearKey": "Clear Key"
@@ -428,10 +461,12 @@
       "keyspaceMisses": "Keyspace Misses",
       "memoryPeak": "Memory Peak",
       "memoryUsed": "Memory Used",
+      "noData": "No cache data",
       "opsPerSec": "Ops Per Sec",
       "redisVersion": "Redis Version",
       "title": "Cache Monitor",
       "totalCommands": "Total Commands",
+      "unlimited": "Unlimited",
       "uptime": "Uptime"
     },
     "job": {
@@ -500,6 +535,11 @@
       "runConfirm": "Run this job once immediately?",
       "runFail": "Failed to trigger job",
       "runSuccess": "Job triggered to run once immediately.",
+      "stats": {
+        "ratio": "Execution Result Ratio",
+        "total": "Total Executions",
+        "trend": "Last 7 Days Trend"
+      },
       "status": {
         "0": "Paused",
         "1": "Running"
@@ -585,10 +625,12 @@
         "test": "Test Connection"
       },
       "arch": "Architecture",
+      "cacheKeysTitle": "Cache Keys Analysis",
       "cores": "Cores",
       "cpu": "CPU",
       "cpuModel": "CPU Model",
       "cpuUsage": "CPU Usage",
+      "dashboard": "Host & Memory Dashboard",
       "desc": "View server CPU, memory, disk and system information.",
       "disk": "Disk",
       "diskTotal": "Disk Total",
@@ -599,12 +641,19 @@
       "memoryFree": "Memory Free",
       "memoryTotal": "Memory Total",
       "memoryUsed": "Memory Used",
+      "noData": "No performance data",
       "nodeVersion": "Node Version",
       "platform": "Platform",
       "process": "Process",
       "processUptime": "Uptime",
-      "refresh": "Refresh",
+      "refresh": "Refresh Metrics",
+      "sshTitle": "Remote SSH Nodes Dashboard",
       "system": "System Info",
+      "tabs": {
+        "cacheKeys": "Cache Keys",
+        "metrics": "Metrics & Performance",
+        "ssh": "SSH Remote Servers"
+      },
       "title": "Server Monitor",
       "usage": "Usage"
     }
@@ -673,6 +722,42 @@
   "selected": "selected",
   "sources": "sources",
   "system": {
+    "chat": {
+      "announcement": "Announcement",
+      "confirm": {
+        "dissolveGroup": "Are you sure you want to dissolve this group chat? All messages and members will be cleared.",
+        "kickMember": "Are you sure you want to remove this member from the group?",
+        "quitGroup": "Are you sure you want to quit this group chat?",
+        "transferOwner": "Are you sure you want to transfer the group owner to this member? You will become a regular member."
+      },
+      "confirmInvite": "Confirm Invitation",
+      "dissolve": "Dissolve Group",
+      "groupName": "Group Name",
+      "invite": "Invite Members",
+      "inviteTitle": "Invite New Members",
+      "members": "Members",
+      "msg": {
+        "adminSuccess": "Admin role updated",
+        "dissolveFail": "Failed to dissolve group chat",
+        "dissolveSuccess": "Group chat dissolved",
+        "inviteFail": "Failed to send invitation",
+        "inviteSuccess": "Invitation sent successfully",
+        "memberRemoved": "Member removed successfully",
+        "muteSuccess": "Mute settings updated",
+        "ownerTransferred": "Group owner transferred successfully",
+        "quitFail": "Failed to quit group chat",
+        "quitSuccess": "Quit group chat successfully",
+        "removeFail": "Failed to remove member",
+        "transferFail": "Failed to transfer group owner",
+        "updateFail": "Failed to update group info",
+        "updateSuccess": "Group info updated successfully"
+      },
+      "noAnnouncement": "No announcement",
+      "noInviteable": "No other active users to invite in the system",
+      "quit": "Quit Group",
+      "settings": "Group Settings",
+      "settingsDesc": "View and manage group chat information and members."
+    },
     "config": {
       "actions": {
         "addTemplate": "Add Template",
@@ -766,6 +851,7 @@
         "username": "Username",
         "verifyEmail": "Verify Email",
         "verifyPhone": "Verify Phone",
+        "version": "系统版本",
         "watermarkCustomText": "Custom Watermark Text",
         "watermarkEnabled": "Enable Watermark",
         "watermarkOpacity": "Opacity",

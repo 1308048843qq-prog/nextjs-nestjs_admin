@@ -94,47 +94,47 @@ export function GroupSettingsDialog({
     mutationFn: (data: { name?: string; announcement?: string }) =>
       sysChatApi.updateGroup(groupId, data),
     onSuccess: () => {
-      toast.success(t("群信息更新成功"))
+      toast.success(t("system.chat.msg.updateSuccess"))
       queryClient.invalidateQueries({ queryKey: ["chat-rooms"] })
     },
-    onError: () => toast.error(t("更新失败")),
+    onError: () => toast.error(t("system.chat.msg.updateFail")),
   })
 
   const dissolveGroupMutation = useMutation({
     mutationFn: () => sysChatApi.dissolveGroup(groupId),
     onSuccess: () => {
-      toast.success(t("群聊已解散"))
+      toast.success(t("system.chat.msg.dissolveSuccess"))
       onOpenChange(false)
       onDissolved()
     },
-    onError: () => toast.error(t("解散失败")),
+    onError: () => toast.error(t("system.chat.msg.dissolveFail")),
   })
 
   const quitGroupMutation = useMutation({
     mutationFn: () => sysChatApi.quitGroup(groupId),
     onSuccess: () => {
-      toast.success(t("已退出群聊"))
+      toast.success(t("system.chat.msg.quitSuccess"))
       onOpenChange(false)
       onQuit()
     },
-    onError: () => toast.error(t("退出失败")),
+    onError: () => toast.error(t("system.chat.msg.quitFail")),
   })
 
   const kickMemberMutation = useMutation({
     mutationFn: (memberId: number) =>
       sysChatApi.removeGroupMember(groupId, memberId),
     onSuccess: () => {
-      toast.success(t("成员已移除"))
+      toast.success(t("system.chat.msg.memberRemoved"))
       refetchMembers()
     },
-    onError: () => toast.error(t("移除失败")),
+    onError: () => toast.error(t("system.chat.msg.removeFail")),
   })
 
   const muteMemberMutation = useMutation({
     mutationFn: ({ memberId, muted }: { memberId: number; muted: boolean }) =>
       sysChatApi.setGroupMuted(groupId, memberId, muted),
     onSuccess: () => {
-      toast.success(t("禁言设置已更新"))
+      toast.success(t("system.chat.msg.muteSuccess"))
       refetchMembers()
     },
   })
@@ -143,7 +143,7 @@ export function GroupSettingsDialog({
     mutationFn: ({ memberId, enable }: { memberId: number; enable: boolean }) =>
       sysChatApi.setGroupAdmin(groupId, memberId, enable),
     onSuccess: () => {
-      toast.success(t("管理员角色已更新"))
+      toast.success(t("system.chat.msg.adminSuccess"))
       refetchMembers()
     },
   })
@@ -152,23 +152,23 @@ export function GroupSettingsDialog({
     mutationFn: (newOwnerId: number) =>
       sysChatApi.transferGroupOwner(groupId, newOwnerId),
     onSuccess: () => {
-      toast.success(t("群主身份已转移"))
+      toast.success(t("system.chat.msg.ownerTransferred"))
       onOpenChange(false)
       onQuit() // 转移群主后，局部刷新聊天会话
     },
-    onError: () => toast.error(t("转移群主失败")),
+    onError: () => toast.error(t("system.chat.msg.transferFail")),
   })
 
   const inviteMembersMutation = useMutation({
     mutationFn: (memberIds: number[]) =>
       sysChatApi.addGroupMembers(groupId, memberIds),
     onSuccess: () => {
-      toast.success(t("邀请发送成功"))
+      toast.success(t("system.chat.msg.inviteSuccess"))
       setInviteOpen(false)
       setSelectedInviteIds([])
       refetchMembers()
     },
-    onError: () => toast.error(t("邀请失败")),
+    onError: () => toast.error(t("system.chat.msg.inviteFail")),
   })
 
   const handleSaveInfo = () => {
@@ -187,8 +187,8 @@ export function GroupSettingsDialog({
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="sm:max-w-[500px] max-h-[85vh] flex flex-col p-5">
           <DialogHeader className="shrink-0 border-b pb-3">
-            <DialogTitle>{t("群聊设置")}</DialogTitle>
-            <DialogDescription>{t("在此查看和管理群组信息及成员。")}</DialogDescription>
+            <DialogTitle>{t("system.chat.settings")}</DialogTitle>
+            <DialogDescription>{t("system.chat.settingsDesc")}</DialogDescription>
           </DialogHeader>
 
           <ScrollArea className="flex-grow pr-1 mt-2">
@@ -196,7 +196,7 @@ export function GroupSettingsDialog({
               {/* 群名称与群公告 */}
               <div className="space-y-3">
                 <div>
-                  <Label>{t("群聊名称")}</Label>
+                  <Label>{t("system.chat.groupName")}</Label>
                   <div className="flex gap-2 mt-1">
                     <Input
                       value={nameInput}
@@ -206,19 +206,19 @@ export function GroupSettingsDialog({
                     />
                     {isAdmin && (
                       <Button onClick={handleSaveInfo} size="sm" variant="outline">
-                        {t("保存")}
+                        {t("common.actions.save")}
                       </Button>
                     )}
                   </div>
                 </div>
                 <div>
-                  <Label>{t("群公告")}</Label>
+                  <Label>{t("system.chat.announcement")}</Label>
                   <Input
                     value={announceInput}
                     onChange={(e) => setAnnounceInput(e.target.value)}
                     disabled={!isAdmin}
                     className="mt-1 h-9"
-                    placeholder={t("暂无公告")}
+                    placeholder={t("system.chat.noAnnouncement")}
                   />
                 </div>
               </div>
@@ -226,11 +226,11 @@ export function GroupSettingsDialog({
               {/* 成员管理标题 */}
               <div className="flex items-center justify-between border-t pt-4">
                 <span className="text-sm font-semibold flex items-center gap-1.5">
-                  {t("群成员")} ({members.length})
+                  {t("system.chat.members")} ({members.length})
                 </span>
                 <Button size="sm" variant="outline" onClick={() => setInviteOpen(true)}>
                   <UserPlus className="h-4 w-4 mr-1.5 text-primary" />
-                  {t("邀请成员")}
+                  {t("system.chat.invite")}
                 </Button>
               </div>
 
@@ -314,7 +314,7 @@ export function GroupSettingsDialog({
                               size="icon"
                               className="h-7 w-7 text-yellow-600 hover:text-yellow-700"
                               onClick={() => {
-                                if (window.confirm(t("确定要将群主转移给该成员吗？之后您将变为普通群员。"))) {
+                                if (window.confirm(t("system.chat.confirm.transferOwner"))) {
                                   transferOwnerMutation.mutate(member.userId)
                                 }
                               }}
@@ -330,7 +330,7 @@ export function GroupSettingsDialog({
                               size="icon"
                               className="h-7 w-7 text-destructive hover:bg-destructive/10"
                               onClick={() => {
-                                if (window.confirm(t("确认要将该成员移除出群聊吗？"))) {
+                                if (window.confirm(t("system.chat.confirm.kickMember"))) {
                                   kickMemberMutation.mutate(member.userId)
                                 }
                               }}
@@ -353,30 +353,30 @@ export function GroupSettingsDialog({
                 variant="destructive"
                 className="w-full sm:w-auto"
                 onClick={() => {
-                  if (window.confirm(t("确定要解散该群聊吗？所有消息及成员都将被物理清除。"))) {
+                  if (window.confirm(t("system.chat.confirm.dissolveGroup"))) {
                     dissolveGroupMutation.mutate()
                   }
                 }}
               >
                 <Trash2 className="h-4 w-4 mr-1.5" />
-                {t("解散群聊")}
+                {t("system.chat.dissolve")}
               </Button>
             ) : (
               <Button
                 variant="destructive"
                 className="w-full sm:w-auto"
                 onClick={() => {
-                  if (window.confirm(t("确定退出该群聊吗？"))) {
+                  if (window.confirm(t("system.chat.confirm.quitGroup"))) {
                     quitGroupMutation.mutate()
                   }
                 }}
               >
                 <LogOut className="h-4 w-4 mr-1.5" />
-                {t("退出群聊")}
+                {t("system.chat.quit")}
               </Button>
             )}
             <Button variant="outline" onClick={() => onOpenChange(false)}>
-              {t("关闭")}
+              {t("common.actions.close")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -386,13 +386,13 @@ export function GroupSettingsDialog({
       <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
         <DialogContent className="sm:max-w-[400px] max-h-[70vh] flex flex-col p-4">
           <DialogHeader>
-            <DialogTitle>{t("邀请新成员入群")}</DialogTitle>
+            <DialogTitle>{t("system.chat.inviteTitle")}</DialogTitle>
           </DialogHeader>
 
           <ScrollArea className="flex-grow pr-1 my-2 border rounded-md p-2">
             {inviteableUsers.length === 0 ? (
               <div className="py-8 text-center text-muted-foreground text-sm">
-                {t("系统暂无可邀请的其它正常用户")}
+                {t("system.chat.noInviteable")}
               </div>
             ) : (
               <div className="space-y-3">
@@ -423,13 +423,13 @@ export function GroupSettingsDialog({
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setInviteOpen(false)}>
-              {t("取消")}
+              {t("common.actions.cancel")}
             </Button>
             <Button
               disabled={selectedInviteIds.length === 0 || inviteMembersMutation.isPending}
               onClick={() => inviteMembersMutation.mutate(selectedInviteIds)}
             >
-              {t("确认邀请")} ({selectedInviteIds.length})
+              {t("system.chat.confirmInvite")} ({selectedInviteIds.length})
             </Button>
           </DialogFooter>
         </DialogContent>

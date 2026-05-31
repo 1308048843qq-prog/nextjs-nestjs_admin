@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "../../prisma/prisma.service";
 import { SystemConfigService } from "./system-config.service";
-import { maskSecrets, preserveSecrets } from "./config.defaults";
+import { maskSecrets, preserveSecrets, CONFIG_DEFAULTS, deepMerge } from "./config.defaults";
 import type { JsonObject } from "./config.types";
 
 @Injectable()
@@ -15,11 +15,14 @@ export class ConfigService {
     const list = await this.prisma.sysConfigGroup.findMany({
       orderBy: [{ sort: "asc" }, { id: "asc" }],
     });
-    return list.map((item) => ({
-      ...item,
-      // GET 回显时密文掩码，避免私钥/密码经管理端泄露
-      configValues: maskSecrets(item.groupCode, this.safeParse(item.configValues)),
-    }));
+    return list.map((item) => {
+      const defaults = CONFIG_DEFAULTS[item.groupCode] ?? {};
+      const merged = deepMerge(defaults, this.safeParse(item.configValues));
+      return {
+        ...item,
+        configValues: maskSecrets(item.groupCode, merged),
+      };
+    });
   }
 
   async findByCode(groupCode: string) {
@@ -29,9 +32,11 @@ export class ConfigService {
     if (!item) {
       throw new NotFoundException(`Config group '${groupCode}' not found`);
     }
+    const defaults = CONFIG_DEFAULTS[groupCode] ?? {};
+    const merged = deepMerge(defaults, this.safeParse(item.configValues));
     return {
       ...item,
-      configValues: maskSecrets(groupCode, this.safeParse(item.configValues)),
+      configValues: maskSecrets(groupCode, merged),
     };
   }
 
@@ -72,9 +77,12 @@ export class ConfigService {
     // 让双层缓存失效（含跨实例广播）
     await this.systemConfig.invalidate(groupCode);
 
+    const defaults = CONFIG_DEFAULTS[groupCode] ?? {};
+    const finalMerged = deepMerge(defaults, this.safeParse(updated.configValues));
+
     return {
       ...updated,
-      configValues: maskSecrets(groupCode, this.safeParse(updated.configValues)),
+      configValues: maskSecrets(groupCode, finalMerged),
     };
   }
 

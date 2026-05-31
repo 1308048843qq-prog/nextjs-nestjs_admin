@@ -118,7 +118,7 @@ export default function ChatPage() {
     enabled: !!selectedRoom,
   })
 
-  const historyMessages: ChatMessage[] = historyData?.list || []
+  const historyMessages: ChatMessage[] = historyData?.items || []
 
   // 合并历史和实时消息
   const allMessages = useMemo(() => {

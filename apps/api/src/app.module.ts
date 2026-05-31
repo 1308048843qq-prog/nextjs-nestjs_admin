@@ -5,7 +5,6 @@ import { ScheduleModule } from "@nestjs/schedule";
 import { BullModule } from "@nestjs/bullmq";
 import { HealthController } from "./health/health.controller";
 import { HealthService } from "./health/health.service";
-import { AppController } from "./app.controller";
 import { PrismaModule } from "./prisma/prisma.module";
 import { AuthModule } from "./auth/auth.module";
 import { SysMenuModule } from "./sys/menu/menu.module";
@@ -72,7 +71,7 @@ import { ChatModule } from "./sys/chat/chat.module";
     ChatModule,
     ScheduleModule.forRoot(),
   ],
-  controllers: [HealthController, AppController],
+  controllers: [HealthController],
   providers: [
     HealthService,
     {

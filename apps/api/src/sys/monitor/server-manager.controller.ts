@@ -37,7 +37,7 @@ export class ServerManagerController {
   ) {
     const p = Number(page) || 1;
     const ps = Number(pageSize) || 10;
-    return this.service.findAll(p, ps, name, host);
+    return this.service.findAll({ page: p, pageSize: ps, name, host });
   }
 
   @Get("all")
