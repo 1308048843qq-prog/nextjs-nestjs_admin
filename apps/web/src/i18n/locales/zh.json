@@ -330,6 +330,7 @@
       "techStack": "先进技术栈",
       "techStackDesc": "React 19 + NestJS 11 + Prisma 7 + PostgreSQL"
     },
+    "architecture": "系统架构",
     "changelog": "更新日志",
     "greeting": {
       "afternoon": "下午好",
@@ -354,6 +355,18 @@
       "title": "系统信息",
       "version": "系统版本"
     },
+    "tech": {
+      "auth": "认证鉴权",
+      "backend": "后端框架",
+      "cache": "缓存",
+      "frontend": "前端框架",
+      "mq": "消息队列",
+      "orm": "ORM",
+      "realtime": "实时通讯",
+      "storage": "对象存储",
+      "ui": "UI 组件"
+    },
+    "techStack": "技术栈",
     "title": "仪表盘",
     "todayOperations": "今日操作",
     "totalDepts": "部门总数",

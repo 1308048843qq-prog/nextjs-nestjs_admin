@@ -330,6 +330,7 @@
       "techStack": "Advanced Tech Stack",
       "techStackDesc": "React 19 + NestJS 11 + Prisma 7 + PostgreSQL"
     },
+    "architecture": "Architecture",
     "changelog": "Changelog",
     "greeting": {
       "afternoon": "Good afternoon",
@@ -354,6 +355,18 @@
       "title": "System Info",
       "version": "Version"
     },
+    "tech": {
+      "auth": "Auth",
+      "backend": "Backend",
+      "cache": "Cache",
+      "frontend": "Frontend",
+      "mq": "Message Queue",
+      "orm": "ORM",
+      "realtime": "Realtime",
+      "storage": "Storage",
+      "ui": "UI Kit"
+    },
+    "techStack": "Tech Stack",
     "title": "Dashboard",
     "todayOperations": "Today's Operations",
     "totalDepts": "Total Departments",

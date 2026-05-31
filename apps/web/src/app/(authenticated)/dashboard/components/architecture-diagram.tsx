@@ -1,6 +1,7 @@
 "use client"
 
 import { memo, useMemo } from "react"
+import { useTranslation } from "react-i18next"
 import {
   ReactFlow,
   Background,
@@ -49,7 +50,7 @@ function LayerNode({ data }: LayerNodeProps) {
 
 const nodeTypes: NodeTypes = { layer: memo(LayerNode) as any }
 
-/* ── 架构数据 ────────────────────────────────────────────── */
+/* ── 架构数据（层名保持英文技术术语） ────────────────────── */
 
 function buildGraph() {
   const nodes: Node[] = [
@@ -124,9 +125,9 @@ function buildGraph() {
 
 /**
  * 系统架构图 — ReactFlow 分层可视化。
- * 层级：Client → API Gateway → Service → Data & Storage
  */
 export function ArchitectureDiagram() {
+  const { t } = useTranslation()
   const { nodes, edges } = useMemo(() => buildGraph(), [])
 
   return (
@@ -134,7 +135,7 @@ export function ArchitectureDiagram() {
       <CardHeader className="pb-2">
         <CardTitle className="text-base flex items-center gap-2">
           <Layers className="h-4 w-4" />
-          系统架构
+          {t("dashboard.architecture")}
         </CardTitle>
       </CardHeader>
       <CardContent>
