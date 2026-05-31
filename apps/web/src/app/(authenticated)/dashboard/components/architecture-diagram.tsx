@@ -58,63 +58,54 @@ function buildGraph() {
       type: "layer",
       position: { x: 0, y: 0 },
       data: {
-        label: "Client Layer",
+        label: "Client",
         color: "bg-sky-50 border-sky-300 text-sky-800",
         items: [
-          { name: "Next.js 16", badge: "SSR/SSG" },
+          { name: "Next.js 16" },
           { name: "React 19" },
-          { name: "Tailwind v4" },
           { name: "shadcn/ui" },
-          { name: "React Query" },
-          { name: "Zustand" },
         ],
       },
     },
     {
       id: "gateway",
       type: "layer",
-      position: { x: 0, y: 130 },
+      position: { x: 0, y: 80 },
       data: {
         label: "API Gateway",
         color: "bg-violet-50 border-violet-300 text-violet-800",
         items: [
           { name: "JWT Auth" },
           { name: "RSA 2048" },
-          { name: "Tenant Filter" },
-          { name: "Permission Guard" },
-          { name: "WebSocket" },
+          { name: "Tenant" },
         ],
       },
     },
     {
       id: "service",
       type: "layer",
-      position: { x: 0, y: 260 },
+      position: { x: 0, y: 160 },
       data: {
-        label: "Service Layer",
+        label: "Service",
         color: "bg-emerald-50 border-emerald-300 text-emerald-800",
         items: [
-          { name: "NestJS 11", badge: "TS 5" },
-          { name: "BullMQ" },
+          { name: "NestJS 11" },
           { name: "Prisma 7" },
-          { name: "Nodemailer" },
-          { name: "ssh2" },
-          { name: "ioredis" },
+          { name: "BullMQ" },
         ],
       },
     },
     {
       id: "data",
       type: "layer",
-      position: { x: 0, y: 390 },
+      position: { x: 0, y: 240 },
       data: {
         label: "Data & Storage",
         color: "bg-amber-50 border-amber-300 text-amber-800",
         items: [
           { name: "PostgreSQL" },
           { name: "Redis 7" },
-          { name: "S3 / OSS / MinIO" },
-          { name: "Local FS" },
+          { name: "S3/OSS" },
         ],
       },
     },
@@ -147,13 +138,13 @@ export function ArchitectureDiagram() {
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="h-[440px] rounded-lg border bg-muted/20">
+        <div className="h-[240px] rounded-lg border bg-muted/20">
           <ReactFlow
             nodes={nodes}
             edges={edges}
             nodeTypes={nodeTypes}
             fitView
-            fitViewOptions={{ padding: 0.15 }}
+            fitViewOptions={{ padding: 0.1 }}
             proOptions={{ hideAttribution: true }}
             nodesDraggable={false}
             nodesConnectable={false}

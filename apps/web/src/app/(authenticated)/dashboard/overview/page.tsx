@@ -50,10 +50,10 @@ export default function DashboardOverviewPage() {
           {/* ③ 快捷入口 — 全宽 3x3 */}
           <QuickLinks />
 
-          {/* ④ 更新日志 + 技术栈 + 架构图 */}
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.2fr] gap-4 items-start">
+          {/* ④ 更新日志 + (技术栈 | 架构图) 等高 */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <ChangelogTimeline />
-            <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-3">
               <SystemInfo />
               <ArchitectureDiagram />
             </div>

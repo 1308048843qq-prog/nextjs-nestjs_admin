@@ -1,4 +1,4 @@
-import { Injectable, BadRequestException } from "@nestjs/common";
+import { Injectable, BadRequestException, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "../../prisma/prisma.service";
 import { StorageService, type MulterFile } from "../../storage/storage.service";
 import { RequestContext } from "../../common/context/request-context";
