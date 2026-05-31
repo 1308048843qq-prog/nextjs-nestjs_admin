@@ -108,7 +108,7 @@ export default function FileConfigPage() {
     },
   })
 
-  const items: SysFileConfig[] = result?.list || result?.data?.list || []
+  const items: SysFileConfig[] = result?.items || result?.data?.items || []
   const total = result?.total || result?.data?.total || 0
 
   // Mutations

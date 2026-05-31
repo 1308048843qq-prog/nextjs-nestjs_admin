@@ -117,7 +117,7 @@ export default function FileManagementPage() {
     },
   })
 
-  const files: SysFile[] = filesResult?.list || filesResult?.data?.list || []
+  const files: SysFile[] = filesResult?.items || filesResult?.data?.items || []
   const total = filesResult?.total || filesResult?.data?.total || 0
 
   // 3. Mutations

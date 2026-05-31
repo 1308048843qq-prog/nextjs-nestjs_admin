@@ -67,7 +67,7 @@ export default function TenantManagementPage() {
     },
   })
 
-  const items: SysTenant[] = result?.list || result?.data?.list || []
+  const items: SysTenant[] = result?.items || result?.data?.items || []
   const total = result?.total || result?.data?.total || 0
 
   // Mutations

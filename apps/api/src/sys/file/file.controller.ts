@@ -65,7 +65,7 @@ export class FileController {
     const p = Number(page) || 1;
     const ps = Number(pageSize) || 10;
     const gId = groupId && groupId !== "" ? Number(groupId) : undefined;
-    return this.service.findAll(p, ps, { originalName, fileType, groupId: gId });
+    return this.service.findAll({ page: p, pageSize: ps, originalName, fileType, groupId: gId });
   }
 
   @Get("download/:id")

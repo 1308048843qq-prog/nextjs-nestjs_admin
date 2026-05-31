@@ -1,15 +1,24 @@
-import { Injectable, NotFoundException, BadRequestException } from "@nestjs/common";
+import { Injectable, BadRequestException } from "@nestjs/common";
 import { PrismaService } from "../../prisma/prisma.service";
 import { StorageService, type MulterFile } from "../../storage/storage.service";
 import { RequestContext } from "../../common/context/request-context";
 import { extname } from "node:path";
+import { BaseCrudService } from "../../common/services/base-crud.service";
 
 @Injectable()
-export class FileService {
+export class FileService extends BaseCrudService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly storage: StorageService,
-  ) {}
+  ) {
+    super();
+  }
+
+  protected get delegate() {
+    return this.prisma.sysFile;
+  }
+
+  protected readonly notFoundMessage = "文件不存在";
 
   async upload(file: MulterFile, groupId?: number) {
     const uploadResult = await this.storage.uploadFile(file, "uploads");
@@ -42,7 +51,7 @@ export class FileService {
     };
   }
 
-  async findAll(page: number, pageSize: number, query?: { originalName?: string; fileType?: string; groupId?: number }) {
+  async findAll(query: { page?: number; pageSize?: number; originalName?: string; fileType?: string; groupId?: number }) {
     const where: any = {};
     if (query?.originalName) {
       where.originalName = { contains: query.originalName };
@@ -78,32 +87,26 @@ export class FileService {
       where.groupId = query.groupId;
     }
 
-    const [list, total] = await Promise.all([
-      this.prisma.sysFile.findMany({
-        where,
-        skip: (page - 1) * pageSize,
-        take: pageSize,
-        orderBy: { createdAt: "desc" },
-      }),
-      this.prisma.sysFile.count({ where }),
-    ]);
+    const res = await this.paginate({
+      where,
+      page: query.page,
+      pageSize: query.pageSize,
+      orderBy: { createdAt: "desc" },
+    });
 
-    const formattedList = list.map((item) => ({
+    const formattedList = res.items.map((item) => ({
       ...item,
       fileSize: item.fileSize.toString(),
     }));
 
-    return { list: formattedList, total };
+    return {
+      ...res,
+      items: formattedList,
+    };
   }
 
   async findOne(id: number) {
-    const file = await this.prisma.sysFile.findUnique({
-      where: { id },
-    });
-    if (!file) {
-      throw new NotFoundException("文件不存在");
-    }
-    return file;
+    return this.findOneOrThrow(id);
   }
 
   // 获取文件下载地址（预签名 URL 或公开 URL）

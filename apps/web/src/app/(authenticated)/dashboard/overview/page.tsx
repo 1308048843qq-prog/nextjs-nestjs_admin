@@ -11,6 +11,7 @@ import { RecentLoginsTable } from "../components/recent-logins-table"
 import { WelcomeSection } from "../components/welcome-section"
 import { QuickLinks } from "../components/quick-links"
 import { HeroCarousel } from "../components/hero-carousel"
+import { SystemInfo } from "../components/system-info"
 import { ArchitectureDiagram } from "../components/architecture-diagram"
 import { ChangelogTimeline } from "../components/changelog-timeline"
 import type { DashboardStats } from "../components/types"
@@ -49,10 +50,13 @@ export default function DashboardOverviewPage() {
           {/* ③ 快捷入口 — 全宽 3x3 */}
           <QuickLinks />
 
-          {/* ④ 更新日志 + 架构图：并排 */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+          {/* ④ 更新日志 + 技术栈 + 架构图 */}
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.2fr] gap-4 items-start">
             <ChangelogTimeline />
-            <ArchitectureDiagram />
+            <div className="space-y-4">
+              <SystemInfo />
+              <ArchitectureDiagram />
+            </div>
           </div>
 
           {/* ⑤ 登录趋势 */}
