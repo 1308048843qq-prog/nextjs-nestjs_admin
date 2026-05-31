@@ -28,45 +28,39 @@ export default function DashboardOverviewPage() {
     <SectionPageLayout>
       <SectionPageLayout.Title icon={PageIcon}>{pageTitle}</SectionPageLayout.Title>
       <SectionPageLayout.Content>
-        {/* ① 欢迎 + 轮播 */}
-        <div className="flex gap-5 mb-5">
-          <div className="flex-1 min-w-0">
-            <WelcomeSection />
+        <div className="space-y-4">
+          {/* ① 欢迎 + 轮播 */}
+          <div className="flex gap-4">
+            <div className="flex-1 min-w-0">
+              <WelcomeSection />
+            </div>
+            <div className="w-[380px] shrink-0 hidden lg:block">
+              <HeroCarousel />
+            </div>
           </div>
-          <div className="w-[380px] shrink-0 hidden lg:block">
-            <HeroCarousel />
-          </div>
-        </div>
 
-        {/* ② 统计卡片 */}
-        {isLoading && !data ? (
-          <p className="text-muted-foreground text-sm mb-5">{t("common.loading")}</p>
-        ) : data ? (
-          <div className="mb-5">
+          {/* ② 统计卡片 */}
+          {isLoading && !data ? (
+            <p className="text-muted-foreground text-sm">{t("common.loading")}</p>
+          ) : data ? (
             <StatCards stats={data} />
-          </div>
-        ) : null}
+          ) : null}
 
-        {/* ③ 快捷入口 — 全宽紧凑，不和任何东西抢高度 */}
-        <div className="mb-5">
+          {/* ③ 快捷入口 — 全宽 3x3 */}
           <QuickLinks />
-        </div>
 
-        {/* ④ 更新日志 + 系统信息：并排，各自独立高度 */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5 items-start">
-          <ChangelogTimeline />
-          <SystemInfo />
-        </div>
-
-        {/* ⑤ 登录趋势 */}
-        {data && (
-          <div className="mb-5">
-            <LoginTrendChart data={data.loginTrend ?? []} variant="bar" />
+          {/* ④ 更新日志 + 技术栈：并排，各自独立高度 */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+            <ChangelogTimeline />
+            <SystemInfo />
           </div>
-        )}
 
-        {/* ⑥ 最近登录 */}
-        {data && <RecentLoginsTable items={data.recentLogins ?? []} />}
+          {/* ⑤ 登录趋势 */}
+          {data && <LoginTrendChart data={data.loginTrend ?? []} variant="bar" />}
+
+          {/* ⑥ 最近登录 */}
+          {data && <RecentLoginsTable items={data.recentLogins ?? []} />}
+        </div>
       </SectionPageLayout.Content>
     </SectionPageLayout>
   )
