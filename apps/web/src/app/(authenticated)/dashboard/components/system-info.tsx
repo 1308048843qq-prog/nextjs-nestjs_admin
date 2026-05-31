@@ -13,9 +13,9 @@ interface TechItem {
 const TECH_STACK: TechItem[] = [
   { label: "前端框架", value: "Next.js 16 + React 19", icon: Globe, iconColor: "text-slate-600" },
   { label: "UI 组件", value: "shadcn/ui + Tailwind CSS v4", icon: Box, iconColor: "text-cyan-600" },
-  { label: "后端框架", value: "NestJS 11 + TypeScript 5", icon: Server, iconColor: "text-emerald-600" },
-  { label: "ORM", value: "Prisma 7 + PostgreSQL", icon: Database, iconColor: "text-blue-600" },
-  { label: "缓存", value: "Redis 7 (ioredis)", icon: HardDrive, iconColor: "text-red-500" },
+  { label: "后端框架", value: "NestJS 11.1 + TypeScript 6", icon: Server, iconColor: "text-emerald-600" },
+  { label: "ORM", value: "Prisma 7.8 + PostgreSQL", icon: Database, iconColor: "text-blue-600" },
+  { label: "缓存", value: "Redis 7 (ioredis 5.11)", icon: HardDrive, iconColor: "text-red-500" },
   { label: "消息队列", value: "BullMQ + Redis Streams", icon: MessageSquare, iconColor: "text-violet-600" },
   { label: "对象存储", value: "S3 / Aliyun OSS / MinIO", icon: FileText, iconColor: "text-amber-600" },
   { label: "认证鉴权", value: "JWT + RSA 2048 加密", icon: Shield, iconColor: "text-rose-600" },
