@@ -1,0 +1,546 @@
+- generic [ref=e1]:
+  - button "Open Next.js Dev Tools" [ref=e7] [cursor=pointer]:
+    - img [ref=e8]
+  - alert [ref=e11]
+  - generic [ref=e12]:
+    - link [ref=e452] [cursor=pointer]:
+      - /url: "#content"
+      - text: Skip to Main
+    - generic [ref=e16]:
+      - list [ref=e18]:
+        - listitem [ref=e19]:
+          - generic [ref=e20]:
+            - img [ref=e453]
+            - generic [ref=e23]:
+              - generic [ref=e24]: Mars Admin
+              - generic [ref=e25]: v1.0.0
+      - list [ref=e29]:
+        - listitem [ref=e30]:
+          - link [ref=e454] [cursor=pointer]:
+            - /url: /dashboard
+            - img [ref=e32]
+            - generic [ref=e37]: 仪表盘
+        - listitem [ref=e38]:
+          - button [expanded] [ref=e455] [cursor=pointer]:
+            - img [ref=e40]
+            - generic [ref=e42]: 系统管理
+            - img [ref=e43]
+          - list [ref=e46]:
+            - listitem [ref=e47]:
+              - link [ref=e456] [cursor=pointer]:
+                - /url: /system/user
+                - img [ref=e49]
+                - generic [ref=e54]: 用户管理
+            - listitem [ref=e55]:
+              - link [ref=e457] [cursor=pointer]:
+                - /url: /system/role
+                - img [ref=e57]
+                - generic [ref=e61]: 角色管理
+            - listitem [ref=e62]:
+              - link [ref=e458] [cursor=pointer]:
+                - /url: /system/menu
+                - img [ref=e64]
+                - generic [ref=e65]: 菜单管理
+            - listitem [ref=e66]:
+              - link [ref=e459] [cursor=pointer]:
+                - /url: /system/dept
+                - img [ref=e68]
+                - generic [ref=e72]: 部门管理
+            - listitem [ref=e73]:
+              - link [ref=e460] [cursor=pointer]:
+                - /url: /system/post
+                - img [ref=e75]
+                - generic [ref=e78]: 岗位管理
+            - listitem [ref=e79]:
+              - link [ref=e461] [cursor=pointer]:
+                - /url: /system/dict
+                - img [ref=e81]
+                - generic [ref=e83]: 字典管理
+        - listitem [ref=e84]:
+          - button [ref=e462] [cursor=pointer]:
+            - img [ref=e86]
+            - generic [ref=e88]: 系统监控
+            - img [ref=e89]
+      - button [ref=e463]
+    - main [ref=e92]:
+      - generic [ref=e94]:
+        - button [ref=e464] [cursor=pointer]:
+          - img
+          - generic [ref=e96]: Toggle Sidebar
+        - generic [ref=e97]:
+          - button [ref=e465] [cursor=pointer]:
+            - img
+            - generic [ref=e99]: 搜索
+            - generic:
+              - generic: ⌘
+              - text: K
+          - button [ref=e466] [cursor=pointer]:
+            - img
+          - button [ref=e467] [cursor=pointer]:
+            - img
+            - generic [ref=e102]: 切换语言
+          - button [ref=e468] [cursor=pointer]:
+            - img
+          - button [ref=e469] [cursor=pointer]:
+            - generic [ref=e106]: A
+      - main [ref=e108]:
+        - generic [ref=e110]:
+          - heading [level=2] [ref=e470]: 菜单管理
+          - button [ref=e471] [cursor=pointer]:
+            - img
+            - text: 新增菜单
+        - generic [ref=e116]:
+          - generic [ref=e117]:
+            - generic [ref=e118]:
+              - generic [ref=e119]: 菜单标题
+              - textbox [ref=e472]:
+                - /placeholder: 请输入菜单标题
+            - generic [ref=e121]:
+              - generic [ref=e122]: 状态
+              - combobox [ref=e123] [cursor=pointer]:
+                - generic [ref=e124]: 全部
+                - img
+              - textbox [ref=e125]
+            - generic [ref=e126]:
+              - button [ref=e473] [cursor=pointer]:
+                - img
+                - text: 搜索
+              - button [ref=e474] [cursor=pointer]:
+                - img
+                - text: 重置
+          - table [ref=e131]:
+            - rowgroup [ref=e132]:
+              - row [ref=e475]:
+                - columnheader [ref=e476]: 菜单标题
+                - columnheader [ref=e477]: 路由名
+                - columnheader [ref=e478]: 类型
+                - columnheader [ref=e479]: 图标
+                - columnheader [ref=e480]: 路径
+                - columnheader [ref=e481]: 权限标识
+                - columnheader [ref=e482]: 排序
+                - columnheader [ref=e483]: 状态
+                - columnheader [ref=e484]: 操作
+            - rowgroup [ref=e143]:
+              - row [ref=e485]:
+                - cell [ref=e486]:
+                  - generic [ref=e151]:
+                    - img [ref=e152]
+                    - generic [ref=e155]: 仪表盘
+                - cell [ref=e487]: Dashboard
+                - cell [ref=e488]:
+                  - generic [ref=e158]: 菜单
+                - cell [ref=e489]: LayoutDashboard
+                - cell [ref=e490]: /dashboard
+                - cell [ref=e491]: "-"
+                - cell [ref=e492]: "1"
+                - cell [ref=e493]:
+                  - generic [ref=e164]: 正常
+                - cell [ref=e165]:
+                  - generic [ref=e166]:
+                    - button [ref=e167] [cursor=pointer]:
+                      - img
+                    - button [ref=e168] [cursor=pointer]:
+                      - img
+                    - button [ref=e169] [cursor=pointer]:
+                      - img
+              - row [ref=e494]:
+                - cell [ref=e495]:
+                  - generic [ref=e172]:
+                    - button [ref=e173] [cursor=pointer]:
+                      - img [ref=e174]
+                    - img [ref=e176]
+                    - generic [ref=e179]: 系统管理
+                - cell [ref=e496]: SysManage
+                - cell [ref=e497]:
+                  - generic [ref=e182]: 菜单
+                - cell [ref=e498]: Shield
+                - cell [ref=e499]: "-"
+                - cell [ref=e500]: "-"
+                - cell [ref=e501]: "2"
+                - cell [ref=e502]:
+                  - generic [ref=e188]: 正常
+                - cell [ref=e189]:
+                  - generic [ref=e190]:
+                    - button [ref=e191] [cursor=pointer]:
+                      - img
+                    - button [ref=e192] [cursor=pointer]:
+                      - img
+                    - button [ref=e193] [cursor=pointer]:
+                      - img
+              - row [ref=e503]:
+                - cell [ref=e504]:
+                  - generic [ref=e196]:
+                    - button [ref=e197] [cursor=pointer]:
+                      - img [ref=e198]
+                    - img [ref=e200]
+                    - generic [ref=e206]: 用户管理
+                - cell [ref=e505]: UserManage
+                - cell [ref=e506]:
+                  - generic [ref=e209]: 按钮
+                - cell [ref=e507]: Users
+                - cell [ref=e508]: /system/user
+                - cell [ref=e509]: sys:user:list
+                - cell [ref=e510]: "1"
+                - cell [ref=e511]:
+                  - generic [ref=e215]: 正常
+                - cell [ref=e216]:
+                  - generic [ref=e217]:
+                    - button [ref=e218] [cursor=pointer]:
+                      - img
+                    - button [ref=e219] [cursor=pointer]:
+                      - img
+              - row [ref=e512]:
+                - cell [ref=e513]:
+                  - generic [ref=e222]:
+                    - button [ref=e223] [cursor=pointer]:
+                      - img [ref=e224]
+                    - img [ref=e226]
+                    - generic [ref=e232]: 角色管理
+                - cell [ref=e514]: RoleManage
+                - cell [ref=e515]:
+                  - generic [ref=e235]: 按钮
+                - cell [ref=e516]: UserCheck
+                - cell [ref=e517]: /system/role
+                - cell [ref=e518]: sys:role:list
+                - cell [ref=e519]: "2"
+                - cell [ref=e520]:
+                  - generic [ref=e241]: 正常
+                - cell [ref=e242]:
+                  - generic [ref=e243]:
+                    - button [ref=e244] [cursor=pointer]:
+                      - img
+                    - button [ref=e245] [cursor=pointer]:
+                      - img
+              - row [ref=e521]:
+                - cell [ref=e522]:
+                  - generic [ref=e248]:
+                    - button [ref=e249] [cursor=pointer]:
+                      - img [ref=e250]
+                    - img [ref=e252]
+                    - generic [ref=e258]: 菜单管理
+                - cell [ref=e523]: MenuManage
+                - cell [ref=e524]:
+                  - generic [ref=e261]: 按钮
+                - cell [ref=e525]: Menu
+                - cell [ref=e526]: /system/menu
+                - cell [ref=e527]: sys:menu:list
+                - cell [ref=e528]: "3"
+                - cell [ref=e529]:
+                  - generic [ref=e267]: 正常
+                - cell [ref=e268]:
+                  - generic [ref=e269]:
+                    - button [ref=e270] [cursor=pointer]:
+                      - img
+                    - button [ref=e271] [cursor=pointer]:
+                      - img
+              - row [ref=e530]:
+                - cell [ref=e531]:
+                  - generic [ref=e274]:
+                    - button [ref=e275] [cursor=pointer]:
+                      - img [ref=e276]
+                    - img [ref=e278]
+                    - generic [ref=e284]: 部门管理
+                - cell [ref=e532]: DeptManage
+                - cell [ref=e533]:
+                  - generic [ref=e287]: 按钮
+                - cell [ref=e534]: Building2
+                - cell [ref=e535]: /system/dept
+                - cell [ref=e536]: sys:dept:list
+                - cell [ref=e537]: "4"
+                - cell [ref=e538]:
+                  - generic [ref=e293]: 正常
+                - cell [ref=e294]:
+                  - generic [ref=e295]:
+                    - button [ref=e296] [cursor=pointer]:
+                      - img
+                    - button [ref=e297] [cursor=pointer]:
+                      - img
+              - row [ref=e539]:
+                - cell [ref=e540]:
+                  - generic [ref=e300]:
+                    - button [ref=e301] [cursor=pointer]:
+                      - img [ref=e302]
+                    - img [ref=e304]
+                    - generic [ref=e310]: 岗位管理
+                - cell [ref=e541]: PostManage
+                - cell [ref=e542]:
+                  - generic [ref=e313]: 按钮
+                - cell [ref=e543]: Briefcase
+                - cell [ref=e544]: /system/post
+                - cell [ref=e545]: sys:post:list
+                - cell [ref=e546]: "5"
+                - cell [ref=e547]:
+                  - generic [ref=e319]: 正常
+                - cell [ref=e320]:
+                  - generic [ref=e321]:
+                    - button [ref=e322] [cursor=pointer]:
+                      - img
+                    - button [ref=e323] [cursor=pointer]:
+                      - img
+              - row [ref=e548]:
+                - cell [ref=e549]:
+                  - generic [ref=e326]:
+                    - button [ref=e327] [cursor=pointer]:
+                      - img [ref=e328]
+                    - img [ref=e330]
+                    - generic [ref=e336]: 字典管理
+                - cell [ref=e550]: DictManage
+                - cell [ref=e551]:
+                  - generic [ref=e339]: 按钮
+                - cell [ref=e552]: BookOpen
+                - cell [ref=e553]: /system/dict
+                - cell [ref=e554]: sys:dict:list
+                - cell [ref=e555]: "6"
+                - cell [ref=e556]:
+                  - generic [ref=e345]: 正常
+                - cell [ref=e346]:
+                  - generic [ref=e347]:
+                    - button [ref=e348] [cursor=pointer]:
+                      - img
+                    - button [ref=e349] [cursor=pointer]:
+                      - img
+              - row [ref=e557]:
+                - cell [ref=e558]:
+                  - generic [ref=e352]:
+                    - button [ref=e353] [cursor=pointer]:
+                      - img [ref=e354]
+                    - img [ref=e356]
+                    - generic [ref=e359]: 系统监控
+                - cell [ref=e559]: LogManage
+                - cell [ref=e560]:
+                  - generic [ref=e362]: 菜单
+                - cell [ref=e561]: Activity
+                - cell [ref=e562]: "-"
+                - cell [ref=e563]: "-"
+                - cell [ref=e564]: "3"
+                - cell [ref=e565]:
+                  - generic [ref=e368]: 正常
+                - cell [ref=e369]:
+                  - generic [ref=e370]:
+                    - button [ref=e371] [cursor=pointer]:
+                      - img
+                    - button [ref=e372] [cursor=pointer]:
+                      - img
+                    - button [ref=e373] [cursor=pointer]:
+                      - img
+              - row [ref=e566]:
+                - cell [ref=e567]:
+                  - generic [ref=e376]:
+                    - button [ref=e377] [cursor=pointer]:
+                      - img [ref=e378]
+                    - img [ref=e380]
+                    - generic [ref=e386]: 登录日志
+                - cell [ref=e568]: LoginLog
+                - cell [ref=e569]:
+                  - generic [ref=e389]: 按钮
+                - cell [ref=e570]: LogIn
+                - cell [ref=e571]: /system/log/login
+                - cell [ref=e572]: monitor:loginlog:list
+                - cell [ref=e573]: "1"
+                - cell [ref=e574]:
+                  - generic [ref=e395]: 正常
+                - cell [ref=e396]:
+                  - generic [ref=e397]:
+                    - button [ref=e398] [cursor=pointer]:
+                      - img
+                    - button [ref=e399] [cursor=pointer]:
+                      - img
+              - row [ref=e575]:
+                - cell [ref=e576]:
+                  - generic [ref=e402]:
+                    - button [ref=e403] [cursor=pointer]:
+                      - img [ref=e404]
+                    - img [ref=e406]
+                    - generic [ref=e412]: 操作日志
+                - cell [ref=e577]: OperLog
+                - cell [ref=e578]:
+                  - generic [ref=e415]: 按钮
+                - cell [ref=e579]: FileCode
+                - cell [ref=e580]: /system/log/oper
+                - cell [ref=e581]: monitor:operlog:list
+                - cell [ref=e582]: "2"
+                - cell [ref=e583]:
+                  - generic [ref=e421]: 正常
+                - cell [ref=e422]:
+                  - generic [ref=e423]:
+                    - button [ref=e424] [cursor=pointer]:
+                      - img
+                    - button [ref=e425] [cursor=pointer]:
+                      - img
+              - row [ref=e584]:
+                - cell [ref=e585]:
+                  - generic [ref=e428]:
+                    - button [ref=e429] [cursor=pointer]:
+                      - img [ref=e430]
+                    - img [ref=e432]
+                    - generic [ref=e438]: 定时任务
+                - cell [ref=e586]: JobManage
+                - cell [ref=e587]:
+                  - generic [ref=e441]: 按钮
+                - cell [ref=e588]: Clock
+                - cell [ref=e589]: /monitor/job
+                - cell [ref=e590]: monitor:job:list
+                - cell [ref=e591]: "3"
+                - cell [ref=e592]:
+                  - generic [ref=e447]: 正常
+                - cell [ref=e448]:
+                  - generic [ref=e449]:
+                    - button [ref=e450] [cursor=pointer]:
+                      - img
+                    - button [ref=e451] [cursor=pointer]:
+                      - img
+  - generic [ref=e146]:
+    - heading [level=2] [ref=e593]: Command Palette
+    - paragraph [ref=e148]: Search for a command to run...
+  - dialog "编辑菜单" [ref=e597]:
+    - generic [ref=e598]:
+      - heading "编辑菜单" [level=2] [ref=e599]
+      - paragraph [ref=e600]: 配置菜单的基本信息和权限
+    - generic [ref=e601]:
+      - generic [ref=e602]:
+        - generic [ref=e603]:
+          - generic [ref=e604]: 上级菜单
+          - combobox [ref=e605] [cursor=pointer]:
+            - generic [ref=e606]: root
+            - img
+          - textbox [ref=e607]: root
+        - generic [ref=e608]:
+          - generic [ref=e609]: 菜单类型 *
+          - combobox [ref=e610] [cursor=pointer]:
+            - generic [ref=e611]: "1"
+            - img
+          - textbox [ref=e612]: "1"
+      - generic [ref=e613]:
+        - generic [ref=e614]:
+          - generic [ref=e615]: 菜单标题 *
+          - textbox "显示标题" [ref=e616]: 仪表盘
+        - generic [ref=e617]:
+          - generic [ref=e618]: 路由名 *
+          - textbox "如 userManage" [ref=e619]: Dashboard
+      - generic [ref=e620]:
+        - generic [ref=e621]:
+          - generic [ref=e622]: 路由路径
+          - textbox "/system/user" [ref=e623]: /dashboard
+        - generic [ref=e624]:
+          - generic [ref=e625]: 图标
+          - button "LayoutDashboard" [expanded] [ref=e626] [cursor=pointer]:
+            - img [ref=e627]
+            - generic [ref=e632]: LayoutDashboard
+          - dialog [ref=e662]:
+            - textbox "搜索全部图标（英文名）..." [active] [ref=e664]
+            - generic [ref=e665]:
+              - generic [ref=e666]:
+                - button "常用" [ref=e667] [cursor=pointer]
+                - button "导航与布局" [ref=e668] [cursor=pointer]
+                - button "文件与文档" [ref=e669] [cursor=pointer]
+                - button "用户与社交" [ref=e670] [cursor=pointer]
+                - button "通讯与消息" [ref=e671] [cursor=pointer]
+                - button "商务与电商" [ref=e672] [cursor=pointer]
+                - button "图表与数据" [ref=e673] [cursor=pointer]
+                - button "媒体与影音" [ref=e674] [cursor=pointer]
+                - button "设备与硬件" [ref=e675] [cursor=pointer]
+                - button "自然与天气" [ref=e676] [cursor=pointer]
+                - button "时间与日历" [ref=e677] [cursor=pointer]
+                - button "箭头与方向" [ref=e678] [cursor=pointer]
+                - button "编辑与操作" [ref=e679] [cursor=pointer]
+                - button "系统与设置" [ref=e680] [cursor=pointer]
+                - button "形状与符号" [ref=e681] [cursor=pointer]
+                - button "地点与交通" [ref=e682] [cursor=pointer]
+              - generic [ref=e684]:
+                - button "LayoutDashboard" [ref=e685] [cursor=pointer]:
+                  - img [ref=e686]
+                - button "Home" [ref=e691] [cursor=pointer]:
+                  - img [ref=e692]
+                - button "User" [ref=e695] [cursor=pointer]:
+                  - img [ref=e696]
+                - button "Users" [ref=e699] [cursor=pointer]:
+                  - img [ref=e700]
+                - button "Settings" [ref=e705] [cursor=pointer]:
+                  - img [ref=e706]
+                - button "Search" [ref=e709] [cursor=pointer]:
+                  - img [ref=e710]
+                - button "Bell" [ref=e713] [cursor=pointer]:
+                  - img [ref=e714]
+                - button "Mail" [ref=e717] [cursor=pointer]:
+                  - img [ref=e718]
+                - button "File" [ref=e721] [cursor=pointer]:
+                  - img [ref=e722]
+                - button "FileText" [ref=e725] [cursor=pointer]:
+                  - img [ref=e726]
+                - button "Folder" [ref=e729] [cursor=pointer]:
+                  - img [ref=e730]
+                - button "Calendar" [ref=e732] [cursor=pointer]:
+                  - img [ref=e733]
+                - button "Clock" [ref=e735] [cursor=pointer]:
+                  - img [ref=e736]
+                - button "ShoppingCart" [ref=e739] [cursor=pointer]:
+                  - img [ref=e740]
+                - button "CreditCard" [ref=e744] [cursor=pointer]:
+                  - img [ref=e745]
+                - button "BarChart3" [ref=e747] [cursor=pointer]:
+                  - img [ref=e748]
+                - button "PieChart" [ref=e750] [cursor=pointer]:
+                  - img [ref=e751]
+                - button "Database" [ref=e754] [cursor=pointer]:
+                  - img [ref=e755]
+                - button "Lock" [ref=e759] [cursor=pointer]:
+                  - img [ref=e760]
+                - button "Shield" [ref=e763] [cursor=pointer]:
+                  - img [ref=e764]
+                - button "Globe" [ref=e766] [cursor=pointer]:
+                  - img [ref=e767]
+                - button "MessageSquare" [ref=e770] [cursor=pointer]:
+                  - img [ref=e771]
+                - button "Image" [ref=e773] [cursor=pointer]:
+                  - img [ref=e774]
+                - button "Video" [ref=e778] [cursor=pointer]:
+                  - img [ref=e779]
+                - button "Edit" [ref=e782] [cursor=pointer]:
+                  - img [ref=e783]
+                - button "Trash2" [ref=e786] [cursor=pointer]:
+                  - img [ref=e787]
+                - button "Plus" [ref=e790] [cursor=pointer]:
+                  - img [ref=e791]
+                - button "Check" [ref=e792] [cursor=pointer]:
+                  - img [ref=e793]
+                - button "Eye" [ref=e795] [cursor=pointer]:
+                  - img [ref=e796]
+                - button "Star" [ref=e799] [cursor=pointer]:
+                  - img [ref=e800]
+                - button "Heart" [ref=e802] [cursor=pointer]:
+                  - img [ref=e803]
+                - button "Tag" [ref=e805] [cursor=pointer]:
+                  - img [ref=e806]
+                - button "Package" [ref=e809] [cursor=pointer]:
+                  - img [ref=e810]
+                - button "Wrench" [ref=e814] [cursor=pointer]:
+                  - img [ref=e815]
+                - button "Key" [ref=e817] [cursor=pointer]:
+                  - img [ref=e818]
+                - button "Download" [ref=e822] [cursor=pointer]:
+                  - img [ref=e823]
+      - generic [ref=e633]:
+        - generic [ref=e634]: 组件路径
+        - textbox "system/user/index" [ref=e635]
+      - generic [ref=e636]:
+        - generic [ref=e637]:
+          - generic [ref=e638]: 排序
+          - spinbutton [ref=e639]: "1"
+        - generic [ref=e640]:
+          - generic [ref=e641]: 状态
+          - generic [ref=e642]:
+            - switch [checked] [ref=e643]
+            - checkbox [checked] [ref=e644]
+            - generic [ref=e645]: 正常
+        - generic [ref=e646]:
+          - generic [ref=e647]: 显示
+          - generic [ref=e648]:
+            - switch [checked] [ref=e649]
+            - checkbox [checked] [ref=e650]
+            - generic [ref=e651]: 显示
+    - generic [ref=e652]:
+      - button "取消" [ref=e653] [cursor=pointer]
+      - button "保存" [ref=e654] [cursor=pointer]
+    - button "Close" [ref=e655] [cursor=pointer]:
+      - img
+      - generic [ref=e656]: Close

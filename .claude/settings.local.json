@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx tsc *)",
+      "Bash(echo \"API_TSC=$?\")",
+      "Bash(echo \"WEB_TSC=$?\")",
+      "Bash(npx next *)",
+      "Bash(echo \"EXIT=$?\")",
+      "Bash(npx tsx *)",
+      "Bash(npx prisma *)",
+      "Bash(node -e ' *)",
+      "Bash(rm -rf dist)",
+      "Bash(npx nest *)",
+      "Bash(echo \"API_BUILD=$?\")",
+      "Bash(Get-ChildItem \"F:\\\\Code\\\\Work\" -Directory)",
+      "Bash(Select-Object Name)",
+      "Bash(DEBUG=\"*\" npx prisma generate)",
+      "WebSearch",
+      "Bash(npm search *)",
+      "Bash(npm info *)",
+      "Bash(pnpm add *)",
+      "Bash(findstr /i \"types typings\")",
+      "Bash(pnpm remove *)",
+      "Bash(echo \"API_EXIT=$?\")",
+      "Bash(echo \"WEB_EXIT=$?\")",
+      "Bash(echo \"API=$?\")",
+      "Bash(pnpm --filter @repo/web exec tsc --noEmit)"
+    ]
+  }
+}

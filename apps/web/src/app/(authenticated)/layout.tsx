@@ -1,0 +1,112 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter, usePathname } from "next/navigation";
+import { useTranslation } from "react-i18next";
+import { useAuthStore } from "@/stores/auth-store";
+import { api } from "@/lib/api";
+import { AuthenticatedLayout } from "@/components/layout/components/authenticated-layout";
+import { LoadingScreen } from "@/components/ui/loading-screen";
+
+let infoLoadedGlobal = false;
+
+export default function AuthLayoutShell({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { t } = useTranslation();
+  const { auth } = useAuthStore();
+  const [mounted, setMounted] = useState(false);
+  const [menusLoaded, setMenusLoaded] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const savedUser = localStorage.getItem("user");
+      const savedToken = localStorage.getItem("token");
+      const savedMenus = localStorage.getItem("menus");
+      const savedPermissions = localStorage.getItem("permissions");
+      const savedRoles = localStorage.getItem("roles");
+
+      if (savedUser && savedToken && !auth.user) {
+        try {
+          auth.setAuth({
+            user: JSON.parse(savedUser),
+            token: savedToken,
+            menus: savedMenus ? JSON.parse(savedMenus) : [],
+            permissions: savedPermissions ? JSON.parse(savedPermissions) : [],
+            roles: savedRoles ? JSON.parse(savedRoles) : [],
+          });
+        } catch (e) {
+          console.error("Authenticated layout rehydration failed", e);
+        }
+      }
+    }
+    setMounted(true);
+  }, []); // Only run once on mount
+
+  // Redirect to sign-in if not authenticated
+  useEffect(() => {
+    if (mounted && !auth.user) {
+      router.push(`/sign-in?redirect=${encodeURIComponent(pathname)}`);
+    }
+  }, [mounted, auth.user, pathname, router]);
+
+  // Load menus from backend to ensure fresh state and prevent stale cache
+  useEffect(() => {
+    if (mounted && auth.user && !infoLoadedGlobal) {
+      loadAuthInfo();
+    }
+    if (auth.user && auth.menus.length > 0 && !menusLoaded) {
+      setMenusLoaded(true);
+    }
+  }, [mounted, auth.user, auth.menus.length, menusLoaded]);
+
+  async function loadAuthInfo() {
+    if (infoLoadedGlobal) return;
+    infoLoadedGlobal = true;
+    try {
+      const res = await api.get("/api/auth/info", {
+        skipErrorHandler: true,
+      });
+      const { user, roles, permissions, menus } = res.data.data;
+
+      auth.setAuth({
+        user: {
+          id: user.id,
+          username: user.username,
+          nickname: user.nickname,
+          display_name: user.nickname || user.username,
+          email: user.email,
+          avatar: user.avatar,
+          role: roles.includes("super_admin") ? 100 : 1,
+          status: user.status,
+        },
+        token: auth.token || localStorage.getItem("token") || "",
+        menus,
+        permissions,
+        roles,
+      });
+      setMenusLoaded(true);
+    } catch {
+      // If 401, the interceptor handles redirect
+      setMenusLoaded(true);
+    }
+  }
+
+  if (!mounted) {
+    return <LoadingScreen />;
+  }
+
+  if (!auth.user) {
+    return null;
+  }
+
+  if (!menusLoaded) {
+    return <LoadingScreen text={t("common.loading")} />;
+  }
+
+  return <AuthenticatedLayout>{children}</AuthenticatedLayout>;
+}

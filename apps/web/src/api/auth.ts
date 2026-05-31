@@ -1,0 +1,38 @@
+import { api, unwrap } from '@/lib/api-client'
+
+export async function getSelf() {
+  const res = await api.get('/api/auth/info', {
+    skipErrorHandler: true,
+  })
+  return res.data
+}
+
+export const authApi = {
+  login: (data: { loginType?: string; username?: string; password?: string; phone?: string; smsCode?: string; captchaKey?: string; captchaCode?: string; rememberMe?: boolean; tenantCode?: string }) =>
+    api.post('/api/auth/login', data).then(unwrap),
+  logout: () =>
+    api.post('/api/auth/logout').then(unwrap),
+  info: () =>
+    api.get('/api/auth/info').then(unwrap),
+  captcha: () =>
+    api.get('/api/auth/captcha').then(unwrap),
+  smsCode: (phone: string, scene?: 'login' | 'register') =>
+    api.post('/api/auth/sms-code', { phone, scene }).then(unwrap),
+  // 发送邮箱验证码（scene: register-注册校验 reset-重置密码）。
+  emailCode: (email: string, scene?: 'register' | 'reset') =>
+    api.post('/api/auth/email-code', { email, scene }).then(unwrap),
+  // 通过邮箱验证码重置密码。
+  resetPassword: (data: { email: string; code: string; newPassword: string }) =>
+    api.post('/api/auth/reset-password', data).then(unwrap),
+  register: (data: { username: string; password: string; nickname?: string; email?: string; phone?: string; emailCode?: string; smsCode?: string; captchaKey: string; captchaCode: string; tenantCode?: string }) =>
+    api.post('/api/auth/register', data).then(unwrap),
+}
+
+export const cryptoApi = {
+  // 获取传输加密配置（公钥/AES）。登录页加密密码用，公开可访问。
+  config: () =>
+    api.get('/api/crypto/config', { skipErrorHandler: true }).then(unwrap),
+  // 重新生成并持久化 RSA 密钥对（需 sys:security:genkey 权限）。
+  regenerateKey: () =>
+    api.post('/api/crypto/refresh').then(unwrap) as Promise<{ publicKey: string }>,
+}

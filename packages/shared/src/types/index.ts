@@ -1,0 +1,242 @@
+// ============================================================================
+// 通用契约（前后端共用）
+// ============================================================================
+
+/** 统一响应信封（与后端 TransformInterceptor 输出对齐） */
+export interface ApiResponse<T> {
+  success: boolean;
+  data: T;
+  message: string;
+}
+
+/** 分页查询参数 */
+export interface PaginationParams {
+  page?: number;
+  pageSize?: number;
+}
+
+/** 分页响应（与后端各 service 的分页返回形状对齐） */
+export interface PageResult<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+// ============================================================================
+// 系统管理领域实体（与 Prisma schema 对齐，作为前后端唯一来源）
+// ============================================================================
+
+/** 用户信息 */
+export interface SysUser {
+  id: number;
+  username: string;
+  nickname?: string;
+  email?: string;
+  phone?: string;
+  avatar?: string;
+  gender: number;
+  userType: string;
+  status: number;
+  isQuit: number;
+  deptId?: number;
+  createdAt: string;
+  updatedAt: string;
+  roles?: SysRole[];
+  roleIds?: number[];
+}
+
+/** 角色信息 */
+export interface SysRole {
+  id: number;
+  name: string;
+  code: string;
+  status: number;
+  remark?: string;
+  createdAt: string;
+  updatedAt: string;
+  menuIds?: number[];
+}
+
+/** 菜单信息 */
+export interface SysMenu {
+  id: number;
+  parentId?: number | null;
+  name: string;
+  title: string;
+  type: number;
+  path?: string;
+  component?: string;
+  permission?: string;
+  icon?: string;
+  sort: number;
+  visible: number;
+  status: number;
+  isFrame: number;
+  createdAt: string;
+  updatedAt: string;
+  children?: SysMenu[];
+}
+
+/** 部门信息 */
+export interface SysDept {
+  id: number;
+  parentId?: number | null;
+  deptName: string;
+  sort: number;
+  leader?: string;
+  phone?: string;
+  email?: string;
+  status: number;
+  createdAt: string;
+  updatedAt: string;
+  children?: SysDept[];
+}
+
+/** 岗位信息 */
+export interface SysPost {
+  id: number;
+  parentId?: number | null;
+  postCode: string;
+  postName: string;
+  sort: number;
+  status: number;
+  remark?: string;
+  createdAt: string;
+  updatedAt: string;
+  children?: SysPost[];
+}
+
+/** 字典类型 */
+export interface SysDictType {
+  id: number;
+  dictName: string;
+  dictType: string;
+  status: number;
+  remark?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** 字典数据 */
+export interface SysDictData {
+  id: number;
+  sort: number;
+  dictLabel: string;
+  dictValue: string;
+  dictTypeId: number;
+  status: number;
+  remark?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/**
+ * 配置项的值类型（递归 JSON）。
+ * 拓宽为支持嵌套对象/数组，以容纳 emailTemplate（模板数组）、
+ * sms（多 provider 凭证映射）、wechatMp（菜单树）等结构化配置。
+ */
+export type ConfigValue =
+  | string
+  | number
+  | boolean
+  | null
+  | ConfigValue[]
+  | { [key: string]: ConfigValue };
+
+/** 系统配置分组 */
+export interface SysConfigGroup {
+  id: number;
+  groupCode: string;
+  groupName: string;
+  groupIcon?: string;
+  configValues: Record<string, ConfigValue>;
+  sort: number;
+  status: number;
+  remark?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** 租户信息 */
+export interface SysTenant {
+  id: number;
+  tenantName: string;
+  tenantCode: string;
+  contactName?: string;
+  contactPhone?: string;
+  status: number;
+  remark?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** 文件存储配置 */
+export interface SysFileConfig {
+  id: number;
+  name: string;
+  storageType: string;
+  master: number;
+  domain?: string | null;
+  basePath?: string | null;
+  bucketName?: string | null;
+  accessKey?: string | null;
+  secretKey?: string | null;
+  endpoint?: string | null;
+  region?: string | null;
+  status: number;
+  remark?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** 文件分组 */
+export interface SysFileGroup {
+  id: number;
+  name: string;
+  sort: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** 文件信息 */
+export interface SysFile {
+  id: number;
+  originalName?: string | null;
+  fileName: string;
+  filePath: string;
+  url?: string | null;
+  fileSize: string;
+  fileType?: string | null;
+  fileSuffix?: string | null;
+  storageType?: string | null;
+  bucketName?: string | null;
+  groupId?: number | null;
+  remark?: string | null;
+  createdAt: string;
+}
+
+/** 通知公告 */
+export interface SysNotice {
+  id: number;
+  title: string;
+  content?: string | null;
+  noticeType: number;
+  channels: string;
+  targetType: number;
+  targetIds?: string | null;
+  status: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** 用户通知接收 */
+export interface SysUserNotice {
+  id: number;
+  userId: number;
+  noticeId: number;
+  read: number;
+  readTime?: string | null;
+}
+

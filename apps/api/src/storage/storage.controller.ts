@@ -1,0 +1,47 @@
+import {
+  BadRequestException,
+  Controller,
+  Get,
+  Post,
+  Query,
+  UploadedFile,
+  UseGuards,
+  UseInterceptors,
+} from "@nestjs/common";
+import { FileInterceptor } from "@nestjs/platform-express";
+import { ApiBearerAuth, ApiBody, ApiConsumes, ApiTags } from "@nestjs/swagger";
+import { JwtAuthGuard } from "../common/guards/jwt-auth.guard";
+import { StorageService, type MulterFile } from "./storage.service";
+
+@ApiTags("storage")
+@ApiBearerAuth()
+@Controller("storage")
+@UseGuards(JwtAuthGuard)
+export class StorageController {
+  constructor(private readonly storageService: StorageService) {}
+
+  @Post("upload")
+  @ApiConsumes("multipart/form-data")
+  @ApiBody({
+    schema: {
+      type: "object",
+      properties: { file: { type: "string", format: "binary" } },
+    },
+  })
+  @UseInterceptors(FileInterceptor("file"))
+  async upload(@UploadedFile() file: MulterFile) {
+    if (!file) {
+      throw new BadRequestException("未检测到上传文件（字段名应为 file）");
+    }
+    return this.storageService.uploadFile(file, "uploads");
+  }
+
+  @Get("presign")
+  async presign(@Query("key") key: string) {
+    if (!key) {
+      throw new BadRequestException("缺少 key 参数");
+    }
+    const url = await this.storageService.getPresignedUrl(key);
+    return { key, url };
+  }
+}

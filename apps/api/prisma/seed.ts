@@ -1,0 +1,499 @@
+import "dotenv/config";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "../src/generated/prisma";
+import * as bcrypt from "bcryptjs";
+import * as crypto from "node:crypto";
+// 配置默认值「单一事实来源」：种子与运行时共用，二者永不漂移。
+import { CONFIG_GROUPS } from "../src/sys/config/config.defaults";
+
+const prisma = new PrismaClient({
+  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+});
+
+async function main() {
+  console.log("Seeding database...");
+
+  // 1. Create Roles
+  const superAdminRole = await prisma.sysRole.upsert({
+    where: { code: "super_admin" },
+    update: {
+      name: "超级管理员",
+      remark: "拥有系统所有权限",
+    },
+    create: {
+      name: "超级管理员",
+      code: "super_admin",
+      remark: "拥有系统所有权限",
+    },
+  });
+
+  const adminRole = await prisma.sysRole.upsert({
+    where: { code: "admin" },
+    update: {
+      name: "管理员",
+      remark: "拥有部分系统管理权限",
+    },
+    create: {
+      name: "管理员",
+      code: "admin",
+      remark: "拥有部分系统管理权限",
+    },
+  });
+
+  const userRole = await prisma.sysRole.upsert({
+    where: { code: "user" },
+    update: {
+      name: "普通用户",
+      remark: "拥有基础查看权限",
+    },
+    create: {
+      name: "普通用户",
+      code: "user",
+      remark: "拥有基础查看权限",
+    },
+  });
+
+  // 2. Create Departments
+  const rootDept = await prisma.sysDept.upsert({
+    where: { id: 1 },
+    update: {
+      deptName: "火星科技集团",
+      leader: "管理员",
+    },
+    create: {
+      id: 1,
+      parentId: null,
+      deptName: "火星科技集团",
+      sort: 1,
+      leader: "管理员",
+      phone: "18888888888",
+      email: "group@mars.com",
+      status: 1,
+    },
+  });
+
+  const techDept = await prisma.sysDept.upsert({
+    where: { id: 2 },
+    update: {
+      deptName: "研发部门",
+      leader: "研发负责人",
+    },
+    create: {
+      id: 2,
+      parentId: 1,
+      deptName: "研发部门",
+      sort: 1,
+      leader: "研发负责人",
+      phone: "18888888889",
+      email: "tech@mars.com",
+      status: 1,
+    },
+  });
+
+  // 3. Create Posts
+  const managerPost = await prisma.sysPost.upsert({
+    where: { postCode: "manager" },
+    update: {
+      postName: "总经理",
+      remark: "总经理岗位",
+    },
+    create: {
+      postCode: "manager",
+      postName: "总经理",
+      sort: 1,
+      status: 1,
+      remark: "总经理岗位",
+    },
+  });
+
+  const devPost = await prisma.sysPost.upsert({
+    where: { postCode: "dev" },
+    update: {
+      postName: "软件工程师",
+      remark: "开发岗位",
+    },
+    create: {
+      postCode: "dev",
+      postName: "软件工程师",
+      sort: 2,
+      status: 1,
+      remark: "开发岗位",
+    },
+  });
+
+  // 4. Create Admin User
+  const hashedPassword = await bcrypt.hash("admin123", 10);
+  const adminUser = await prisma.sysUser.upsert({
+    where: { username: "admin" },
+    update: {
+      nickname: "超级管理员",
+      phone: "18888888888",
+      gender: 1,
+      deptId: rootDept.id,
+    },
+    create: {
+      username: "admin",
+      password: hashedPassword,
+      nickname: "超级管理员",
+      email: "admin@example.com",
+      phone: "18888888888",
+      gender: 1,
+      userType: "admin",
+      status: 1,
+      isQuit: 0,
+      deptId: rootDept.id,
+    },
+  });
+
+  // Assign super_admin role to admin user
+  await prisma.sysUserRole.upsert({
+    where: { userId_roleId: { userId: adminUser.id, roleId: superAdminRole.id } },
+    update: {},
+    create: { userId: adminUser.id, roleId: superAdminRole.id },
+  });
+
+  // Assign General Manager post to admin user
+  await prisma.sysUserPost.upsert({
+    where: { userId_postId: { userId: adminUser.id, postId: managerPost.id } },
+    update: {},
+    create: { userId: adminUser.id, postId: managerPost.id },
+  });
+
+  // 5. Generate RSA keypair for security settings
+  let publicKeyPem = "";
+  let privateKeyPem = "";
+  try {
+    const { publicKey, privateKey } = crypto.generateKeyPairSync("rsa", {
+      modulusLength: 2048,
+      publicKeyEncoding: {
+        type: "spki",
+        format: "pem",
+      },
+      privateKeyEncoding: {
+        type: "pkcs8",
+        format: "pem",
+      },
+    });
+    const cleanPem = (pem: string) => pem
+      .replace(/-----BEGIN[A-Z ]+-----/g, "")
+      .replace(/-----END[A-Z ]+-----/g, "")
+      .replace(/\r?\n/g, "")
+      .trim();
+    publicKeyPem = cleanPem(publicKey);
+    privateKeyPem = cleanPem(privateKey);
+  } catch (e: any) {
+    console.error("生成 RSA 密钥对失败:", e.message);
+  }
+
+  // 5. Create Config Groups —— 14 组，默认值取自运行时单一事实来源 config.defaults.ts。
+  // 注意：update 仅同步分组元数据（名称/图标/排序/备注），不覆盖 configValues，
+  // 以免重跑种子抹掉管理员的线上改动，或重新生成 RSA 密钥导致已加密会话失效。
+  // 缺失的新键由运行时 deepMerge(defaults, raw) 在读取时自动补齐。
+  for (const g of CONFIG_GROUPS) {
+    // 安全组在「创建」时注入种子期生成的 RSA 密钥对（默认值里是空串占位）。
+    const initialValues =
+      g.groupCode === "security"
+        ? {
+            ...g.defaults,
+            encryptPublicKey: publicKeyPem,
+            encryptPrivateKey: privateKeyPem,
+          }
+        : g.defaults;
+    await prisma.sysConfigGroup.upsert({
+      where: { groupCode: g.groupCode },
+      update: {
+        groupName: g.groupName,
+        groupIcon: g.groupIcon,
+        sort: g.sort,
+        remark: g.remark,
+      },
+      create: {
+        groupCode: g.groupCode,
+        groupName: g.groupName,
+        groupIcon: g.groupIcon,
+        sort: g.sort,
+        remark: g.remark,
+        configValues: JSON.stringify(initialValues),
+      },
+    });
+  }
+
+  // 6. Create Dicts
+  const dictTypes = [
+    { dictName: "用户性别", dictType: "sys_user_sex" },
+    { dictName: "系统状态", dictType: "sys_status" },
+  ];
+
+  // 类型编码 → id 映射，供字典数据按代理外键关联
+  const dictTypeIds: Record<string, number> = {};
+  for (const dt of dictTypes) {
+    const record = await prisma.sysDictType.upsert({
+      where: { dictType: dt.dictType },
+      update: {
+        dictName: dt.dictName,
+      },
+      create: {
+        dictName: dt.dictName,
+        dictType: dt.dictType,
+        status: 1,
+      },
+    });
+    dictTypeIds[dt.dictType] = record.id;
+  }
+
+  const dictDatas = [
+    { sort: 1, dictLabel: "男", dictValue: "1", dictType: "sys_user_sex" },
+    { sort: 2, dictLabel: "女", dictValue: "2", dictType: "sys_user_sex" },
+    { sort: 3, dictLabel: "未知", dictValue: "0", dictType: "sys_user_sex" },
+    { sort: 1, dictLabel: "正常", dictValue: "1", dictType: "sys_status" },
+    { sort: 2, dictLabel: "停用", dictValue: "0", dictType: "sys_status" },
+  ];
+
+  for (const dd of dictDatas) {
+    const dictTypeId = dictTypeIds[dd.dictType];
+    const existing = await prisma.sysDictData.findFirst({
+      where: { dictTypeId, dictValue: dd.dictValue },
+    });
+    if (existing) {
+      await prisma.sysDictData.update({
+        where: { id: existing.id },
+        data: {
+          sort: dd.sort,
+          dictLabel: dd.dictLabel,
+        },
+      });
+    } else {
+      await prisma.sysDictData.create({
+        data: {
+          sort: dd.sort,
+          dictLabel: dd.dictLabel,
+          dictValue: dd.dictValue,
+          dictTypeId,
+          dictType: dd.dictType,
+          status: 1,
+        },
+      });
+    }
+  }
+
+  // 6.5 Clean old menus and roles relations
+  console.log("Cleaning old menus...");
+  await prisma.sysRoleMenu.deleteMany({});
+  await prisma.sysMenu.deleteMany({});
+
+  // 7. Create Dynamic Menus (aligned with mars-admin menu grouping)
+  // i18n: type=1/2 使用 menuTitles.* key，type=3 使用 permissions.* key
+  // 分组：Dashboard → 系统管理 → 组织管理 → 系统日志 → 系统监控 → 文件管理 → 消息中心
+  const menuData = [
+    // ── Dashboard ──────────────────────────────────────────────
+    { id: 1, parentId: null, name: "Dashboard", title: "menuTitles.dashboard", type: 1, path: "/dashboard", icon: "LayoutDashboard", sort: 1 },
+
+    // ── 系统管理 ────────────────────────────────────────────────
+    { id: 19, parentId: null, name: "SysManage", title: "menuTitles.system", type: 1, icon: "Shield", sort: 2 },
+    { id: 22, parentId: 19, name: "UserManage", title: "menuTitles.user", type: 2, path: "/system/user", component: "system/user", icon: "Users", permission: "sys:user:list", sort: 1 },
+    { id: 21, parentId: 19, name: "RoleManage", title: "menuTitles.role", type: 2, path: "/system/role", component: "system/role", icon: "UserCheck", permission: "sys:role:list", sort: 2 },
+    { id: 20, parentId: 19, name: "MenuManage", title: "menuTitles.menu", type: 2, path: "/system/menu", component: "system/menu", icon: "Menu", permission: "sys:menu:list", sort: 3 },
+    { id: 23, parentId: 19, name: "DictManage", title: "menuTitles.dict", type: 2, path: "/system/dict", component: "system/dict", icon: "BookOpen", permission: "sys:dict:list", sort: 4 },
+    { id: 24, parentId: 19, name: "ConfigManage", title: "menuTitles.config", type: 2, path: "/system/config", component: "system/config", icon: "Settings", permission: "sys:config:list", sort: 5 },
+    { id: 25, parentId: 19, name: "TenantManage", title: "menuTitles.tenant", type: 2, path: "/system/tenant", component: "system/tenant", icon: "Building", permission: "sys:tenant:list", sort: 6 },
+
+    // ── 组织管理 ────────────────────────────────────────────────
+    { id: 29, parentId: null, name: "OrgManage", title: "menuTitles.org", type: 1, icon: "Building2", sort: 3 },
+    { id: 41, parentId: 29, name: "DeptManage", title: "menuTitles.dept", type: 2, path: "/org/dept", component: "org/dept", icon: "Network", permission: "sys:dept:list", sort: 1 },
+    { id: 42, parentId: 29, name: "PostManage", title: "menuTitles.post", type: 2, path: "/org/post", component: "org/post", icon: "Briefcase", permission: "sys:post:list", sort: 2 },
+
+    // ── 系统日志 ────────────────────────────────────────────────
+    { id: 30, parentId: null, name: "LogManage", title: "menuTitles.log", type: 1, icon: "FileText", sort: 4 },
+    { id: 51, parentId: 30, name: "LoginLog", title: "menuTitles.loginLog", type: 2, path: "/log/loginlog", component: "log/loginlog", icon: "LogIn", permission: "monitor:loginlog:list", sort: 1 },
+    { id: 52, parentId: 30, name: "OperLog", title: "menuTitles.operLog", type: 2, path: "/log/operlog", component: "log/operlog", icon: "FileCode", permission: "monitor:operlog:list", sort: 2 },
+
+    // ── 系统监控 ────────────────────────────────────────────────
+    { id: 50, parentId: null, name: "MonitorManage", title: "menuTitles.monitor", type: 1, icon: "Activity", sort: 5 },
+    { id: 53, parentId: 50, name: "JobManage", title: "menuTitles.job", type: 2, path: "/monitor/job", component: "monitor/job", icon: "Clock", permission: "monitor:job:list", sort: 1 },
+    { id: 54, parentId: 50, name: "OnlineUser", title: "menuTitles.online", type: 2, path: "/monitor/online", component: "monitor/online", icon: "Wifi", permission: "monitor:online:list", sort: 2 },
+    { id: 55, parentId: 50, name: "ServerMonitor", title: "menuTitles.server", type: 2, path: "/monitor/server", component: "monitor/server", icon: "Cpu", permission: "monitor:server:list", sort: 3 },
+    { id: 56, parentId: 50, name: "AccessLog", title: "menuTitles.accessLog", type: 2, path: "/monitor/access-log", component: "monitor/access-log", icon: "BarChart3", permission: "monitor:accessLog:list", sort: 4 },
+
+    // ── 文件管理 ────────────────────────────────────────────────
+    { id: 126, parentId: null, name: "FileGroup", title: "menuTitles.fileMgmt", type: 1, icon: "FolderOpen", sort: 6 },
+    { id: 127, parentId: 126, name: "FileList", title: "menuTitles.file", type: 2, path: "/system/file", component: "system/file", icon: "FileText", permission: "sys:file:list", sort: 1 },
+    { id: 130, parentId: 126, name: "FileConfig", title: "menuTitles.fileConfig", type: 2, path: "/system/file-config", component: "system/file-config", icon: "HardDrive", permission: "sys:fileConfig:list", sort: 2 },
+
+    // ── 消息中心 ────────────────────────────────────────────────
+    { id: 134, parentId: null, name: "MessageCenter", title: "menuTitles.message", type: 1, icon: "Bell", sort: 7 },
+    { id: 135, parentId: 134, name: "NoticeManage", title: "menuTitles.notice", type: 2, path: "/system/notice", component: "system/notice", icon: "Mail", permission: "sys:notice:list", sort: 1 },
+    { id: 139, parentId: 134, name: "ChatManage", title: "menuTitles.chat", type: 2, path: "/system/chat", component: "system/chat", icon: "MessageSquare", permission: "sys:chat:list", sort: 2 },
+
+    // ── 按钮级权限 (type=3) ── i18n: permissions.* key ──
+    // 用户管理
+    { id: 106, parentId: 22, name: "UserAdd", title: "permissions.add", type: 3, permission: "sys:user:add" },
+    { id: 107, parentId: 22, name: "UserEdit", title: "permissions.edit", type: 3, permission: "sys:user:edit" },
+    { id: 108, parentId: 22, name: "UserDelete", title: "permissions.delete", type: 3, permission: "sys:user:delete" },
+    { id: 155, parentId: 22, name: "UserImport", title: "permissions.import", type: 3, permission: "sys:user:import" },
+    { id: 156, parentId: 22, name: "UserExport", title: "permissions.export", type: 3, permission: "sys:user:export" },
+
+    // 角色管理
+    { id: 103, parentId: 21, name: "RoleAdd", title: "permissions.add", type: 3, permission: "sys:role:add" },
+    { id: 104, parentId: 21, name: "RoleEdit", title: "permissions.edit", type: 3, permission: "sys:role:edit" },
+    { id: 105, parentId: 21, name: "RoleDelete", title: "permissions.delete", type: 3, permission: "sys:role:delete" },
+
+    // 菜单管理
+    { id: 100, parentId: 20, name: "MenuAdd", title: "permissions.add", type: 3, permission: "sys:menu:add" },
+    { id: 101, parentId: 20, name: "MenuEdit", title: "permissions.edit", type: 3, permission: "sys:menu:edit" },
+    { id: 102, parentId: 20, name: "MenuDelete", title: "permissions.delete", type: 3, permission: "sys:menu:delete" },
+
+    // 部门管理
+    { id: 109, parentId: 41, name: "DeptAdd", title: "permissions.add", type: 3, permission: "sys:dept:add" },
+    { id: 110, parentId: 41, name: "DeptEdit", title: "permissions.edit", type: 3, permission: "sys:dept:edit" },
+    { id: 111, parentId: 41, name: "DeptDelete", title: "permissions.delete", type: 3, permission: "sys:dept:delete" },
+
+    // 岗位管理
+    { id: 112, parentId: 42, name: "PostAdd", title: "permissions.add", type: 3, permission: "sys:post:add" },
+    { id: 113, parentId: 42, name: "PostEdit", title: "permissions.edit", type: 3, permission: "sys:post:edit" },
+    { id: 114, parentId: 42, name: "PostDelete", title: "permissions.delete", type: 3, permission: "sys:post:delete" },
+
+    // 字典管理
+    { id: 115, parentId: 23, name: "DictAdd", title: "permissions.add", type: 3, permission: "sys:dict:add" },
+    { id: 116, parentId: 23, name: "DictEdit", title: "permissions.edit", type: 3, permission: "sys:dict:edit" },
+    { id: 117, parentId: 23, name: "DictDelete", title: "permissions.delete", type: 3, permission: "sys:dict:delete" },
+
+    // 系统配置
+    { id: 118, parentId: 24, name: "ConfigEdit", title: "permissions.edit", type: 3, permission: "sys:config:edit" },
+    { id: 170, parentId: 24, name: "ConfigRefresh", title: "permissions.refresh", type: 3, permission: "sys:config:refresh" },
+    { id: 171, parentId: 24, name: "SecurityGenKey", title: "permissions.genKey", type: 3, permission: "sys:security:genkey" },
+    { id: 172, parentId: 24, name: "EmailTest", title: "permissions.test", type: 3, permission: "sys:email:test" },
+    { id: 173, parentId: 24, name: "SmsTest", title: "permissions.test", type: 3, permission: "sys:sms:test" },
+    { id: 174, parentId: 24, name: "SmsLog", title: "permissions.viewLog", type: 3, permission: "sys:sms:log" },
+    { id: 175, parentId: 24, name: "PushTest", title: "permissions.test", type: 3, permission: "sys:push:test" },
+    { id: 176, parentId: 24, name: "PaymentTest", title: "permissions.test", type: 3, permission: "sys:payment:test" },
+    { id: 177, parentId: 24, name: "WechatMenu", title: "permissions.menuPublish", type: 3, permission: "sys:wechat:menu" },
+
+    // 租户管理
+    { id: 162, parentId: 25, name: "TenantAdd", title: "permissions.add", type: 3, permission: "sys:tenant:add" },
+    { id: 163, parentId: 25, name: "TenantEdit", title: "permissions.edit", type: 3, permission: "sys:tenant:edit" },
+    { id: 164, parentId: 25, name: "TenantDelete", title: "permissions.delete", type: 3, permission: "sys:tenant:remove" },
+    { id: 165, parentId: 25, name: "TenantQuery", title: "permissions.query", type: 3, permission: "sys:tenant:query" },
+
+    // 文件管理
+    { id: 140, parentId: 127, name: "FileAdd", title: "permissions.add", type: 3, permission: "sys:file:add" },
+    { id: 141, parentId: 127, name: "FileDelete", title: "permissions.delete", type: 3, permission: "sys:file:remove" },
+
+    // 存储配置
+    { id: 142, parentId: 130, name: "FileConfigAdd", title: "permissions.add", type: 3, permission: "sys:fileConfig:add" },
+    { id: 143, parentId: 130, name: "FileConfigEdit", title: "permissions.edit", type: 3, permission: "sys:fileConfig:edit" },
+    { id: 144, parentId: 130, name: "FileConfigDelete", title: "permissions.delete", type: 3, permission: "sys:fileConfig:remove" },
+    { id: 145, parentId: 130, name: "FileConfigQuery", title: "permissions.query", type: 3, permission: "sys:fileConfig:query" },
+
+    // 通知公告
+    { id: 150, parentId: 135, name: "NoticeAdd", title: "permissions.add", type: 3, permission: "sys:notice:add" },
+    { id: 151, parentId: 135, name: "NoticeEdit", title: "permissions.edit", type: 3, permission: "sys:notice:edit" },
+    { id: 152, parentId: 135, name: "NoticeDelete", title: "permissions.delete", type: 3, permission: "sys:notice:remove" },
+    { id: 153, parentId: 135, name: "NoticePublish", title: "permissions.publish", type: 3, permission: "sys:notice:publish" },
+    { id: 154, parentId: 135, name: "NoticeQuery", title: "permissions.query", type: 3, permission: "sys:notice:query" },
+
+    // 登录日志
+    { id: 121, parentId: 51, name: "LoginLogDelete", title: "permissions.delete", type: 3, permission: "monitor:loginlog:delete" },
+
+    // 操作日志
+    { id: 122, parentId: 52, name: "OperLogDelete", title: "permissions.delete", type: 3, permission: "monitor:operlog:delete" },
+
+    // 定时任务
+    { id: 123, parentId: 53, name: "JobAdd", title: "permissions.add", type: 3, permission: "monitor:job:add" },
+    { id: 124, parentId: 53, name: "JobEdit", title: "permissions.edit", type: 3, permission: "monitor:job:edit" },
+    { id: 125, parentId: 53, name: "JobDelete", title: "permissions.delete", type: 3, permission: "monitor:job:delete" },
+    { id: 160, parentId: 53, name: "JobRun", title: "permissions.run", type: 3, permission: "monitor:job:run" },
+
+    // 在线用户
+    { id: 161, parentId: 54, name: "OnlineForceLogout", title: "permissions.forceLogout", type: 3, permission: "monitor:online:forceLogout" },
+  ];
+
+  for (const menu of menuData) {
+    await prisma.sysMenu.upsert({
+      where: { id: menu.id },
+      update: {
+        parentId: menu.parentId,
+        name: menu.name,
+        title: menu.title,
+        type: menu.type,
+        path: menu.path ?? null,
+        component: menu.component ?? null,
+        permission: menu.permission ?? null,
+        icon: menu.icon ?? null,
+        sort: menu.sort ?? 0,
+      },
+      create: {
+        id: menu.id,
+        parentId: menu.parentId,
+        name: menu.name,
+        title: menu.title,
+        type: menu.type,
+        path: menu.path ?? null,
+        component: menu.component ?? null,
+        permission: menu.permission ?? null,
+        icon: menu.icon ?? null,
+        sort: menu.sort ?? 0,
+        visible: 1,
+        status: 1,
+        isFrame: 0,
+      },
+    });
+  }
+
+  // 8. Assign all menus to super_admin role
+  const allMenuIds = menuData.map((m) => m.id);
+  for (const menuId of allMenuIds) {
+    await prisma.sysRoleMenu.upsert({
+      where: { roleId_menuId: { roleId: superAdminRole.id, menuId } },
+      update: {},
+      create: { roleId: superAdminRole.id, menuId },
+    });
+  }
+
+  // Assign basic menus to user role (dashboard)
+  const userMenuIds = [1];
+  for (const menuId of userMenuIds) {
+    await prisma.sysRoleMenu.upsert({
+      where: { roleId_menuId: { roleId: userRole.id, menuId } },
+      update: {},
+      create: { roleId: userRole.id, menuId },
+    });
+  }
+
+  // 7. Seed SysFileConfig — if .env has S3 credentials and no master config exists in DB,
+  //    auto-create one so StorageService can load from DB immediately.
+  if (process.env.S3_ENDPOINT) {
+    const existingMaster = await prisma.sysFileConfig.findFirst({
+      where: { master: 1 },
+    });
+    if (!existingMaster) {
+      await prisma.sysFileConfig.create({
+        data: {
+          name: "RustFS (默认)",
+          storageType: "s3",
+          endpoint: process.env.S3_ENDPOINT || "",
+          region: process.env.S3_REGION || "us-east-1",
+          accessKey: process.env.S3_ACCESS_KEY || "",
+          secretKey: process.env.S3_SECRET_KEY || "",
+          bucketName: process.env.S3_BUCKET || "nextjs-admin",
+          domain: process.env.S3_PUBLIC_URL || process.env.S3_ENDPOINT || "",
+          master: 1,
+          status: 1,
+          tenantId: 0,
+          remark: "从 .env 环境变量自动导入",
+        },
+      });
+      console.log("SysFileConfig: seeded master from .env S3 credentials");
+    }
+  }
+
+  console.log("Seed completed successfully!");
+}
+
+main()
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });

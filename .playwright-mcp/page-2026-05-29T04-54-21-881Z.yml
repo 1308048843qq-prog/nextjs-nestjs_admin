@@ -1,0 +1,164 @@
+- generic [active] [ref=e1]:
+  - button "Open Next.js Dev Tools" [ref=e9] [cursor=pointer]:
+    - img [ref=e10]
+  - alert [ref=e13]
+  - generic [ref=e14]:
+    - link "Skip to Main" [ref=e15] [cursor=pointer]:
+      - /url: "#content"
+    - generic [ref=e18]:
+      - list [ref=e20]:
+        - listitem [ref=e21]:
+          - generic [ref=e22]:
+            - img "Logo" [ref=e24]
+            - generic [ref=e25]:
+              - generic [ref=e26]: Mars Admin
+              - generic [ref=e27]: v1.0.0
+      - list [ref=e31]:
+        - listitem [ref=e32]:
+          - link "仪表盘" [ref=e33] [cursor=pointer]:
+            - /url: /dashboard
+            - img [ref=e34]
+            - generic [ref=e39]: 仪表盘
+        - listitem [ref=e40]:
+          - button "系统管理" [expanded] [ref=e41] [cursor=pointer]:
+            - img [ref=e42]
+            - generic [ref=e44]: 系统管理
+            - img [ref=e45]
+          - list [ref=e48]:
+            - listitem [ref=e49]:
+              - link "用户管理" [ref=e50] [cursor=pointer]:
+                - /url: /system/user
+                - img [ref=e51]
+                - generic [ref=e56]: 用户管理
+            - listitem [ref=e57]:
+              - link "角色管理" [ref=e58] [cursor=pointer]:
+                - /url: /system/role
+                - img [ref=e59]
+                - generic [ref=e63]: 角色管理
+            - listitem [ref=e64]:
+              - link "菜单管理" [ref=e65] [cursor=pointer]:
+                - /url: /system/menu
+                - img [ref=e66]
+                - generic [ref=e67]: 菜单管理
+            - listitem [ref=e68]:
+              - link "部门管理" [ref=e69] [cursor=pointer]:
+                - /url: /system/dept
+                - img [ref=e70]
+                - generic [ref=e74]: 部门管理
+            - listitem [ref=e75]:
+              - link "岗位管理" [ref=e76] [cursor=pointer]:
+                - /url: /system/post
+                - img [ref=e77]
+                - generic [ref=e80]: 岗位管理
+            - listitem [ref=e81]:
+              - link "字典管理" [ref=e82] [cursor=pointer]:
+                - /url: /system/dict
+                - img [ref=e83]
+                - generic [ref=e85]: 字典管理
+        - listitem [ref=e86]:
+          - button "系统监控" [ref=e87] [cursor=pointer]:
+            - img [ref=e88]
+            - generic [ref=e90]: 系统监控
+            - img [ref=e91]
+      - button "Toggle Sidebar" [ref=e93]
+    - main [ref=e94]:
+      - generic [ref=e96]:
+        - button "Toggle Sidebar" [ref=e97] [cursor=pointer]:
+          - img
+          - generic [ref=e98]: Toggle Sidebar
+        - generic [ref=e99]:
+          - generic:
+            - navigation
+          - button "搜索" [ref=e100] [cursor=pointer]:
+            - img
+            - generic [ref=e101]: 搜索
+            - generic:
+              - generic: ⌘
+              - text: K
+          - button "Notifications" [ref=e102] [cursor=pointer]:
+            - img
+          - button "切换语言" [ref=e103] [cursor=pointer]:
+            - img
+            - generic [ref=e104]: 切换语言
+          - button "Open theme settings" [ref=e105] [cursor=pointer]:
+            - img
+          - button "A" [ref=e106] [cursor=pointer]:
+            - generic [ref=e108]: A
+      - main [ref=e110]:
+        - generic [ref=e112]:
+          - heading "部门管理" [level=2] [ref=e114]
+          - button "新增部门" [ref=e116] [cursor=pointer]:
+            - img
+            - text: 新增部门
+        - generic [ref=e118]:
+          - generic [ref=e119]:
+            - generic [ref=e120]:
+              - generic [ref=e121]: 部门名称
+              - textbox "请输入部门名称" [ref=e122]
+            - generic [ref=e123]:
+              - generic [ref=e124]: 状态
+              - combobox [ref=e125] [cursor=pointer]:
+                - generic [ref=e126]: 全部
+                - img
+              - textbox [ref=e127]
+            - generic [ref=e128]:
+              - button "搜索" [ref=e129] [cursor=pointer]:
+                - img
+                - text: 搜索
+              - button "重置" [ref=e130] [cursor=pointer]:
+                - img
+                - text: 重置
+          - table [ref=e133]:
+            - rowgroup [ref=e134]:
+              - row "部门名称 负责人 联系电话 邮箱 排序 状态 操作" [ref=e135]:
+                - columnheader "部门名称" [ref=e136]
+                - columnheader "负责人" [ref=e137]
+                - columnheader "联系电话" [ref=e138]
+                - columnheader "邮箱" [ref=e139]
+                - columnheader "排序" [ref=e140]
+                - columnheader "状态" [ref=e141]
+                - columnheader "操作" [ref=e142]
+            - rowgroup [ref=e143]:
+              - row "Mars Tech Group Admin 18888888888 group@mars.com 1 正常" [ref=e144]:
+                - cell "Mars Tech Group" [ref=e145]:
+                  - generic [ref=e146]:
+                    - button [ref=e147] [cursor=pointer]:
+                      - img [ref=e148]
+                    - img [ref=e150]
+                    - generic [ref=e154]: Mars Tech Group
+                - cell "Admin" [ref=e155]
+                - cell "18888888888" [ref=e156]
+                - cell "group@mars.com" [ref=e157]
+                - cell "1" [ref=e158]
+                - cell "正常" [ref=e159]:
+                  - generic [ref=e160]: 正常
+                - cell [ref=e161]:
+                  - generic [ref=e162]:
+                    - button [ref=e163] [cursor=pointer]:
+                      - img
+                    - button [ref=e164] [cursor=pointer]:
+                      - img
+                    - button [ref=e165] [cursor=pointer]:
+                      - img
+              - row "Technology Dept Tech Lead 18888888889 tech@mars.com 1 正常" [ref=e166]:
+                - cell "Technology Dept" [ref=e167]:
+                  - generic [ref=e168]:
+                    - img [ref=e169]
+                    - generic [ref=e173]: Technology Dept
+                - cell "Tech Lead" [ref=e174]
+                - cell "18888888889" [ref=e175]
+                - cell "tech@mars.com" [ref=e176]
+                - cell "1" [ref=e177]
+                - cell "正常" [ref=e178]:
+                  - generic [ref=e179]: 正常
+                - cell [ref=e180]:
+                  - generic [ref=e181]:
+                    - button [ref=e182] [cursor=pointer]:
+                      - img
+                    - button [ref=e183] [cursor=pointer]:
+                      - img
+                    - button [ref=e184] [cursor=pointer]:
+                      - img
+  - generic [ref=e185]:
+    - heading "Command Palette" [level=2] [ref=e186]
+    - paragraph [ref=e187]: Search for a command to run...

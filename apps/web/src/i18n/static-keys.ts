@@ -1,0 +1,21 @@
+// Static translation keys for Mars Admin system
+export const STATIC_I18N_KEYS = [
+  'Home',
+  'Console',
+  'Dashboard',
+  'System Administration',
+  'System Settings',
+  'Super Admin',
+  'Admin',
+  'User',
+  'Guest',
+  'Enabled',
+  'Disabled',
+  'Normal',
+  'Male',
+  'Female',
+  'Unknown',
+  'Directory',
+  'Menu',
+  'Button',
+] as const

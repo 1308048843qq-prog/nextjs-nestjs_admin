@@ -1,0 +1,24 @@
+src/app/(authenticated)/system/dept/components/dept-search.tsx(51,11): error TS2322: Type '(v: string | null) => void' is not assignable to type '(value: unknown, eventDetails: SelectRootChangeEventDetails) => void'.
+src/app/(authenticated)/system/dict/components/dict-data-table.tsx(38,60): error TS2353: Object literal may only specify known properties, and 'className' does not exist in type 'ColumnMeta<SysDictData, unknown>'.
+src/app/(authenticated)/system/dict/components/dict-data-table.tsx(41,62): error TS2353: Object literal may only specify known properties, and 'className' does not exist in type 'ColumnMeta<SysDictData, unknown>'.
+src/app/(authenticated)/system/dict/components/dict-data-table.tsx(62,17): error TS2353: Object literal may only specify known properties, and 'className' does not exist in type 'ColumnMeta<SysDictData, unknown>'.
+src/app/(authenticated)/system/dict/components/dict-type-search.tsx(72,11): error TS2322: Type '(v: string | null) => void' is not assignable to type '(value: unknown, eventDetails: SelectRootChangeEventDetails) => void'.
+src/app/(authenticated)/system/dict/components/dict-type-table.tsx(40,60): error TS2353: Object literal may only specify known properties, and 'className' does not exist in type 'ColumnMeta<SysDictType, unknown>'.
+src/app/(authenticated)/system/dict/components/dict-type-table.tsx(83,17): error TS2353: Object literal may only specify known properties, and 'className' does not exist in type 'ColumnMeta<SysDictType, unknown>'.
+src/app/(authenticated)/system/menu/components/menu-search.tsx(52,11): error TS2322: Type '(v: string | null) => void' is not assignable to type '(value: unknown, eventDetails: SelectRootChangeEventDetails) => void'.
+src/app/(authenticated)/system/post/components/post-search.tsx(72,11): error TS2322: Type '(v: string | null) => void' is not assignable to type '(value: unknown, eventDetails: SelectRootChangeEventDetails) => void'.
+src/app/(authenticated)/system/post/components/post-table.tsx(44,60): error TS2353: Object literal may only specify known properties, and 'className' does not exist in type 'ColumnMeta<SysPost, unknown>'.
+src/app/(authenticated)/system/post/components/post-table.tsx(47,62): error TS2353: Object literal may only specify known properties, and 'className' does not exist in type 'ColumnMeta<SysPost, unknown>'.
+src/app/(authenticated)/system/post/components/post-table.tsx(71,17): error TS2353: Object literal may only specify known properties, and 'className' does not exist in type 'ColumnMeta<SysPost, unknown>'.
+src/app/(authenticated)/system/role/components/role-search.tsx(72,11): error TS2322: Type '(v: string | null) => void' is not assignable to type '(value: unknown, eventDetails: SelectRootChangeEventDetails) => void'.
+src/app/(authenticated)/system/role/components/role-table.tsx(48,60): error TS2353: Object literal may only specify known properties, and 'className' does not exist in type 'ColumnMeta<SysRole, unknown>'.
+src/app/(authenticated)/system/role/components/role-table.tsx(75,17): error TS2353: Object literal may only specify known properties, and 'className' does not exist in type 'ColumnMeta<SysRole, unknown>'.
+src/app/(authenticated)/system/user/components/search-bar.tsx(76,27): error TS2345: Argument of type '(p: { username: string; phone: string; status: string; }) => { status: {}; username: string; phone: string; }' is not assignable to parameter of type 'SetStateAction<{ username: string; phone: string; status: string; }>'.
+src/app/(authenticated)/system/user/components/user-table.tsx(71,17): error TS2353: Object literal may only specify known properties, and 'className' does not exist in type 'ColumnMeta<SysUser, unknown>'.
+src/app/(authenticated)/system/user/components/user-table.tsx(114,17): error TS2353: Object literal may only specify known properties, and 'className' does not exist in type 'ColumnMeta<SysUser, unknown>'.
+src/components/ui/select.tsx(20,29): error TS18046: 'node.props' is of type 'unknown'.
+src/components/ui/select.tsx(22,27): error TS18046: 'node.props' is of type 'unknown'.
+src/components/ui/select.tsx(62,33): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'ReactNode'.
+src/components/ui/select.tsx(77,60): error TS2322: Type '{ children: ReactNode; ref: ForwardedRef<never>; inputRef?: Ref<HTMLInputElement> | undefined; name?: string | undefined; form?: string | undefined; ... 19 more ...; items: Record<...> | ... 1 more ... | readonly Group<...>[]; }' is not assignable to type 'IntrinsicAttributes & Props<unknown, boolean>'.
+src/features/log/loginlog/components/loginlog-search.tsx(62,66): error TS2345: Argument of type '{}' is not assignable to parameter of type 'string'.
+src/features/log/operlog/components/operlog-search.tsx(62,66): error TS2345: Argument of type '{}' is not assignable to parameter of type 'string'.

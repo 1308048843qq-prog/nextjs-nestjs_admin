@@ -1,0 +1,8 @@
+# Prisma generated client (regenerated via `prisma generate`)
+/src/generated/
+
+# SQLite migrations kept as backup after the Postgres switch
+/prisma/migrations.sqlite.bak/
+
+# Local SQLite dev DB (legacy)
+*.db

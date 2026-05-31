@@ -1,0 +1,560 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["multiSchema"]
+  output          = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["sys", "file", "message", "chat", "monitor"]
+}
+
+model SysUser {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique
+  password  String
+  nickname  String?
+  email     String?
+  phone     String?
+  avatar    String?
+  gender    Int      @default(0) // 0-未知 1-男 2-女
+  userType  String   @default("admin")
+  status    Int      @default(1) // 0-禁用 1-正常 2-待审核 3-已拒绝
+  isQuit    Int      @default(0) // 0-在职 1-离职
+  deptId    Int?
+  remark    String?
+  createBy  Int?
+  updateBy  Int?
+  openId    String?
+  deleted   Int      @default(0) // 0-未删除 1-已删除
+  tenantId  Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  dept      SysDept?      @relation(fields: [deptId], references: [id], onDelete: SetNull)
+  userRoles SysUserRole[]
+  userPosts SysUserPost[]
+
+  @@index([openId])
+  @@index([userType])
+  @@schema("sys")
+}
+
+model SysRole {
+  id        Int      @id @default(autoincrement())
+  name      String
+  code      String   @unique
+  status    Int      @default(1) // 0-禁用 1-正常
+  remark    String?
+  sort      Int      @default(0)
+  createBy  Int?
+  updateBy  Int?
+  deleted   Int      @default(0)
+  dataScope Int      @default(1) // 数据范围 (1全部 2自定义 3本部门 4本部门及以下 5仅本人)
+  tenantId  Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  roleMenus SysRoleMenu[]
+  roleDepts SysRoleDept[]
+  userRoles SysUserRole[]
+
+  @@schema("sys")
+}
+
+model SysMenu {
+  id         Int      @id @default(autoincrement())
+  parentId   Int?
+  name       String
+  title      String
+  type       Int
+  path       String?
+  component  String?
+  permission String?
+  icon       String?
+  sort       Int      @default(0)
+  visible    Int      @default(1) // 0-隐藏 1-显示
+  status     Int      @default(1) // 0-禁用 1-正常
+  isFrame    Int      @default(0)
+  createBy   Int?
+  updateBy   Int?
+  deleted    Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  parent    SysMenu?      @relation("MenuTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children  SysMenu[]     @relation("MenuTree")
+  roleMenus SysRoleMenu[]
+
+  @@schema("sys")
+}
+
+model SysUserRole {
+  userId Int
+  roleId Int
+
+  user SysUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role SysRole @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@schema("sys")
+}
+
+model SysRoleMenu {
+  roleId Int
+  menuId Int
+
+  role SysRole @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  menu SysMenu @relation(fields: [menuId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, menuId])
+  @@schema("sys")
+}
+
+model SysDept {
+  id        Int      @id @default(autoincrement())
+  parentId  Int?
+  ancestors String   @default("")
+  deptName  String
+  sort      Int      @default(0)
+  leader    String?
+  phone     String?
+  email     String?
+  status    Int      @default(1) // 0-禁用 1-正常
+  createBy  Int?
+  updateBy  Int?
+  deleted   Int      @default(0)
+  tenantId  Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  parent    SysDept?      @relation("DeptTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children  SysDept[]     @relation("DeptTree")
+  users     SysUser[]
+  roleDepts SysRoleDept[]
+
+  @@schema("sys")
+}
+
+model SysPost {
+  id        Int           @id @default(autoincrement())
+  parentId  Int?          @default(0)
+  postCode  String        @unique
+  postName  String
+  sort      Int           @default(0)
+  status    Int           @default(1) // 0-禁用 1-正常
+  remark    String?
+  createBy  Int?
+  updateBy  Int?
+  deleted   Int           @default(0)
+  tenantId  Int?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  userPosts SysUserPost[]
+
+  @@schema("sys")
+}
+
+model SysUserPost {
+  userId Int
+  postId Int
+
+  user SysUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post SysPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([userId, postId])
+  @@schema("sys")
+}
+
+model SysDictType {
+  id        Int           @id @default(autoincrement())
+  dictName  String
+  dictType  String        @unique // 字典类型编码（业务唯一键，如 sys_user_sex）
+  status    Int           @default(1) // 0-禁用 1-正常
+  remark    String?
+  createBy  Int?
+  updateBy  Int?
+  deleted   Int           @default(0)
+  tenantId  Int?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  dictDatas SysDictData[]
+
+  @@schema("sys")
+}
+
+model SysDictData {
+  id         Int      @id @default(autoincrement())
+  sort       Int      @default(0)
+  dictLabel  String
+  dictValue  String
+  dictTypeId Int // 代理外键 → SysDictType.id
+  dictType   String // 字典类型编码，便于快速查阅
+  cssClass   String?
+  listClass  String?
+  isDefault  Int      @default(0)
+  status     Int      @default(1) // 0-禁用 1-正常
+  remark     String?
+  createBy   Int?
+  updateBy   Int?
+  deleted    Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  type SysDictType @relation(fields: [dictTypeId], references: [id], onDelete: Cascade)
+
+  @@schema("sys")
+}
+
+model SysConfigGroup {
+  id           Int      @id @default(autoincrement())
+  groupCode    String   @unique
+  groupName    String
+  groupIcon    String?
+  configValues String?  @map("config_value")
+  sort         Int      @default(0)
+  status       Int      @default(1) // 0-禁用 1-正常
+  remark       String?
+  tenantId     Int?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@schema("sys")
+}
+
+model SysLoginLog {
+  id            Int      @id @default(autoincrement())
+  username      String?
+  ipaddr        String?
+  loginLocation String?
+  browser       String?
+  os            String?
+  status        Int      @default(0) // 结果状态：0-成功 1-失败
+  msg           String?
+  tenantId      Int?
+  loginTime     DateTime @default(now())
+
+  @@schema("monitor")
+}
+
+model SysOperLog {
+  id            Int      @id @default(autoincrement())
+  title         String?
+  businessType  Int
+  method        String?
+  requestMethod String?
+  operatorType  Int      @default(1)
+  operName      String?
+  operUrl       String?
+  operIp        String?
+  operParam     String?
+  jsonResult    String?
+  status        Int      @default(0) // 结果状态：0-成功 1-异常
+  errorMsg      String?
+  costTime      BigInt   @default(0) // 消耗时间
+  tenantId      Int?
+  operTime      DateTime @default(now())
+
+  @@schema("monitor")
+}
+
+model SysJob {
+  id             Int      @id @default(autoincrement())
+  jobName        String
+  jobGroup       String   @default("DEFAULT")
+  invokeTarget   String
+  cronExpression String
+  misfirePolicy  Int      @default(3) // 计划错误策略(1立即 2一次 3放弃)
+  concurrent     Int      @default(1)
+  status         Int      @default(0) // 调度状态：0-暂停 1-运行
+  remark         String?
+  createBy       Int?
+  updateBy       Int?
+  deleted        Int      @default(0)
+  tenantId       Int?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@schema("monitor")
+}
+
+model SysJobLog {
+  id            Int      @id @default(autoincrement())
+  jobName       String
+  jobGroup      String?
+  invokeTarget  String?
+  jobMessage    String?
+  status        Int      @default(0) // 执行结果：0-正常 1-失败
+  exceptionInfo String?
+  startTime     DateTime
+  stopTime      DateTime
+  tenantId      Int?
+
+  @@schema("monitor")
+}
+
+model SysRoleDept {
+  roleId Int
+  deptId Int
+
+  role SysRole @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  dept SysDept @relation(fields: [deptId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, deptId])
+  @@schema("sys")
+}
+
+model SysTenant {
+  id           Int      @id @default(autoincrement())
+  tenantName   String
+  tenantCode   String   @unique
+  contactName  String?
+  contactPhone String?
+  status       Int      @default(1) // 0-停用 1-正常
+  remark       String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@schema("sys")
+}
+
+model SysFileConfig {
+  id          Int      @id @default(autoincrement())
+  name        String
+  storageType String // local/minio/aliyun
+  master      Int      @default(0)
+  domain      String?
+  basePath    String?
+  bucketName  String?
+  accessKey   String?
+  secretKey   String?
+  endpoint    String?
+  region      String?
+  status      Int      @default(1)
+  remark      String?
+  createBy    String?
+  tenantId    Int?
+  createdAt   DateTime @default(now())
+  updateBy    String?
+  updatedAt   DateTime @updatedAt
+
+  @@schema("file")
+}
+
+model SysFileGroup {
+  id        Int      @id @default(autoincrement())
+  name      String
+  sort      Int      @default(0)
+  createBy  String?
+  tenantId  Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@schema("file")
+}
+
+model SysFile {
+  id           Int      @id @default(autoincrement())
+  originalName String?
+  fileName     String
+  filePath     String
+  url          String?
+  fileSize     BigInt   @default(0)
+  fileType     String?
+  fileSuffix   String?
+  storageType  String?
+  bucketName   String?
+  groupId      Int?
+  remark       String?
+  createBy     String?
+  tenantId     Int?
+  createdAt    DateTime @default(now())
+
+  @@index([filePath])
+  @@index([storageType])
+  @@index([groupId])
+  @@index([fileType])
+  @@index([createdAt])
+  @@schema("file")
+}
+
+model SysNotice {
+  id         Int      @id @default(autoincrement())
+  title      String
+  content    String?
+  noticeType Int      @default(1) // 1通知 2公告
+  channels   String   @default("[\"station\"]") // 推送渠道JSON
+  targetType Int      @default(3) // 推送对象(1指定用户 2按部门 3全部)
+  targetIds  String? // 推送对象ID集合 JSON
+  status     Int      @default(0) // 0草稿 1发布
+  createBy   Int?
+  createName String?
+  deleted    Int      @default(0)
+  tenantId   Int?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  userNotices SysUserNotice[]
+
+  @@index([noticeType])
+  @@index([status])
+  @@index([createdAt])
+  @@schema("message")
+}
+
+model SysNoticeSendLog {
+  id           Int      @id @default(autoincrement())
+  noticeId     Int
+  channel      String
+  status       Int      @default(1) // 1成功 2失败
+  targetCount  Int      @default(0)
+  successCount Int      @default(0)
+  errorMsg     String?
+  sendTime     DateTime @default(now())
+
+  @@index([noticeId])
+  @@index([sendTime])
+  @@schema("message")
+}
+
+model SysUserNotice {
+  id       Int       @id @default(autoincrement())
+  userId   Int
+  noticeId Int
+  isRead   Int       @default(0) // 0未读 1已读
+  readTime DateTime?
+
+  notice SysNotice @relation(fields: [noticeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, noticeId])
+  @@index([userId])
+  @@index([noticeId])
+  @@index([isRead])
+  @@schema("message")
+}
+
+model SysChatGroup {
+  id           Int      @id @default(autoincrement())
+  name         String
+  avatar       String?
+  ownerId      Int
+  announcement String?
+  maxMembers   Int      @default(200)
+  status       Int      @default(1) // 0解散 1正常
+  tenantId     Int?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@schema("chat")
+}
+
+model SysChatGroupMember {
+  id       Int      @id @default(autoincrement())
+  groupId  Int
+  userId   Int
+  nickname String?
+  role     Int      @default(0) // 0普通 1管理员 2群主
+  muted    Int      @default(0) // 0否 1是
+  tenantId Int?
+  joinTime DateTime @default(now())
+
+  @@unique([groupId, userId])
+  @@schema("chat")
+}
+
+model SysChatGroupMessage {
+  id           Int      @id @default(autoincrement())
+  groupId      Int
+  senderId     Int
+  senderName   String?
+  senderAvatar String?
+  content      String
+  msgType      Int      @default(1) // 1文本 2图片 3文件 4系统消息
+  tenantId     Int?
+  sendTime     DateTime @default(now())
+
+  @@schema("chat")
+}
+
+model SysChatMessage {
+  id           Int      @id @default(autoincrement())
+  senderId     Int
+  senderName   String?
+  senderAvatar String?
+  receiverId   Int // 0表示群发
+  content      String?
+  msgType      Int      @default(1)
+  isRead       Int      @default(0)
+  tenantId     Int?
+  sendTime     DateTime @default(now())
+
+  @@schema("chat")
+}
+
+model SysUserBlacklist {
+  id            Int      @id @default(autoincrement())
+  userId        Int
+  blockedUserId Int
+  createdAt     DateTime @default(now())
+
+  @@unique([userId, blockedUserId])
+  @@schema("chat")
+}
+
+model SysApiAccessLog {
+  id         Int       @id @default(autoincrement())
+  startTime  DateTime?
+  endTime    DateTime?
+  apiPath    String?
+  method     String?
+  statusCode Int?
+  success    Int       @default(1)
+  costTime   BigInt?
+  ip         String?
+  userId     Int?
+
+  @@schema("monitor")
+}
+
+model SysServer {
+  id              Int       @id @default(autoincrement())
+  name            String
+  host            String
+  port            Int       @default(22)
+  username        String
+  authType        Int       @default(1) // 1密码 2密钥
+  password        String?
+  privateKey      String?
+  passphrase      String?
+  description     String?
+  status          Int       @default(1)
+  sort            Int       @default(0)
+  lastConnectTime DateTime?
+  createBy        Int?
+  createdAt       DateTime  @default(now())
+  updateBy        Int?
+  updatedAt       DateTime  @updatedAt
+  deleted         Int       @default(0)
+
+  @@schema("monitor")
+}
+
+model SysSmsLog {
+  id             Int       @id @default(autoincrement())
+  phone          String
+  content        String?
+  smsType        String?   @default("verify_code")
+  templateId     String?
+  templateParams String?
+  provider       String?
+  status         Int       @default(0) // 0发送中 1成功 2失败
+  resultMsg      String?
+  bizId          String?
+  sendTime       DateTime?
+  userId         Int?
+  bizType        String?
+  ip             String?
+  createdAt      DateTime  @default(now())
+
+  @@schema("monitor")
+}
