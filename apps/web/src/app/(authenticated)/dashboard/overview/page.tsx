@@ -28,7 +28,7 @@ export default function DashboardOverviewPage() {
     <SectionPageLayout>
       <SectionPageLayout.Title icon={PageIcon}>{pageTitle}</SectionPageLayout.Title>
       <SectionPageLayout.Content>
-        {/* 欢迎 + 轮播：flex 布局，左侧 flex:1 右侧固定宽度 */}
+        {/* ① 欢迎 + 轮播 */}
         <div className="flex gap-5 mb-5">
           <div className="flex-1 min-w-0">
             <WelcomeSection />
@@ -38,34 +38,34 @@ export default function DashboardOverviewPage() {
           </div>
         </div>
 
-        {/* 统计卡片：4 列横排 */}
+        {/* ② 统计卡片 */}
         {isLoading && !data ? (
           <p className="text-muted-foreground text-sm mb-5">{t("common.loading")}</p>
         ) : data ? (
           <div className="mb-5">
             <StatCards stats={data} />
           </div>
-        ) : (
-          <p className="text-muted-foreground text-sm mb-5">{t("common.noData")}</p>
+        ) : null}
+
+        {/* ③ 快捷入口 — 全宽紧凑，不和任何东西抢高度 */}
+        <div className="mb-5">
+          <QuickLinks />
+        </div>
+
+        {/* ④ 更新日志 + 系统信息：并排，各自独立高度 */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5 items-start">
+          <ChangelogTimeline />
+          <SystemInfo />
+        </div>
+
+        {/* ⑤ 登录趋势 */}
+        {data && (
+          <div className="mb-5">
+            <LoginTrendChart data={data.loginTrend ?? []} variant="bar" />
+          </div>
         )}
 
-        {/* 快捷入口 + 更新日志：2 列，各自独立高度 */}
-        <div className="flex flex-col lg:flex-row gap-5 mb-5">
-          <div className="w-full lg:w-1/2">
-            <QuickLinks />
-          </div>
-          <div className="w-full lg:w-1/2">
-            <ChangelogTimeline />
-          </div>
-        </div>
-
-        {/* 系统信息 + 登录趋势：2 列 */}
-        <div className="grid gap-5 grid-cols-1 lg:grid-cols-2 mb-5">
-          <SystemInfo />
-          {data && <LoginTrendChart data={data.loginTrend ?? []} variant="bar" />}
-        </div>
-
-        {/* 最近登录 */}
+        {/* ⑥ 最近登录 */}
         {data && <RecentLoginsTable items={data.recentLogins ?? []} />}
       </SectionPageLayout.Content>
     </SectionPageLayout>

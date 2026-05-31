@@ -22,26 +22,26 @@ const LINKS = [
 ]
 
 /**
- * 快捷入口：6 个图标卡片，点击跳转到对应管理页面。
+ * 快捷入口：6 个图标卡片，点击跳转。
  */
 export function QuickLinks() {
   const { t } = useTranslation()
   const router = useRouter()
 
   return (
-    <Card>
+    <Card className="h-full flex flex-col">
       <CardHeader className="pb-3">
         <CardTitle className="text-base">{t("dashboard.quickLinks")}</CardTitle>
       </CardHeader>
-      <CardContent>
-        <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
+      <CardContent className="flex-1">
+        <div className="grid grid-cols-3 gap-2">
           {LINKS.map((link) => {
             const Icon = link.icon
             return (
               <button
                 key={link.path}
                 onClick={() => router.push(link.path)}
-                className="flex flex-col items-center gap-2 rounded-xl p-3 hover:bg-muted/50 transition-colors group"
+                className="flex flex-col items-center gap-2 rounded-lg p-3 hover:bg-muted/50 transition-colors group"
               >
                 <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${link.color} transition-transform group-hover:scale-110`}>
                   <Icon className="h-5 w-5" />

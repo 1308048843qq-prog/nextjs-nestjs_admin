@@ -3,8 +3,8 @@ import "@/styles/index.css";
 import { Providers } from "@/components/providers";
 
 export const metadata: Metadata = {
-  title: "Mars Admin",
-  description: "Modern Enterprise Management Scaffold",
+  title: "alanbulan-admin",
+  description: "alanbulan-admin - Next.js + NestJS 全栈后台管理系统",
 };
 
 export default function RootLayout({

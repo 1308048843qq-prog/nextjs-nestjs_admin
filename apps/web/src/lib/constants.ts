@@ -3,7 +3,7 @@
  */
 
 // System Configuration Defaults
-export const DEFAULT_SYSTEM_NAME = 'Mars Admin'
+export const DEFAULT_SYSTEM_NAME = 'alanbulan-admin'
 export const DEFAULT_LOGO = '/logo.png'
 
 // LocalStorage Keys

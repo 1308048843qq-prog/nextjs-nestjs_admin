@@ -1,6 +1,8 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 import { SessionService } from "../sys/monitor/session.service";
+import { execSync } from "node:child_process";
+import { join } from "node:path";
 
 @Injectable()
 export class DashboardService {
@@ -75,5 +77,43 @@ export class DashboardService {
     const m = String(d.getMonth() + 1).padStart(2, "0");
     const day = String(d.getDate()).padStart(2, "0");
     return `${y}-${m}-${day}`;
+  }
+
+  /** 从 git log 动态获取更新日志 */
+  getChangelog() {
+    try {
+      // 项目根目录（apps/api 上两层）
+      const rootDir = join(process.cwd(), "..", "..");
+      const raw = execSync(
+        'git log --pretty=format:"%H|%s|%ai" --no-merges -30',
+        { cwd: rootDir, encoding: "utf-8", timeout: 5000 }
+      );
+
+      const commits = raw
+        .split("\n")
+        .filter(Boolean)
+        .map((line) => {
+          const [hash, subject, dateStr] = line.split("|");
+          return {
+            hash: hash?.trim().slice(0, 7),
+            message: subject?.trim() || "",
+            date: dateStr?.trim().slice(0, 10) || "",
+          };
+        });
+
+      // 按日期分组
+      const grouped: Record<string, { date: string; version: string; changes: string[] }> = {};
+      for (const c of commits) {
+        if (!grouped[c.date]) {
+          grouped[c.date] = { date: c.date, version: c.hash, changes: [] };
+        }
+        grouped[c.date].changes.push(c.message);
+      }
+
+      return Object.values(grouped).slice(0, 10);
+    } catch {
+      // git 不可用时返回空数组
+      return [];
+    }
   }
 }

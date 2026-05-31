@@ -15,4 +15,10 @@ export class DashboardController {
   getStats() {
     return this.dashboardService.getStats();
   }
+
+  @Get("changelog")
+  @ApiOperation({ summary: "Get changelog from git log" })
+  getChangelog() {
+    return this.dashboardService.getChangelog();
+  }
 }

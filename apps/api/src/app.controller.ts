@@ -12,7 +12,7 @@ export class AppController {
   async getStatus() {
     const system = await this.systemConfig.getSystem();
     return {
-      system_name: system.siteName || "Mars Admin",
+      system_name: system.siteName || "alanbulan-admin",
       logo: system.logo || "",
       footer_html: system.footerHtml || "",
       announcements_enabled: Boolean(system.notice),

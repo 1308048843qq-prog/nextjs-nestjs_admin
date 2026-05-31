@@ -1,4 +1,4 @@
-// Static translation keys for Mars Admin system
+// Static translation keys for alanbulan-admin system
 export const STATIC_I18N_KEYS = [
   'Home',
   'Console',

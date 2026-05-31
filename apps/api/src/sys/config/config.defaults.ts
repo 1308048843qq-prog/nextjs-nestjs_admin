@@ -41,7 +41,7 @@ export const CONFIG_GROUPS: ConfigGroupDescriptor[] = [
     sort: 1,
     remark: "站点品牌与水印",
     defaults: {
-      siteName: "火星管理后台",
+      siteName: "alanbulan-admin",
       siteDescription: "现代化企业管理后台脚手架",
       logo: "/logo.png",
       copyright: "",
@@ -129,7 +129,7 @@ export const CONFIG_GROUPS: ConfigGroupDescriptor[] = [
       username: "",
       password: "",
       from: "",
-      fromName: "火星管理后台",
+      fromName: "alanbulan-admin",
     },
   },
   {
@@ -142,12 +142,12 @@ export const CONFIG_GROUPS: ConfigGroupDescriptor[] = [
       templates: [
         {
           code: "verifyCode",
-          subject: "【火星管理后台】验证码",
+          subject: "【alanbulan-admin】验证码",
           body: "您的验证码是 {code}，{expire} 分钟内有效，请勿泄露。",
         },
         {
           code: "resetPassword",
-          subject: "【火星管理后台】重置密码",
+          subject: "【alanbulan-admin】重置密码",
           body: "您正在重置密码，验证码为 {code}。若非本人操作请忽略。",
         },
         {

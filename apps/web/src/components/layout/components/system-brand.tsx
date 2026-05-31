@@ -32,7 +32,7 @@ export function SystemBrand(props: SystemBrandProps) {
   const { logo } = useSystemConfig()
 
   const variant = props.variant ?? 'sidebar'
-  const name = String(status?.system_name || props.defaultName || 'Mars Admin')
+  const name = String(status?.system_name || props.defaultName || 'alanbulan-admin')
   const version = String(
     status?.version || props.defaultVersion || 'v1.0.0'
   )
