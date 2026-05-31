@@ -9,7 +9,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import Link from "next/link";
-import { authApi, cryptoApi } from "@/api/auth";
+import { authApi } from "@/api/auth";
+import { encryptPassword } from "@/lib/crypto";
 
 export function ForgotPasswordForm() {
   const { t } = useTranslation();
@@ -62,25 +63,7 @@ export function ForgotPasswordForm() {
     }
     setLoading(true);
     try {
-      let finalPassword = newPassword;
-      try {
-        const cfg = (await cryptoApi.config()) as {
-          enabled?: boolean;
-          publicKey?: string;
-        };
-        if (cfg?.enabled && cfg.publicKey) {
-          const { default: JSEncrypt } = await import("jsencrypt");
-          const encryptor = new JSEncrypt();
-          const pemPublicKey = `-----BEGIN PUBLIC KEY-----\n${cfg.publicKey.replace(/(.{64})/g, "$1\n")}\n-----END PUBLIC KEY-----`;
-          encryptor.setPublicKey(pemPublicKey);
-          const encrypted = encryptor.encrypt(newPassword);
-          if (encrypted) {
-            finalPassword = encrypted;
-          }
-        }
-      } catch (cryptoErr) {
-        console.error("Failed to encrypt password:", cryptoErr);
-      }
+      const finalPassword = await encryptPassword(newPassword);
 
       const res = (await authApi.resetPassword({
         email: email.trim(),

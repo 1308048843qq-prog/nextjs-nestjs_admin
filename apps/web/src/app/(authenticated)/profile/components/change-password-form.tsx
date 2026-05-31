@@ -5,7 +5,7 @@ import { toast } from "sonner"
 import { useTranslation } from "react-i18next"
 import { useMutation } from "@tanstack/react-query"
 import { profileApi } from "@/lib/api"
-import { cryptoApi } from "@/api/auth"
+import { encryptPassword } from "@/lib/crypto"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -54,28 +54,8 @@ export function ChangePasswordForm() {
       return
     }
 
-    let oldPassword = form.oldPassword
-    let newPassword = form.newPassword
-    try {
-      const cfg = (await cryptoApi.config()) as {
-        enabled?: boolean;
-        publicKey?: string;
-      }
-      if (cfg?.enabled && cfg.publicKey) {
-        const { default: JSEncrypt } = await import("jsencrypt")
-        const encryptor = new JSEncrypt()
-        const pemPublicKey = `-----BEGIN PUBLIC KEY-----\n${cfg.publicKey.replace(/(.{64})/g, "$1\n")}\n-----END PUBLIC KEY-----`
-        encryptor.setPublicKey(pemPublicKey)
-        const encOld = encryptor.encrypt(form.oldPassword)
-        const encNew = encryptor.encrypt(form.newPassword)
-        if (encOld && encNew) {
-          oldPassword = encOld
-          newPassword = encNew
-        }
-      }
-    } catch (cryptoErr) {
-      console.error("Failed to encrypt password:", cryptoErr)
-    }
+    const oldPassword = await encryptPassword(form.oldPassword)
+    const newPassword = await encryptPassword(form.newPassword)
 
     mutation.mutate({
       oldPassword,

@@ -43,8 +43,8 @@ export class TenantController {
   ) {
     const p = Number(page) || 1;
     const ps = Number(pageSize) || 10;
-    const s = status !== undefined ? Number(status) : undefined;
-    return this.tenantService.findAll(p, ps, { tenantName, status: s });
+    const s = status !== undefined && status !== "" ? Number(status) : undefined;
+    return this.tenantService.findAll({ page: p, pageSize: ps, tenantName, status: s });
   }
 
   @Get(":id")

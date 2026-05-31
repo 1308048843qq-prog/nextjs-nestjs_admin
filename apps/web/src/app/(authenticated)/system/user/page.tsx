@@ -5,7 +5,7 @@ import { toast } from "sonner"
 import { useTranslation } from "react-i18next"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { sysUserApi, sysRoleApi, sysDeptApi, sysPostApi } from "@/lib/api"
-import { cryptoApi } from "@/api/auth"
+import { encryptPassword } from "@/lib/crypto"
 import { useCurrentPageMeta } from "@/hooks/use-current-page-meta"
 import { SectionPageLayout } from "@/components/layout/components/section-page-layout"
 import type { SysUser, SysDept, SysPost, UserQueryParams } from "@/types/system"
@@ -170,25 +170,7 @@ export default function UserManagementPage() {
 
   const resetPwdMutation = useMutation({
     mutationFn: async (id: number) => {
-      let password = "123456"
-      try {
-        const cfg = (await cryptoApi.config()) as {
-          enabled?: boolean;
-          publicKey?: string;
-        }
-        if (cfg?.enabled && cfg.publicKey) {
-          const { default: JSEncrypt } = await import("jsencrypt")
-          const encryptor = new JSEncrypt()
-          const pemPublicKey = `-----BEGIN PUBLIC KEY-----\n${cfg.publicKey.replace(/(.{64})/g, "$1\n")}\n-----END PUBLIC KEY-----`
-          encryptor.setPublicKey(pemPublicKey)
-          const encrypted = encryptor.encrypt(password)
-          if (encrypted) {
-            password = encrypted
-          }
-        }
-      } catch (cryptoErr) {
-        console.error("Failed to encrypt reset password:", cryptoErr)
-      }
+      const password = await encryptPassword("123456")
       return sysUserApi.resetPassword(id, password)
     },
     onSuccess: () => {
@@ -331,26 +313,7 @@ export default function UserManagementPage() {
     }
 
     if (formData.password) {
-      let finalPassword = formData.password
-      try {
-        const cfg = (await cryptoApi.config()) as {
-          enabled?: boolean;
-          publicKey?: string;
-        }
-        if (cfg?.enabled && cfg.publicKey) {
-          const { default: JSEncrypt } = await import("jsencrypt")
-          const encryptor = new JSEncrypt()
-          const pemPublicKey = `-----BEGIN PUBLIC KEY-----\n${cfg.publicKey.replace(/(.{64})/g, "$1\n")}\n-----END PUBLIC KEY-----`
-          encryptor.setPublicKey(pemPublicKey)
-          const encrypted = encryptor.encrypt(formData.password)
-          if (encrypted) {
-            finalPassword = encrypted
-          }
-        }
-      } catch (cryptoErr) {
-        console.error("Failed to encrypt user password:", cryptoErr)
-      }
-      submitData.password = finalPassword
+      submitData.password = await encryptPassword(formData.password)
     }
 
     if (editingUser) {

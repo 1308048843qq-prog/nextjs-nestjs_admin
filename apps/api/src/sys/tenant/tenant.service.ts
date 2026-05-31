@@ -1,13 +1,22 @@
-import { Injectable, ConflictException, NotFoundException, ForbiddenException } from "@nestjs/common";
+import { Injectable, ConflictException, ForbiddenException } from "@nestjs/common";
 import * as bcrypt from "bcryptjs";
 import { PrismaService } from "../../prisma/prisma.service";
 import { CreateTenantDto } from "./dto/create-tenant.dto";
 import { UpdateTenantDto } from "./dto/update-tenant.dto";
 import { RequestContext } from "../../common/context/request-context";
+import { BaseCrudService } from "../../common/services/base-crud.service";
 
 @Injectable()
-export class TenantService {
-  constructor(private readonly prisma: PrismaService) {}
+export class TenantService extends BaseCrudService {
+  constructor(private readonly prisma: PrismaService) {
+    super();
+  }
+
+  protected get delegate() {
+    return this.prisma.sysTenant;
+  }
+
+  protected readonly notFoundMessage = "租户未找到";
 
   async create(dto: CreateTenantDto) {
     // 仅超级管理员可创建租户：非超管调用时拦截器会覆盖 bootstrap 写入的 tenantId，导致跨租户数据损坏
@@ -113,7 +122,7 @@ export class TenantService {
     return { adminUsername, defaultPassword };
   }
 
-  async findAll(page: number, pageSize: number, query?: { tenantName?: string; status?: number }) {
+  async findAll(query: { page?: number; pageSize?: number; tenantName?: string; status?: number }) {
     const where: any = {};
     if (query?.tenantName) {
       where.tenantName = { contains: query.tenantName };
@@ -122,27 +131,16 @@ export class TenantService {
       where.status = query.status;
     }
 
-    const [list, total] = await Promise.all([
-      this.prisma.sysTenant.findMany({
-        where,
-        skip: (page - 1) * pageSize,
-        take: pageSize,
-        orderBy: { createdAt: "desc" },
-      }),
-      this.prisma.sysTenant.count({ where }),
-    ]);
-
-    return { list, total };
+    return this.paginate({
+      where,
+      page: query.page,
+      pageSize: query.pageSize,
+      orderBy: { createdAt: "desc" },
+    });
   }
 
   async findOne(id: number) {
-    const tenant = await this.prisma.sysTenant.findUnique({
-      where: { id },
-    });
-    if (!tenant) {
-      throw new NotFoundException("租户未找到");
-    }
-    return tenant;
+    return this.findOneOrThrow(id);
   }
 
   async update(id: number, dto: UpdateTenantDto) {

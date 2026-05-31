@@ -49,7 +49,7 @@ export class FileConfigController {
     const p = Number(page) || 1;
     const ps = Number(pageSize) || 10;
     const s = status !== undefined && status !== "" ? Number(status) : undefined;
-    return this.service.findAll(p, ps, { name, storageType, status: s });
+    return this.service.findAll({ page: p, pageSize: ps, name, storageType, status: s });
   }
 
   @Get(":id")

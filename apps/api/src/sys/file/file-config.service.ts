@@ -1,13 +1,22 @@
-import { Injectable, ConflictException, NotFoundException } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../../prisma/prisma.service";
 import { StorageService } from "../../storage/storage.service";
+import { BaseCrudService } from "../../common/services/base-crud.service";
 
 @Injectable()
-export class FileConfigService {
+export class FileConfigService extends BaseCrudService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly storage: StorageService,
-  ) {}
+  ) {
+    super();
+  }
+
+  protected get delegate() {
+    return this.prisma.sysFileConfig;
+  }
+
+  protected readonly notFoundMessage = "存储配置未找到";
 
   // 对外返回脱敏：隐藏 secretKey 明文，避免存储密钥泄漏
   private sanitize<T extends { secretKey?: string | null }>(config: T): T {
@@ -30,7 +39,7 @@ export class FileConfigService {
     return this.sanitize(created);
   }
 
-  async findAll(page: number, pageSize: number, query?: { name?: string; storageType?: string; status?: number }) {
+  async findAll(query: { page?: number; pageSize?: number; name?: string; storageType?: string; status?: number }) {
     const where: any = {};
     if (query?.name) {
       where.name = { contains: query.name };
@@ -42,26 +51,21 @@ export class FileConfigService {
       where.status = query.status;
     }
 
-    const [list, total] = await Promise.all([
-      this.prisma.sysFileConfig.findMany({
-        where,
-        skip: (page - 1) * pageSize,
-        take: pageSize,
-        orderBy: { createdAt: "desc" },
-      }),
-      this.prisma.sysFileConfig.count({ where }),
-    ]);
+    const res = await this.paginate({
+      where,
+      page: query.page,
+      pageSize: query.pageSize,
+      orderBy: { createdAt: "desc" },
+    });
 
-    return { list: list.map((c) => this.sanitize(c)), total };
+    return {
+      ...res,
+      items: res.items.map((c) => this.sanitize(c)),
+    };
   }
 
   async findOne(id: number) {
-    const config = await this.prisma.sysFileConfig.findUnique({
-      where: { id },
-    });
-    if (!config) {
-      throw new NotFoundException("存储配置未找到");
-    }
+    const config = await this.findOneOrThrow(id);
     return this.sanitize(config);
   }
 

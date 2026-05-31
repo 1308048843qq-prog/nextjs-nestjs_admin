@@ -5,7 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useAuthStore } from "@/stores/auth-store";
 import { useSystemConfigStore } from "@/stores/system-config-store";
 import { api } from "@/lib/api";
-import { authApi, cryptoApi } from "@/api/auth";
+import { authApi } from "@/api/auth";
+import { encryptPassword } from "@/lib/crypto";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -72,25 +73,7 @@ export function SignInForm() {
     const tenantCode = formData.get("tenantCode") as string;
 
     try {
-      let finalPassword = password;
-      try {
-        const cfg = (await cryptoApi.config()) as {
-          enabled?: boolean;
-          publicKey?: string;
-        };
-        if (cfg?.enabled && cfg.publicKey) {
-          const { default: JSEncrypt } = await import("jsencrypt");
-          const encryptor = new JSEncrypt();
-          const pemPublicKey = `-----BEGIN PUBLIC KEY-----\n${cfg.publicKey.replace(/(.{64})/g, "$1\n")}\n-----END PUBLIC KEY-----`;
-          encryptor.setPublicKey(pemPublicKey);
-          const encrypted = encryptor.encrypt(password);
-          if (encrypted) {
-            finalPassword = encrypted;
-          }
-        }
-      } catch (cryptoErr) {
-        console.error("Failed to encrypt password:", cryptoErr);
-      }
+      const finalPassword = await encryptPassword(password);
 
       // Login to get JWT token
       const loginRes = await api.post("/api/auth/login", {
