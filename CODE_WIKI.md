@@ -63,7 +63,7 @@ nextjs_admin/
 ├── apps/
 │   ├── api/                  # NestJS 后端 (@repo/api)
 │   │   ├── prisma/           # Prisma Schema + 迁移 + 种子
-│   │   │   ├── schema.prisma # 数据库模型定义 (5 Schema, 28 模型)
+│   │   │   ├── schema.prisma # 数据库模型定义 (5 Schema, 31 模型)
 │   │   │   ├── seed.ts       # 种子数据
 │   │   │   └── migrations/   # 数据库迁移
 │   │   └── src/              # 后端源码
@@ -329,7 +329,7 @@ regenerateAndPersist():
 | `decrypt(encryptedData)` | RSA 私钥解密请求数据 (PKCS#1 填充) |
 | `encrypt(data)` | RSA 公钥加密数据 |
 | `encryptResponse(data)` | AES-256-GCM 加密响应报文，格式: `Base64(IV) + "." + Base64(Ciphertext + 16字节Tag)` |
-| `getEncryptedAesKey()` | 获取 AES 密钥 (供前端解密响应) |
+| `getEncryptedAesKey()` | 获取 AES 密钥的 Base64 编码 (供前端解密响应，方法名含 encrypted 但实际仅 Base64 编码) |
 | `refreshKeyPair()` | 仅刷新内存密钥 (不持久化) |
 | `regenerateAndPersist()` | 重新生成 RSA 密钥对并持久化到数据库 |
 
@@ -609,7 +609,7 @@ interface PaginatedResult<T> {
 | `private_msg` | C→S→C | 私聊消息 (含黑名单检查) |
 | `group_msg` | C→S→C | 群聊消息 (含禁言检查，广播给所有在线群成员) |
 | `unread` | S→C | 未读计数推送 (通知+聊天，每次消息后自动推送) |
-| `ping/pong` | C↔S | 心跳 |
+| `ping` | C→S | 心跳请求 (服务端回复 pong) |
 
 **断连安全**: `handleDisconnect` 检查 `existing.socket === client`，防止旧连接的 close 事件误删新连接。
 
