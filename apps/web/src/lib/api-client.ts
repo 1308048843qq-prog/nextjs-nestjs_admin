@@ -2,6 +2,7 @@ import axios, { type AxiosRequestConfig } from 'axios'
 import { t } from 'i18next'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
+import { decryptAesResponse, resetCryptoSession } from '@/lib/crypto'
 
 declare module 'axios' {
   export interface AxiosRequestConfig {
@@ -44,7 +45,29 @@ api.get = ((url: string, config: ApiRequestConfig = {}) => {
 
 // Response Interceptor
 api.interceptors.response.use(
-  (response) => {
+  async (response) => {
+    if (
+      response?.data &&
+      typeof response.data === 'object' &&
+      'success' in response.data &&
+      'data' in response.data &&
+      typeof response.data.data === 'string' &&
+      response.data.data.includes('.')
+    ) {
+      try {
+        const decrypted = await decryptAesResponse(response.data.data)
+        if (decrypted !== response.data.data) {
+          try {
+            response.data.data = JSON.parse(decrypted)
+          } catch {
+            response.data.data = decrypted
+          }
+        }
+      } catch {
+        // decryption failed, keep original
+      }
+    }
+
     const skipBusiness = response.config.skipBusinessError
     if (
       !skipBusiness &&
@@ -68,6 +91,7 @@ api.interceptors.response.use(
         if (typeof window !== 'undefined') {
           window.localStorage.removeItem('token')
         }
+        resetCryptoSession()
         useAuthStore.getState().auth.reset()
       } catch {
         /* empty */

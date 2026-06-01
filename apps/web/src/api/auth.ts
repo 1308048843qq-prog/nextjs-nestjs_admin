@@ -33,10 +33,10 @@ export const authApi = {
 }
 
 export const cryptoApi = {
-  // 获取传输加密配置（公钥/AES）。登录页加密密码用，公开可访问。
   config: () =>
     api.get('/api/crypto/config', { skipErrorHandler: true }).then(unwrap),
-  // 重新生成并持久化 RSA 密钥对（需 sys:security:genkey 权限）。
+  exchangeKey: (clientPublicKey: string) =>
+    api.post('/api/crypto/exchange-key', { clientPublicKey }).then(unwrap) as Promise<{ encryptedAesKey: string }>,
   regenerateKey: () =>
     api.post('/api/crypto/refresh').then(unwrap) as Promise<{ publicKey: string }>,
 }

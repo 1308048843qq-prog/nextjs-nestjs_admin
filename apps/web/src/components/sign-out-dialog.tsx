@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { logout } from '@/features/auth/api'
+import { resetCryptoSession } from '@/lib/crypto'
 
 interface SignOutDialogProps {
   open: boolean
@@ -20,6 +21,7 @@ export function SignOutDialog({ open, onOpenChange }: SignOutDialogProps) {
       /* empty */
     }
     auth.reset()
+    resetCryptoSession()
     try {
       if (typeof window !== 'undefined') {
         window.localStorage.removeItem('uid')
