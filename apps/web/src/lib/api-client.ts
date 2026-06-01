@@ -46,8 +46,31 @@ api.get = ((url: string, config: ApiRequestConfig = {}) => {
 // Response Interceptor
 api.interceptors.response.use(
   async (response) => {
+    if (!response) return response
+
+    // Case 1: The entire response body is an encrypted string (e.g. under full encrypt scope)
     if (
-      response?.data &&
+      response.data &&
+      typeof response.data === 'string' &&
+      response.data.includes('.')
+    ) {
+      try {
+        const decrypted = await decryptAesResponse(response.data)
+        if (decrypted !== response.data) {
+          try {
+            response.data = JSON.parse(decrypted)
+          } catch {
+            response.data = decrypted
+          }
+        }
+      } catch (err) {
+        console.error('Decryption of full body failed in interceptor:', err)
+      }
+    }
+
+    // Case 2: Only the response.data.data field is encrypted (envelope data field encryption)
+    if (
+      response.data &&
       typeof response.data === 'object' &&
       'success' in response.data &&
       'data' in response.data &&
@@ -63,8 +86,8 @@ api.interceptors.response.use(
             response.data.data = decrypted
           }
         }
-      } catch {
-        // decryption failed, keep original
+      } catch (err) {
+        console.error('Decryption of data field failed in interceptor:', err)
       }
     }
 
