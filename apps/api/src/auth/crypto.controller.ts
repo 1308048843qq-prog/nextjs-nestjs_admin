@@ -5,6 +5,7 @@ import { PermissionsGuard } from "../common/guards/permissions.guard";
 import { RequirePermissions } from "../common/decorators/permissions.decorator";
 import { ApiTags, ApiOperation, ApiBearerAuth } from "@nestjs/swagger";
 import { IsString, IsNotEmpty } from "class-validator";
+import { NoEncryptResponse } from "../common/decorators/encrypt.decorator";
 
 class DecryptDto {
   data: string;
@@ -17,6 +18,7 @@ class ExchangeKeyDto {
 }
 
 @ApiTags("crypto")
+@NoEncryptResponse()
 @Controller("crypto")
 export class CryptoController {
   constructor(private readonly cryptoService: CryptoService) {}

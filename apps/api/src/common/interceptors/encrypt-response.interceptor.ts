@@ -29,7 +29,19 @@ export class EncryptResponseInterceptor implements NestInterceptor {
     context: ExecutionContext,
     next: CallHandler,
   ): Promise<Observable<any>> {
-    // 1. 获取全局或租户安全配置
+    // 1. 白名单硬性兜底过滤：基础密钥交换、认证和未登录的公开配置绝对不进行加密，防止形成解密死锁
+    const request = context.switchToHttp().getRequest();
+    const url = request?.url || "";
+
+    if (
+      url.includes("/api/crypto/") ||
+      url.includes("/api/auth/") ||
+      url.includes("/api/sys/config/public")
+    ) {
+      return next.handle();
+    }
+
+    // 2. 获取全局或租户安全配置
     let encryptEnabled = false;
     let encryptScope = "partial"; // 默认局部加密
 
