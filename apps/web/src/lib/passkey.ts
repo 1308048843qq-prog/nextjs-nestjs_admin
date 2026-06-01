@@ -5,8 +5,6 @@
  * normalise server-provided credential options into browser-compatible types.
  */
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 /**
  * Convert a base64url string to an ArrayBuffer.
  */

@@ -158,8 +158,6 @@ export function PostTable({
     pageCount: Math.ceil(total / (queryParams.pageSize || 10)),
   })
 
-  const totalPages = Math.ceil(total / (queryParams.pageSize || 10))
-
   return (
     <TooltipProvider>
       <div className="rounded-lg border">

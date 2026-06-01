@@ -12,11 +12,7 @@ import {
   Server,
   FileText,
   BookOpen,
-  HardDrive,
   Bell,
-  MessageSquare,
-  Building2,
-  Wifi,
 } from "lucide-react"
 
 const LINKS = [

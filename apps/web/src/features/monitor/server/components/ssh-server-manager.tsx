@@ -21,7 +21,6 @@ import {
   Terminal,
   Activity,
   CheckCircle2,
-  XCircle,
 } from "lucide-react"
 import {
   Table,

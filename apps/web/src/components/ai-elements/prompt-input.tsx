@@ -709,7 +709,7 @@ export const PromptInput = ({
 
     // Convert blob URLs to data URLs asynchronously
     Promise.all(
-      files.map(async ({ id, ...item }) => {
+      files.map(async ({ id: _id, ...item }) => {
         if (item.url && item.url.startsWith('blob:')) {
           return {
             ...item,
@@ -741,7 +741,7 @@ export const PromptInput = ({
             controller.textInput.clear()
           }
         }
-      } catch (_error) {
+      } catch {
         // Don't clear on error - user may want to retry
       }
     })
@@ -1140,13 +1140,11 @@ export const PromptInputSpeechButton = ({
       }
 
       speechRecognition.onerror = (event) => {
-        // eslint-disable-next-line no-console
         console.error('Speech recognition error:', event.error)
         setIsListening(false)
       }
 
       recognitionRef.current = speechRecognition
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setRecognition(speechRecognition)
     }
 

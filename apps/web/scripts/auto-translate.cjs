@@ -75,7 +75,7 @@ function cleanAndMergeFlatKeys(obj) {
   
   // 递归处理子对象中可能存在的带点键
   const recursiveClean = (node) => {
-    for (const [k, v] of Object.entries(node)) {
+    for (const [_k, v] of Object.entries(node)) {
       if (v && typeof v === 'object' && !Array.isArray(v)) {
         recursiveClean(v)
       }
@@ -130,7 +130,7 @@ function syncNestedStructure(source, target) {
   const result = JSON.parse(JSON.stringify(target))
 
   // 对于源里的每一个叶子键路径，如果目标里没有或者为空，就将其设为空字符串 ""
-  for (const [keyPath, sourceVal] of Object.entries(flatSource)) {
+  for (const [keyPath] of Object.entries(flatSource)) {
     const targetVal = getNestedValue(result, keyPath)
     if (targetVal === undefined || targetVal === null) {
       setNestedValue(result, keyPath, '')

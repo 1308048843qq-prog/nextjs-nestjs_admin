@@ -69,6 +69,7 @@ export default function DeptManagementPage() {
     if (deptTree.length > 0 && expandedIds.size === 0) {
       setExpandedIds(new Set(deptTree.map((d) => d.id)))
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Only initialize once when tree first loads
   }, [deptTree])
 
   // Mutations

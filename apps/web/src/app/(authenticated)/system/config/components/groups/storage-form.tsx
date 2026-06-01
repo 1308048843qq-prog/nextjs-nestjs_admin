@@ -14,7 +14,7 @@ import type { ConfigFormProps } from "../registry"
  * 存储组：从 SysFileConfig 拉取实际配置摘要，跳转到「文件配置」模块做完整管理。
  * 口径统一：配置中心展示 → 文件配置模块管理，数据源唯一。
  */
-export function StorageForm({}: ConfigFormProps) {
+export function StorageForm(_props: ConfigFormProps) {
   const { t } = useTranslation()
   const router = useRouter()
 

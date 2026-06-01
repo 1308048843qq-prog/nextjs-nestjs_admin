@@ -116,7 +116,7 @@ export function useChat() {
     enabled: !!selectedRoom,
   })
 
-  const historyMessages: ChatMessage[] = historyData?.items || []
+  const historyMessages: ChatMessage[] = useMemo(() => historyData?.items || [], [historyData?.items])
 
   // 合并历史和实时消息
   const allMessages = useMemo(() => {
@@ -249,6 +249,7 @@ export function useChat() {
         }).catch(() => {})
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Track selectedRoom?.id to reset on room switch
   }, [selectedRoom?.id, queryClient])
 
   // 自动滚动到底部

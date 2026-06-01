@@ -15,6 +15,7 @@ import { Save } from "lucide-react"
  * 绝不回传分组表自身的元数据（groupName/sort/status/remark）——这正是当前
  * 重写版被诟病「把分组名称/排序当配置项编辑」的根因。
  */
+// eslint-disable-next-line react-refresh/only-export-components
 export function useConfigDraft<T extends Record<string, ConfigValue>>(
   group: SysConfigGroup,
   defaults: T,

@@ -53,7 +53,8 @@ export default function AuthLayoutShell({
       }
     }
     setMounted(true);
-  }, []); // Only run once on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Only run once on mount
+  }, []);
 
   // Redirect to sign-in if not authenticated
   useEffect(() => {
@@ -70,6 +71,7 @@ export default function AuthLayoutShell({
     if (auth.user && auth.menus.length > 0 && !menusLoaded) {
       setMenusLoaded(true);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadAuthInfo guarded by infoLoadedGlobal
   }, [mounted, auth.user, auth.menus.length, menusLoaded]);
 
   async function loadAuthInfo() {

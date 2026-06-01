@@ -129,6 +129,7 @@ export default function MenuManagementPage() {
     if (menuTree.length > 0 && expandedIds.size === 0) {
       setExpandedIds(new Set(menuTree.map((m) => m.id)))
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Only initialize once when tree first loads
   }, [menuTree])
 
   // 行动处理器

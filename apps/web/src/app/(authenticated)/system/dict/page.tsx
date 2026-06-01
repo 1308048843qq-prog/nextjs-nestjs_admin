@@ -33,7 +33,7 @@ export default function DictManagementPage() {
   const [currentDictType, setCurrentDictType] = useState<SysDictType | null>(null)
 
   // Page title & actions via context
-  const { icon: PageIcon, title: basePageTitle } = useCurrentPageMeta()
+  const { icon: PageIcon } = useCurrentPageMeta()
 
   // 字典类型状态
   const [typeSearchForm, setTypeSearchForm] = useState({ name: "", type: "", status: "" })

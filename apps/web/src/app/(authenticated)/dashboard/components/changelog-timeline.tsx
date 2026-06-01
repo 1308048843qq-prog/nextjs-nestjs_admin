@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query"
 import { dashboardApi } from "@/lib/api"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { GitCommitHorizontal, RefreshCw } from "lucide-react"
+import { RefreshCw } from "lucide-react"
 
 interface ChangelogEntry {
   date: string

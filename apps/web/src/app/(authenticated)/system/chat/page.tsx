@@ -38,7 +38,6 @@ export default function ChatPage() {
     setMessageInput,
     searchTerm,
     setSearchTerm,
-    localMessages,
     createGroupOpen,
     setCreateGroupOpen,
     newGroupName,

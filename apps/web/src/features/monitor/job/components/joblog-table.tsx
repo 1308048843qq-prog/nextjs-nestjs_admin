@@ -66,8 +66,6 @@ export function JobLogTable({
 }: JobLogTableProps) {
   const { t } = useTranslation();
 
-  const totalPages = Math.ceil(total / pageSize) || 1;
-
   if (loading) {
     return (
       <div className="text-muted-foreground flex items-center justify-center rounded-lg border py-12 text-sm">

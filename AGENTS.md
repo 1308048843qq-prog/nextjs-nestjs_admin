@@ -56,6 +56,16 @@
 * **前端 jsencrypt 动态导入**：
   * 前端由于在 Next.js 的 SSR 机制下运行，使用 `jsencrypt` 等依赖浏览器 `window` 对象的加解密库时，**必须在客户端动作（如 Submit）中动态 `await import("jsencrypt")` 载入**，严禁在文件顶部进行静态 `import`，防止导致 SSR 阶段抛出 `window is not defined` 编译失败。
   * 统一使用 [crypto.ts](file:///f:/Code/Work/nextjs_admin/apps/web/src/lib/crypto.ts) 中的 `encryptPassword()` 方法进行密码加密。
+* **前端密码加密覆盖清单（强制）**：**所有**向 API 发送密码字段的表单，在提交前**必须**调用 `encryptPassword()` 对密码进行 RSA 加密，严禁遗漏。当前已覆盖的表单及其位置：
+  | 表单 | 文件 | 加密调用位置 |
+  |------|------|-------------|
+  | 登录 | `features/auth/components/sign-in-form.tsx` | `handleSubmit` 中 `await encryptPassword(password)` |
+  | 注册 | `features/auth/components/sign-up-form.tsx` | `handleSubmit` 中 `await encryptPassword(password)` |
+  | 忘记密码 | `features/auth/components/forgot-password-form.tsx` | `handleSubmit` 中 `await encryptPassword(newPassword)` |
+  | 修改密码 | `app/(authenticated)/profile/components/change-password-form.tsx` | `handleSubmit` 中分别加密 `oldPassword` 和 `newPassword` |
+  | 管理员创建/编辑用户 | `app/(authenticated)/system/user/page.tsx` | 表单提交前加密 `password` |
+  | 管理员重置密码 | `app/(authenticated)/system/user/page.tsx` | `resetPwdMutation` 中加密默认密码 |
+  * **新增表单时的强制要求**：当新增任何涉及密码传输的表单时，必须在 `handleSubmit` 中调用 `const finalPassword = await encryptPassword(password)` 并将 `finalPassword` 赋值给 API 请求体中的密码字段，**绝不允许直接传递明文密码**。
 
 ---
 
@@ -163,3 +173,17 @@
   * 严禁将 `.env` 文件提交到版本控制
   * JWT Token 存储在 `localStorage`，通过请求拦截器自动注入 `Authorization: Bearer <token>` 头
   * 租户 ID 存储在 `localStorage`，通过请求拦截器自动注入 `X-Tenant-Id` 头
+
+---
+
+## 12. 代码质量门禁（Lint & TypeCheck 零容忍）
+
+* **零错误零警告**：项目要求 ESLint 和 TypeScript 编译必须保持 **0 errors, 0 warnings** 的干净状态。每次代码修改后**必须**运行以下命令验证：
+  * **Lint**：`pnpm --filter @repo/web lint`
+  * **TypeCheck**：`pnpm --filter @repo/web typecheck`
+  * **后端编译**：`pnpm --filter @repo/api build`
+* **未使用代码零容忍**：严禁在代码中遗留未使用的 import、变量、函数或参数。未使用的导入必须移除，未使用的函数参数必须以 `_` 前缀命名（如 `_props`、`_error`），未使用的解构变量同理。
+* **ESLint Disable 规范**：
+  * 仅在确认为有意设计（如 `react-hooks/exhaustive-deps` 故意省略依赖以避免无限循环）时才允许使用 `eslint-disable` 注释，且必须附带说明原因的注释。
+  * `eslint-disable-next-line` 仅对紧随其后的**单行**生效。对于跨多行的 export 块（如 shadcn/ui 组件文件同时导出组件和变体函数/hooks），**必须使用** `/* eslint-disable <rule> */` + `/* eslint-enable <rule> */` 包裹整个 export 块，严禁使用 `eslint-disable-next-line`（它无法覆盖多行块内的后续行）。
+  * 严禁遗留引用不存在规则的 `eslint-disable` 指令（会被 ESLint 报告为 unused directive）。

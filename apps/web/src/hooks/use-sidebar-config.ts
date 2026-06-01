@@ -10,31 +10,6 @@ type SidebarSectionConfig = {
 type SidebarModulesAdminConfig = Record<string, SidebarSectionConfig>
 type SidebarModulesUserConfig = SidebarModulesAdminConfig | null
 
-const DEFAULT_SIDEBAR_MODULES: SidebarModulesAdminConfig = {
-  chat: { enabled: true, playground: true, chat: true },
-  console: { enabled: true, detail: true, token: true, log: true, midjourney: true, task: true },
-  personal: { enabled: true, topup: true, personal: true },
-  admin: { enabled: true, channel: true, models: true, redemption: true, user: true, setting: true, subscription: true },
-}
-
-const mergeWithDefaultSidebarModules = (config: SidebarModulesAdminConfig): SidebarModulesAdminConfig => {
-  const merged: SidebarModulesAdminConfig = { ...config }
-  Object.entries(DEFAULT_SIDEBAR_MODULES).forEach(([sectionKey, defaultSection]) => {
-    const existingSection = merged[sectionKey]
-    if (!existingSection) {
-      merged[sectionKey] = { ...defaultSection }
-      return
-    }
-    merged[sectionKey] = { ...defaultSection, ...existingSection }
-    Object.keys(defaultSection).forEach((moduleKey) => {
-      if (merged[sectionKey][moduleKey] === undefined) {
-        merged[sectionKey][moduleKey] = defaultSection[moduleKey]
-      }
-    })
-  })
-  return merged
-}
-
 const URL_TO_CONFIG_MAP: Record<string, { section: string; module: string }> = {
   '/playground': { section: 'chat', module: 'playground' },
   '/dashboard': { section: 'console', module: 'detail' },

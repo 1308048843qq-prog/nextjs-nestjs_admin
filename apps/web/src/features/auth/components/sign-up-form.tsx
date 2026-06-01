@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { authApi } from "@/api/auth";
+import { encryptPassword } from "@/lib/crypto";
 import { useSystemConfigStore } from "@/stores/system-config-store";
 import {
   Tooltip,
@@ -139,9 +140,10 @@ export function SignUpForm() {
 
     setLoading(true);
     try {
+      const finalPassword = await encryptPassword(password);
       const res = (await authApi.register({
         username,
-        password,
+        password: finalPassword,
         nickname,
         email: showEmail ? email.trim() || undefined : undefined,
         phone: showPhone ? phone.trim() || undefined : undefined,

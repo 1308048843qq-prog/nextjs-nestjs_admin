@@ -52,6 +52,7 @@ export function useSystemConfig() {
         setLoadedLogoUrl(logo)
       },
     )
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Only re-run when logo URL changes
   }, [config.logo, loadedLogoUrl, setLoadedLogoUrl])
 
   useEffect(() => {

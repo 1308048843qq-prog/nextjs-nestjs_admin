@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useRef, useState, useCallback, useEffect } from "react";
+import React, { useRef, useState, useCallback } from "react";
 import SliderCaptcha, { ActionType } from "rc-slider-captcha";
 import { authApi } from "@/lib/api";
-import { RefreshCw, CheckCircle2 } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 interface PuzzleCaptchaProps {
@@ -194,11 +194,6 @@ export function PuzzleCaptcha({ onSuccess }: PuzzleCaptchaProps) {
     } catch {
       return Promise.reject();
     }
-  };
-
-  const handleRefresh = () => {
-    setVerified(false);
-    captchaRef.current?.refresh();
   };
 
   // 换算拼图组件在大图上方绝对定位的 top 像素值

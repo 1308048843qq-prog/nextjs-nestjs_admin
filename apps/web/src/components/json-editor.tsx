@@ -63,7 +63,7 @@ export function JsonEditor({
         })
       )
       setRows(newRows)
-    } catch (_error) {
+    } catch {
       // Invalid JSON, keep current rows
     }
   }

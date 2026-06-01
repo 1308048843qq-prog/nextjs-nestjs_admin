@@ -231,6 +231,7 @@ function CarouselNext({
   )
 }
 
+/* eslint-disable react-refresh/only-export-components */
 export {
   type CarouselApi,
   Carousel,
@@ -240,3 +241,4 @@ export {
   CarouselNext,
   useCarousel,
 }
+/* eslint-enable react-refresh/only-export-components */

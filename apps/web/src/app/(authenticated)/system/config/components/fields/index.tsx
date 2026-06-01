@@ -19,11 +19,13 @@ import {
 import { storageApi } from "@/lib/api"
 import { ImageIcon, Loader2, Upload } from "lucide-react"
 
+/* eslint-disable react-refresh/only-export-components */
 export {
   useConfigDraft,
   ConfigFormShell,
   FormSection,
 } from "./config-form-shell"
+/* eslint-enable react-refresh/only-export-components */
 
 /** 掩码占位符，与后端 config.defaults.ts 的 SECRET_MASK 保持一致。 */
 export const SECRET_MASK = "••••••"
@@ -343,7 +345,6 @@ export function FieldLogoUpload({
       <div className="flex items-center gap-3">
         <div className="bg-muted flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-md border">
           {value ? (
-            // eslint-disable-next-line @next/next/no-img-element
             <img
               src={value}
               alt="logo"

@@ -67,8 +67,6 @@ export function OperLogTable({
 }: OperLogTableProps) {
   const { t } = useTranslation();
 
-  const totalPages = Math.ceil(total / pageSize) || 1;
-
   if (loading) {
     return (
       <div className="flex justify-center items-center py-12 text-muted-foreground text-sm border rounded-lg">

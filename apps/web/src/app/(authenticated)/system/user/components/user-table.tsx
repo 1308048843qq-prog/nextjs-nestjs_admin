@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState, useEffect, useCallback } from "react"
+import { useMemo, useCallback } from "react"
 import { useTranslation } from "react-i18next"
 import {
   ColumnDef,
@@ -25,7 +25,7 @@ import {
   TooltipContent,
   TooltipProvider,
 } from "@/components/ui/tooltip"
-import { Edit, KeyRound, Trash2, Check, X, ShieldAlert, LogOut, UserCheck } from "lucide-react"
+import { Edit, KeyRound, Trash2, Check, X, LogOut, UserCheck } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { SysUser, UserQueryParams } from "@/types/system"
 import { TablePagination } from "@/components/table-pagination"
@@ -305,8 +305,6 @@ export function UserTable({
     onRowSelectionChange: handleRowSelectionChange,
     getRowId: (row) => String(row.id),
   })
-
-  const totalPages = Math.ceil(total / (queryParams.pageSize || 10))
 
   return (
     <TooltipProvider>

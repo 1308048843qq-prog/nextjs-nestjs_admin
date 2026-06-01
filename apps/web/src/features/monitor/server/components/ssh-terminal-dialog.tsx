@@ -134,7 +134,7 @@ export function SshTerminalDialog({
             if (dims && ws.readyState === WebSocket.OPEN) {
               ws.send(JSON.stringify({ type: "resize", cols: dims.cols, rows: dims.rows }))
             }
-          } catch (e) {
+          } catch {
             // ignore
           }
         }

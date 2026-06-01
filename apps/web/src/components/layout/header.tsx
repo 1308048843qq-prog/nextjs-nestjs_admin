@@ -15,7 +15,6 @@ import React from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ThemePresetSwitcher } from "@/components/theme-preset-switcher";
 import { LanguageSwitcher } from "@/components/language-switcher";
-import { NotificationPopover } from "@/components/notification-popover";
 import { Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 

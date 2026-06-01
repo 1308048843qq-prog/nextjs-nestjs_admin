@@ -45,9 +45,6 @@ interface JobDialogsProps {
   deletePending: boolean;
 }
 
-const selectClass =
-  "border-input col-span-3 flex h-9 w-full rounded-md border bg-transparent px-3 py-1 text-sm shadow-sm";
-
 export function JobDialogs({
   formOpen,
   setFormOpen,

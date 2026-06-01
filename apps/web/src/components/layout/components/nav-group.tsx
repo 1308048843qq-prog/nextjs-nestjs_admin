@@ -43,6 +43,7 @@ import { ChatPresetsItem } from './chat-presets-item'
  * 后端 seed 存储 i18n key（如 menuTitles.dashboard），此处统一调用 t() 解析。
  * 兜底：key 未在 locale 文件中注册时，原样返回 key 字符串。
  */
+// eslint-disable-next-line react-refresh/only-export-components
 export function useMenuTranslate() {
   const { t } = useTranslation()
   return (key: string) => {
@@ -178,7 +179,6 @@ function SidebarMenuCollapsible({
   // 当路径变化时，如果匹配子菜单项，自动展开父级菜单
   useEffect(() => {
     if (isSubItemActive) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setIsOpen(true)
     }
   }, [isSubItemActive])
