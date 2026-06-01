@@ -43,6 +43,16 @@ api.get = ((url: string, config: ApiRequestConfig = {}) => {
   return req
 }) as typeof api.get
 
+async function tryDecryptAndParse(encrypted: string): Promise<any> {
+  const decrypted = await decryptAesResponse(encrypted)
+  if (decrypted === encrypted) return encrypted
+  try {
+    return JSON.parse(decrypted)
+  } catch {
+    return decrypted
+  }
+}
+
 // Response Interceptor
 api.interceptors.response.use(
   async (response) => {
@@ -55,14 +65,7 @@ api.interceptors.response.use(
       response.data.includes('.')
     ) {
       try {
-        const decrypted = await decryptAesResponse(response.data)
-        if (decrypted !== response.data) {
-          try {
-            response.data = JSON.parse(decrypted)
-          } catch {
-            response.data = decrypted
-          }
-        }
+        response.data = await tryDecryptAndParse(response.data)
       } catch (err) {
         console.error('Decryption of full body failed in interceptor:', err)
       }
@@ -78,14 +81,7 @@ api.interceptors.response.use(
       response.data.data.includes('.')
     ) {
       try {
-        const decrypted = await decryptAesResponse(response.data.data)
-        if (decrypted !== response.data.data) {
-          try {
-            response.data.data = JSON.parse(decrypted)
-          } catch {
-            response.data.data = decrypted
-          }
-        }
+        response.data.data = await tryDecryptAndParse(response.data.data)
       } catch (err) {
         console.error('Decryption of data field failed in interceptor:', err)
       }
