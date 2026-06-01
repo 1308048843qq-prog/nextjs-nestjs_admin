@@ -28,6 +28,7 @@ import { StorageModule } from "./storage/storage.module";
 import { LoggingInterceptor } from "./common/interceptors/logging.interceptor";
 import { RequestContextInterceptor } from "./common/interceptors/request-context.interceptor";
 import { ApiAccessLogInterceptor } from "./common/interceptors/api-access-log.interceptor";
+import { EncryptResponseInterceptor } from "./common/interceptors/encrypt-response.interceptor";
 import { SysTenantModule } from "./sys/tenant/tenant.module";
 import { SysFileModule } from "./sys/file/file.module";
 import { SysNoticeModule } from "./sys/notice/notice.module";
@@ -85,6 +86,10 @@ import { ChatModule } from "./sys/chat/chat.module";
     {
       provide: APP_INTERCEPTOR,
       useClass: ApiAccessLogInterceptor,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: EncryptResponseInterceptor,
     },
   ],
 })
