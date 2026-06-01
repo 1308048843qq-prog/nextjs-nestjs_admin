@@ -187,3 +187,10 @@
   * 仅在确认为有意设计（如 `react-hooks/exhaustive-deps` 故意省略依赖以避免无限循环）时才允许使用 `eslint-disable` 注释，且必须附带说明原因的注释。
   * `eslint-disable-next-line` 仅对紧随其后的**单行**生效。对于跨多行的 export 块（如 shadcn/ui 组件文件同时导出组件和变体函数/hooks），**必须使用** `/* eslint-disable <rule> */` + `/* eslint-enable <rule> */` 包裹整个 export 块，严禁使用 `eslint-disable-next-line`（它无法覆盖多行块内的后续行）。
   * 严禁遗留引用不存在规则的 `eslint-disable` 指令（会被 ESLint 报告为 unused directive）。
+
+---
+
+## 13. Git 提交与版本规范
+
+* **线性拓扑结构要求**：在进行 Git 提交与版本同步时，严禁使用会破坏线性拓扑结构的多余交叉合并（Merge）操作。必须使用线性提交或 Fast-Forward 模式进行版本推送，确保 Git 提交树为一条直观清爽的直线。
+* **中文提交信息规范**：所有的 Git 提交信息（Commit Message）必须统一使用严谨、专业的中文进行语义化描述（例如 `feat(web): 重构时间选择器为 Shadcn 风格`）。严禁使用英文或中英混杂作为提交主体。
