@@ -1148,6 +1148,8 @@ Context Providers (嵌套包裹):
 | `PORT` | 后端服务端口 | `4000` |
 | `JWT_EXPIRES_IN` | JWT 默认过期时间 | `7d` |
 
+> **注意**: `CORS_ORIGIN` 和 `PORT` 虽在代码中使用但未列入 `.env.example`，部署时需手动添加。
+
 ### S3 存储配置 (可选，也可通过 SysFileConfig 表配置)
 
 | 变量 | 说明 | 默认值 |
@@ -1219,7 +1221,7 @@ pnpm dev
 1. **后端**: 在 `apps/api/src/sys/` 下创建模块目录，包含 `module.ts`, `controller.ts`, `service.ts`, `dto/`
 2. **Service**: 继承 `BaseCrudService`，实现 `delegate` getter
 3. **DTO**: 使用 `class-validator` 装饰器，继承 `PaginationDto`
-4. **Controller**: 使用 `@ApiTags` + `@ApiBearerAuth` + `@UseGuards(JwtAuthGuard, PermissionsGuard)`
+4. **Controller**: 使用 `@ApiTags` + `@ApiBearerAuth` + `@UseGuards(JwtAuthGuard, PermissionsGuard)` + `@RequirePermissions(...)`
 5. **注册模块**: 在 `AppModule` 的 `imports` 中添加
 6. **前端 API**: 在 `src/api/` 下创建对应文件，在 `src/lib/api.ts` 中 re-export
 7. **前端页面**: 在 `src/app/(authenticated)/` 下创建路由目录和页面
