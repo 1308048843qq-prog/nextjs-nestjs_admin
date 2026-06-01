@@ -47,12 +47,15 @@ export class CryptoService implements OnModuleInit {
     }
   }
 
-  // 内存中随机生成 AES-256 密钥
+  // 内存中随机生成 AES-256 密钥，并用服务端自身公钥 RSA 加密后存储
   private generateAesKeyMem() {
     try {
       this.aesKeyMem = crypto.randomBytes(32); // 256 位
-      this.encryptedAesKeyMem = this.aesKeyMem.toString("base64");
-      this.logger.log("AES内存响应密钥生成成功");
+      this.encryptedAesKeyMem = this.rsaEncryptWithPublicKey(
+        this.aesKeyMem.toString("base64"),
+        this.formatPublicKeyPem(this.publicKeyMem),
+      );
+      this.logger.log("AES内存响应密钥生成成功（已RSA加密）");
     } catch (e: any) {
       this.logger.error("AES内存响应密钥生成失败", e.message);
     }
@@ -100,9 +103,28 @@ export class CryptoService implements OnModuleInit {
     return this.publicKeyMem;
   }
 
-  // 获取当前 AES 密钥
+  // 获取当前 AES 密钥（已用服务端公钥 RSA 加密）
   getEncryptedAesKey(): string {
     return this.encryptedAesKeyMem;
+  }
+
+  // 使用客户端提供的 RSA 公钥加密 AES 密钥，供安全密钥交换
+  async encryptAesKeyForClient(clientPublicKey: string): Promise<string> {
+    const pem = this.formatPublicKeyPem(clientPublicKey);
+    return this.rsaEncryptWithPublicKey(this.aesKeyMem.toString("base64"), pem);
+  }
+
+  // RSA 公钥加密通用方法
+  private rsaEncryptWithPublicKey(data: string, publicKeyPem: string): string {
+    const buffer = Buffer.from(data, "utf8");
+    const encrypted = crypto.publicEncrypt(
+      {
+        key: publicKeyPem,
+        padding: crypto.constants.RSA_PKCS1_PADDING,
+      },
+      buffer,
+    );
+    return encrypted.toString("base64");
   }
 
   // RSA 解密数据：使用私钥解密请求数据
@@ -135,17 +157,8 @@ export class CryptoService implements OnModuleInit {
     if (!data) return "";
     const publicKeyBase64 = await this.getPublicKey();
     const publicKeyPem = this.formatPublicKeyPem(publicKeyBase64);
-
     try {
-      const buffer = Buffer.from(data, "utf8");
-      const encrypted = crypto.publicEncrypt(
-        {
-          key: publicKeyPem,
-          padding: crypto.constants.RSA_PKCS1_PADDING,
-        },
-        buffer,
-      );
-      return encrypted.toString("base64");
+      return this.rsaEncryptWithPublicKey(data, publicKeyPem);
     } catch (e: any) {
       this.logger.error("RSA加密数据失败", e.message);
       throw new BadRequestException("数据加密失败");

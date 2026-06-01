@@ -4,9 +4,16 @@ import { JwtAuthGuard } from "../common/guards/jwt-auth.guard";
 import { PermissionsGuard } from "../common/guards/permissions.guard";
 import { RequirePermissions } from "../common/decorators/permissions.decorator";
 import { ApiTags, ApiOperation, ApiBearerAuth } from "@nestjs/swagger";
+import { IsString, IsNotEmpty } from "class-validator";
 
 class DecryptDto {
   data: string;
+}
+
+class ExchangeKeyDto {
+  @IsString()
+  @IsNotEmpty()
+  clientPublicKey: string;
 }
 
 @ApiTags("crypto")
@@ -20,8 +27,19 @@ export class CryptoController {
     return {
       enabled: await this.cryptoService.isEnabled(),
       publicKey: await this.cryptoService.getPublicKey(),
-      aesKey: this.cryptoService.getEncryptedAesKey(),
     };
+  }
+
+  @Post("exchange-key")
+  @ApiOperation({
+    summary:
+      "Exchange AES key: client sends RSA public key, server returns AES key RSA-encrypted with client public key",
+  })
+  async exchangeKey(@Body() dto: ExchangeKeyDto) {
+    const encryptedAesKey = await this.cryptoService.encryptAesKeyForClient(
+      dto.clientPublicKey,
+    );
+    return { encryptedAesKey };
   }
 
   @Get("publicKey")
