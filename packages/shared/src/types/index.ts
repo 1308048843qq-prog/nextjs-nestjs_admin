@@ -236,7 +236,7 @@ export interface SysUserNotice {
   id: number;
   userId: number;
   noticeId: number;
-  read: number;
+  isRead: number;
   readTime?: string | null;
 }
 
