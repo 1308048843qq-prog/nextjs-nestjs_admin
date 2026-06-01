@@ -255,6 +255,7 @@
     "actionFail": "操作失败",
     "actionSuccess": "操作成功",
     "actions": {
+      "action": "",
       "add": "添加",
       "assign": "分配",
       "back": "返回",
@@ -270,6 +271,7 @@
       "more": "更多",
       "refresh": "刷新",
       "reset": "重置",
+      "retry": "",
       "run": "运行",
       "save": "保存",
       "search": "搜索",
@@ -293,10 +295,12 @@
       "1": "男",
       "2": "女"
     },
+    "hour": "时",
     "id": "ID",
     "inputPlaceholder": "请输入",
     "loadFail": "加载失败",
     "loading": "加载中...",
+    "minute": "分",
     "name": "名称",
     "nextPage": "下一页",
     "noData": "暂无数据",
@@ -327,12 +331,19 @@
     },
     "statusLabel": "状态",
     "systemSettings": "System Settings",
+    "theme": {
+      "dark": "",
+      "light": "",
+      "system": "",
+      "toggle": ""
+    },
     "to": "至",
     "total": "共{{total}}条",
     "totalRecords": "共 {{total}} 条记录",
     "updateFail": "更新失败",
     "updateSuccess": "更新成功",
     "updatedAt": "更新时间",
+    "yes": "",
     "yesNo": {
       "no": "否",
       "yes": "是"
@@ -455,7 +466,9 @@
       },
       "methodDistribution": "请求方式分布",
       "placeholder": {
-        "apiPath": "模糊搜索 API 路径"
+        "apiPath": "模糊搜索 API 路径",
+        "endTime": "",
+        "startTime": ""
       },
       "requestCount": "请求数",
       "statusFail": "失败",
@@ -466,19 +479,70 @@
     },
     "cache": {
       "actions": {
-        "clearKey": "清除指定缓存"
+        "clearKey": "清除指定缓存",
+        "flush": "",
+        "refresh": "",
+        "viewValue": ""
+      },
+      "confirm": {
+        "clearConfirm": "",
+        "clearDescPrefix": "",
+        "clearDescSuffix": "",
+        "clearTitle": "",
+        "flushConfirm": "",
+        "flushDesc": "",
+        "flushTitle": ""
       },
       "connectedClients": "已连接客户端",
       "dbSize": "数据库大小",
       "desc": "查看 Redis 缓存运行状态和命中率。",
+      "details": {
+        "expired": "",
+        "fetchFail": "",
+        "permanent": "",
+        "title": "",
+        "type": "",
+        "valueContent": ""
+      },
+      "fields": {
+        "keyName": "",
+        "pattern": ""
+      },
       "fragmentation": "内存碎片率",
       "hitRate": "命中率",
+      "info": {
+        "deleteDesc": "",
+        "filteredKeys_one": "",
+        "filteredKeys_other": "",
+        "totalKeys_one": "",
+        "totalKeys_other": ""
+      },
       "keyspaceHits": "键空间命中",
       "keyspaceMisses": "键空间未命中",
       "memoryPeak": "内存峰值",
       "memoryUsed": "已用内存",
+      "msg": {
+        "clearFail": "",
+        "clearSuccess": "",
+        "fetchingKeys": "",
+        "flushFail": "",
+        "flushSuccess": "",
+        "noKeys": "",
+        "noMatchKeys": ""
+      },
       "noData": "暂无缓存统计",
       "opsPerSec": "每秒操作数",
+      "placeholder": {
+        "localSearch": ""
+      },
+      "prefix": {
+        "auth": "",
+        "config": "",
+        "default": "",
+        "dict": "",
+        "tenant": "",
+        "user": ""
+      },
       "redisVersion": "Redis 版本",
       "title": "缓存监控",
       "totalCommands": "总命令数",
@@ -682,10 +746,15 @@
     },
     "server": {
       "actions": {
+        "saveConfig": "",
         "test": "测试连接"
       },
       "arch": "架构",
       "cacheKeysTitle": "缓存 Keys 清查与深度分析",
+      "confirm": {
+        "deleteDesc": "",
+        "deleteTitle": ""
+      },
       "cores": "核心数",
       "cpu": "CPU",
       "cpuModel": "CPU型号",
@@ -701,6 +770,13 @@
       "memoryFree": "可用内存",
       "memoryTotal": "内存总量",
       "memoryUsed": "内存使用",
+      "msg": {
+        "connectFail": "",
+        "connectSuccess": "",
+        "deleteFail": "",
+        "deleteSuccess": "",
+        "updateFail": ""
+      },
       "noData": "暂无性能数据",
       "nodeVersion": "Node.js 版本",
       "platform": "平台",
@@ -1377,6 +1453,72 @@
       "visibleHide": "隐藏",
       "visibleShow": "显示"
     },
+    "notice": {
+      "actions": {
+        "create": "",
+        "desc": "",
+        "edit": ""
+      },
+      "channels": {
+        "email": "",
+        "sms": "",
+        "station": ""
+      },
+      "confirm": {
+        "delete": ""
+      },
+      "fields": {
+        "channels": "",
+        "content": "",
+        "directPublish": "",
+        "selectDept": "",
+        "selectUser": "",
+        "status": "",
+        "target": "",
+        "title": "",
+        "type": ""
+      },
+      "logs": {
+        "channel": "",
+        "desc": "",
+        "errorMsg": "",
+        "personCount_one": "",
+        "personCount_other": "",
+        "sendTime": "",
+        "status": "",
+        "successCount": "",
+        "targetCount": "",
+        "title": ""
+      },
+      "msg": {
+        "createSuccess": "",
+        "publishSuccess": "",
+        "retryFail": "",
+        "retrySuccess": "",
+        "updateSuccess": ""
+      },
+      "placeholder": {
+        "content": "",
+        "title": "",
+        "titleSearch": ""
+      },
+      "status": {
+        "draft": "",
+        "published": ""
+      },
+      "target": {
+        "all": "",
+        "dept": "",
+        "user": ""
+      },
+      "type": {
+        "announcement": "",
+        "notice": ""
+      },
+      "validation": {
+        "titleRequired": ""
+      }
+    },
     "post": {
       "add": "添加岗位",
       "addDesc": "配置岗位基本信息",
@@ -1474,8 +1616,15 @@
       }
     },
     "user": {
+      "actions": {
+        "batchDelete": ""
+      },
       "add": "添加用户",
       "addDesc": "填写用户信息并分配角色",
+      "confirm": {
+        "batchDelete_one": "",
+        "batchDelete_other": ""
+      },
       "desc": "管理系统用户，分配角色和权限。",
       "edit": "编辑用户",
       "editDesc": "编辑用户信息并点击“保存”",
@@ -1494,12 +1643,25 @@
         "status": "状态",
         "username": "用户名"
       },
+      "import": {
+        "desc": "",
+        "downloadTemplate": "",
+        "selectFile": ""
+      },
       "msg": {
+        "approveSuccess": "",
+        "batchDeleteSuccess": "",
         "createFail": "创建失败",
         "createSuccess": "用户创建成功",
         "deleteConfirm": "您确定要删除用户\"{{name}}\"吗？此操作无法撤销。",
         "deleteSuccess": "用户删除成功",
+        "exportFail": "",
+        "exportSuccess": "",
         "fetchDetailFail": "获取用户详情失败",
+        "importFail": "",
+        "importSuccess": "",
+        "quitStatusSuccess": "",
+        "rejectSuccess": "",
         "resetPwdConfirm": "确定将用户\"{{name}}\"的密码重置为123456吗？",
         "resetPwdSuccess": "密码已重置为123456",
         "statusSuccess": "状态更新成功",

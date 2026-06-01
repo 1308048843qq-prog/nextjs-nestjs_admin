@@ -37,7 +37,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   }
 
   // 推送未读计数（notice + chat）
-  private async pushUnreadCount(userId: number, tenantId: number) {
+  private async pushUnreadCount(userId: number, _tenantId: number) {
     try {
       const unreadNotice = await this.chatService.prisma.sysUserNotice.count({
         where: { userId, isRead: 0, notice: { deleted: 0, status: 1 } },
@@ -46,7 +46,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
         where: { receiverId: userId, isRead: 0 },
       });
       ChatGateway.sendToUser(userId, "unread", { noticeCount: unreadNotice, chatCount: unreadChat });
-    } catch (e) { /* ignore */ }
+    } catch { /* ignore */ }
   }
 
   async handleConnection(client: WebSocket, req: IncomingMessage) {
@@ -73,7 +73,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
       ChatGateway.clients.set(userId, { socket: client, tenantId });
 
       this.logger.log(`Socket client connected: userId=${userId}, tenantId=${tenantId}`);
-    } catch (err) {
+    } catch {
       client.close(4003, "Authentication failed");
     }
   }

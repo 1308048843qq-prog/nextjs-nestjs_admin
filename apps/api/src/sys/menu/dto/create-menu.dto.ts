@@ -1,4 +1,4 @@
-import { IsString, IsInt, IsOptional, Min, Max, IsIn } from "class-validator";
+import { IsString, IsInt, IsOptional, Min, IsIn } from "class-validator";
 
 export class CreateMenuDto {
   @IsOptional()

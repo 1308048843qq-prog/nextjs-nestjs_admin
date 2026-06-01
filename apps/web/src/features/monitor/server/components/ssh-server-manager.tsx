@@ -182,18 +182,18 @@ export function SshServerManager() {
       queryClient.invalidateQueries({ queryKey: ["sys-servers"] })
     },
     onError: (err: any) =>
-      toast.error(err?.response?.data?.message || "更新服务器失败"),
+      toast.error(err?.response?.data?.message || t("monitor.server.msg.updateFail")),
   })
 
   const deleteMutation = useMutation({
     mutationFn: (id: number) => sysServerManagerApi.remove(id),
     onSuccess: () => {
-      toast.success("服务器配置已删除")
+      toast.success(t("monitor.server.msg.deleteSuccess"))
       setDeleteDialogOpen(false)
       queryClient.invalidateQueries({ queryKey: ["sys-servers"] })
     },
     onError: (err: any) =>
-      toast.error(err?.response?.data?.message || "删除服务器失败"),
+      toast.error(err?.response?.data?.message || t("monitor.server.msg.deleteFail")),
   })
 
   // 3. 测试服务器 SSH 端口连通性
@@ -202,9 +202,9 @@ export function SshServerManager() {
     try {
       const res = await sysServerManagerApi.test(id)
       if (res.success) {
-        toast.success(`服务器 [${id}] 连接成功！`)
+        toast.success(t("monitor.server.msg.connectSuccess", { id }))
       } else {
-        toast.error(`服务器 [${id}] 连接失败: ${res.message}`)
+        toast.error(t("monitor.server.msg.connectFail", { id, message: res.message }))
       }
       refetch() // 自动刷新列表获取最新的最后连接时间
     } catch (e: any) {
@@ -272,11 +272,15 @@ export function SshServerManager() {
     setFormOpen(true)
   }, [])
 
-  const handleSubmit = useCallback(() => {
+  const handleSubmit = useCallback(async () => {
     if (!formData.name || !formData.host || !formData.port || !formData.username) {
       toast.error("请填完所有必填项")
       return
     }
+
+    const { encryptPassword } = await import("@/lib/crypto")
+    const encryptedPassword = formData.password ? await encryptPassword(formData.password) : null
+    const encryptedPassphrase = formData.passphrase ? await encryptPassword(formData.passphrase) : null
 
     const data: Record<string, unknown> = {
       name: formData.name,
@@ -284,9 +288,9 @@ export function SshServerManager() {
       port: Number(formData.port),
       username: formData.username,
       authType: formData.authType,
-      password: formData.password || null,
+      password: encryptedPassword,
       privateKey: formData.privateKey || null,
-      passphrase: formData.passphrase || null,
+      passphrase: encryptedPassphrase,
       description: formData.description || "",
       status: formData.status,
       sort: Number(formData.sort),
@@ -606,10 +610,10 @@ export function SshServerManager() {
             
             <div className="flex gap-2">
               <Button variant="outline" onClick={() => setFormOpen(false)}>
-                取消
+                {t("common.actions.cancel")}
               </Button>
               <Button onClick={handleSubmit} disabled={createMutation.isPending || updateMutation.isPending}>
-                {createMutation.isPending || updateMutation.isPending ? "保存中..." : "保存配置"}
+                {createMutation.isPending || updateMutation.isPending ? t("common.saving") : t("monitor.server.actions.saveConfig")}
               </Button>
             </div>
           </DialogFooter>
@@ -620,18 +624,18 @@ export function SshServerManager() {
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>确认删除服务器监控配置？</AlertDialogTitle>
+            <AlertDialogTitle>{t("monitor.server.confirm.deleteTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
-              确定要删除该服务器 <strong>{deletingServer?.name}</strong> 的监控及连接配置吗？删除后此主机将不再参与全局健康度连通巡检。
+              {t("monitor.server.confirm.deleteDesc", { name: deletingServer?.name })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>取消</AlertDialogCancel>
+            <AlertDialogCancel>{t("common.actions.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive hover:bg-destructive/90"
               onClick={() => deletingServer && deleteMutation.mutate(deletingServer.id)}
             >
-              确定删除
+              {t("common.actions.delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -7,15 +7,7 @@ export class SampleTasks {
 
   constructor(private readonly prisma: PrismaService) {}
 
-  async noParams() {
-    this.logger.log("Executing sample task [noParams] successfully.");
-    return "Success (No params)";
-  }
 
-  async withParams(param: string) {
-    this.logger.log(`Executing sample task [withParams] with param: ${param}`);
-    return `Success (Param: ${param})`;
-  }
 
   // 100% 真实执行、清理过期定时任务执行日志的高阶运维任务
   async cleanJobLogs(daysStr: string) {

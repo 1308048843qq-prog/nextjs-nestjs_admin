@@ -254,6 +254,7 @@
   "common": {
     "actionFail": "",
     "actions": {
+      "action": "",
       "add": "",
       "cancel": "",
       "close": "",
@@ -262,6 +263,7 @@
       "edit": "",
       "import": "",
       "reset": "",
+      "retry": "",
       "save": "",
       "search": "",
       "view": ""
@@ -274,15 +276,18 @@
     "createFail": "",
     "createdAt": "",
     "deleteFail": "",
+    "deleteSuccess": "",
     "deleting": "",
     "gender": {
       "0": "",
       "1": "",
       "2": ""
     },
+    "hour": "Hour",
     "inputPlaceholder": "",
     "loadFail": "",
     "loading": "",
+    "minute": "Minute",
     "nextPage": "",
     "noData": "",
     "noPermission": "No Permission",
@@ -299,11 +304,20 @@
     "status": {
       "all": "",
       "disabled": "",
-      "normal": ""
+      "fail": "",
+      "normal": "",
+      "success": ""
     },
     "statusLabel": "",
+    "theme": {
+      "dark": "",
+      "light": "",
+      "system": "",
+      "toggle": ""
+    },
     "to": "",
     "updateFail": "",
+    "yes": "",
     "yesNo": {
       "yes": ""
     }
@@ -425,7 +439,9 @@
       },
       "methodDistribution": "Method Distribution",
       "placeholder": {
-        "apiPath": "Search API path"
+        "apiPath": "Search API path",
+        "endTime": "",
+        "startTime": ""
       },
       "requestCount": "Requests",
       "statusFail": "Fail",
@@ -436,19 +452,70 @@
     },
     "cache": {
       "actions": {
-        "clearKey": "Clear Key"
+        "clearKey": "Clear Key",
+        "flush": "",
+        "refresh": "",
+        "viewValue": ""
+      },
+      "confirm": {
+        "clearConfirm": "",
+        "clearDescPrefix": "",
+        "clearDescSuffix": "",
+        "clearTitle": "",
+        "flushConfirm": "",
+        "flushDesc": "",
+        "flushTitle": ""
       },
       "connectedClients": "Connected Clients",
       "dbSize": "DB Size",
       "desc": "View Redis cache runtime status and hit rate.",
+      "details": {
+        "expired": "",
+        "fetchFail": "",
+        "permanent": "",
+        "title": "",
+        "type": "",
+        "valueContent": ""
+      },
+      "fields": {
+        "keyName": "",
+        "pattern": ""
+      },
       "fragmentation": "Fragmentation Ratio",
       "hitRate": "Hit Rate",
+      "info": {
+        "deleteDesc": "",
+        "filteredKeys_one": "",
+        "filteredKeys_other": "",
+        "totalKeys_one": "",
+        "totalKeys_other": ""
+      },
       "keyspaceHits": "Keyspace Hits",
       "keyspaceMisses": "Keyspace Misses",
       "memoryPeak": "Memory Peak",
       "memoryUsed": "Memory Used",
+      "msg": {
+        "clearFail": "",
+        "clearSuccess": "",
+        "fetchingKeys": "",
+        "flushFail": "",
+        "flushSuccess": "",
+        "noKeys": "",
+        "noMatchKeys": ""
+      },
       "noData": "No cache data",
       "opsPerSec": "Ops Per Sec",
+      "placeholder": {
+        "localSearch": ""
+      },
+      "prefix": {
+        "auth": "",
+        "config": "",
+        "default": "",
+        "dict": "",
+        "tenant": "",
+        "user": ""
+      },
       "redisVersion": "Redis Version",
       "title": "Cache Monitor",
       "totalCommands": "Total Commands",
@@ -652,10 +719,15 @@
     },
     "server": {
       "actions": {
+        "saveConfig": "",
         "test": "Test Connection"
       },
       "arch": "Architecture",
       "cacheKeysTitle": "Cache Keys Analysis",
+      "confirm": {
+        "deleteDesc": "",
+        "deleteTitle": ""
+      },
       "cores": "Cores",
       "cpu": "CPU",
       "cpuModel": "CPU Model",
@@ -671,6 +743,13 @@
       "memoryFree": "Memory Free",
       "memoryTotal": "Memory Total",
       "memoryUsed": "Memory Used",
+      "msg": {
+        "connectFail": "",
+        "connectSuccess": "",
+        "deleteFail": "",
+        "deleteSuccess": "",
+        "updateFail": ""
+      },
       "noData": "No performance data",
       "nodeVersion": "Node Version",
       "platform": "Platform",
@@ -1182,6 +1261,72 @@
       "visibleHide": "",
       "visibleShow": ""
     },
+    "notice": {
+      "actions": {
+        "create": "",
+        "desc": "",
+        "edit": ""
+      },
+      "channels": {
+        "email": "",
+        "sms": "",
+        "station": ""
+      },
+      "confirm": {
+        "delete": ""
+      },
+      "fields": {
+        "channels": "",
+        "content": "",
+        "directPublish": "",
+        "selectDept": "",
+        "selectUser": "",
+        "status": "",
+        "target": "",
+        "title": "",
+        "type": ""
+      },
+      "logs": {
+        "channel": "",
+        "desc": "",
+        "errorMsg": "",
+        "personCount_one": "",
+        "personCount_other": "",
+        "sendTime": "",
+        "status": "",
+        "successCount": "",
+        "targetCount": "",
+        "title": ""
+      },
+      "msg": {
+        "createSuccess": "",
+        "publishSuccess": "",
+        "retryFail": "",
+        "retrySuccess": "",
+        "updateSuccess": ""
+      },
+      "placeholder": {
+        "content": "",
+        "title": "",
+        "titleSearch": ""
+      },
+      "status": {
+        "draft": "",
+        "published": ""
+      },
+      "target": {
+        "all": "",
+        "dept": "",
+        "user": ""
+      },
+      "type": {
+        "announcement": "",
+        "notice": ""
+      },
+      "validation": {
+        "titleRequired": ""
+      }
+    },
     "post": {
       "add": "",
       "addDesc": "",
@@ -1265,8 +1410,15 @@
       }
     },
     "user": {
+      "actions": {
+        "batchDelete": ""
+      },
       "add": "",
       "addDesc": "",
+      "confirm": {
+        "batchDelete_one": "",
+        "batchDelete_other": ""
+      },
       "edit": "",
       "editDesc": "",
       "fields": {
@@ -1283,12 +1435,25 @@
         "status": "",
         "username": ""
       },
+      "import": {
+        "desc": "",
+        "downloadTemplate": "",
+        "selectFile": ""
+      },
       "msg": {
+        "approveSuccess": "",
+        "batchDeleteSuccess": "",
         "createFail": "",
         "createSuccess": "",
         "deleteConfirm": "",
         "deleteSuccess": "",
+        "exportFail": "",
+        "exportSuccess": "",
         "fetchDetailFail": "",
+        "importFail": "",
+        "importSuccess": "",
+        "quitStatusSuccess": "",
+        "rejectSuccess": "",
         "resetPwdConfirm": "",
         "resetPwdSuccess": "",
         "statusSuccess": "",

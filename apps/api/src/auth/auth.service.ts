@@ -282,7 +282,7 @@ export class AuthService {
     if (await this.cryptoService.isEnabled()) {
       try {
         decryptedPassword = await this.cryptoService.decrypt(data.newPassword);
-      } catch (e) {
+      } catch {
         throw new BadRequestException("密码密文解析失败");
       }
     }
@@ -364,7 +364,7 @@ export class AuthService {
     if (await this.cryptoService.isEnabled()) {
       try {
         decryptedPassword = await this.cryptoService.decrypt(data.password);
-      } catch (e) {
+      } catch {
         throw new BadRequestException("密码密文解析失败");
       }
     }

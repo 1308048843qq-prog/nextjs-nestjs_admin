@@ -184,7 +184,7 @@ export default function UserManagementPage() {
   const batchDeleteMutation = useMutation({
     mutationFn: (ids: number[]) => sysUserApi.batchRemove(ids),
     onSuccess: () => {
-      toast.success(t("批量删除成功"))
+      toast.success(t("system.user.msg.batchDeleteSuccess"))
       setBatchDeleteOpen(false)
       setSelectedIds([])
       queryClient.invalidateQueries({ queryKey: ["sys-users"] })
@@ -194,19 +194,19 @@ export default function UserManagementPage() {
   const importMutation = useMutation({
     mutationFn: (file: File) => sysUserApi.importUsers(file),
     onSuccess: () => {
-      toast.success(t("数据导入成功"))
+      toast.success(t("system.user.msg.importSuccess"))
       setImportOpen(false)
       queryClient.invalidateQueries({ queryKey: ["sys-users"] })
     },
     onError: (err: any) => {
-      toast.error(err?.response?.data?.message || t("导入失败"))
+      toast.error(err?.response?.data?.message || t("system.user.msg.importFail"))
     },
   })
 
   const approveMutation = useMutation({
     mutationFn: (id: number) => sysUserApi.approve(id),
     onSuccess: () => {
-      toast.success(t("审核已通过"))
+      toast.success(t("system.user.msg.approveSuccess"))
       queryClient.invalidateQueries({ queryKey: ["sys-users"] })
     },
   })
@@ -214,7 +214,7 @@ export default function UserManagementPage() {
   const rejectMutation = useMutation({
     mutationFn: (id: number) => sysUserApi.reject(id),
     onSuccess: () => {
-      toast.success(t("审核已拒绝"))
+      toast.success(t("system.user.msg.rejectSuccess"))
       queryClient.invalidateQueries({ queryKey: ["sys-users"] })
     },
   })
@@ -245,7 +245,7 @@ export default function UserManagementPage() {
       toast.error(err?.response?.data?.message || t("common.updateFail"))
     },
     onSuccess: () => {
-      toast.success(t("在离职状态已更新"))
+      toast.success(t("system.user.msg.quitStatusSuccess"))
     },
   })
 
@@ -334,9 +334,9 @@ export default function UserManagementPage() {
       document.body.appendChild(link)
       link.click()
       link.remove()
-      toast.success(t("导出成功"))
+      toast.success(t("system.user.msg.exportSuccess"))
     } catch (err: any) {
-      toast.error(err?.message || t("导出失败"))
+      toast.error(err?.message || t("system.user.msg.exportFail"))
     }
   }, [queryParams, t])
 
@@ -369,7 +369,7 @@ export default function UserManagementPage() {
               size="sm"
             >
               <Trash2 className="mr-1.5 h-4 w-4" />
-              {t("批量删除")} ({selectedIds.length})
+              {t("system.user.actions.batchDelete")} ({selectedIds.length})
             </Button>
           )}
           <Button onClick={() => setImportOpen(true)} variant="outline" size="sm">

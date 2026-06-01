@@ -89,13 +89,13 @@ export function CacheKeysManager() {
   const clearMutation = useMutation({
     mutationFn: (key: string) => sysCacheApi.clearCache(key),
     onSuccess: () => {
-      toast.success("缓存清理成功")
+      toast.success(t("monitor.cache.msg.clearSuccess"))
       setClearKey(null)
       queryClient.invalidateQueries({ queryKey: ["sys-cache-keys"] })
       queryClient.invalidateQueries({ queryKey: ["sys-cache"] }) // 刷新缓存统计面板
     },
     onError: (err: any) => {
-      toast.error(err?.response?.data?.message || "缓存清理失败")
+      toast.error(err?.response?.data?.message || t("monitor.cache.msg.clearFail"))
     },
   })
 
@@ -103,13 +103,13 @@ export function CacheKeysManager() {
   const flushAllMutation = useMutation({
     mutationFn: () => sysCacheApi.clearCache(),
     onSuccess: () => {
-      toast.success("Redis 数据库已完全清空")
+      toast.success(t("monitor.cache.msg.flushSuccess"))
       setFlushOpen(false)
       queryClient.invalidateQueries({ queryKey: ["sys-cache-keys"] })
       queryClient.invalidateQueries({ queryKey: ["sys-cache"] })
     },
     onError: (err: any) => {
-      toast.error(err?.response?.data?.message || "清空缓存失败")
+      toast.error(err?.response?.data?.message || t("monitor.cache.msg.flushFail"))
     },
   })
 
@@ -127,7 +127,7 @@ export function CacheKeysManager() {
           <div className="relative flex-1 sm:w-60">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="本地搜索..."
+              placeholder={t("monitor.cache.placeholder.localSearch")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-9 h-9"
@@ -154,7 +154,7 @@ export function CacheKeysManager() {
             className="h-9"
           >
             <RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${isRefetching ? "animate-spin" : ""}`} />
-            刷新 Key 列表
+            {t("monitor.cache.actions.refresh")}
           </Button>
 
           {/* 清空所有缓存的按钮 */}
@@ -165,7 +165,7 @@ export function CacheKeysManager() {
             className="h-9"
           >
             <Trash2 className="mr-1.5 h-3.5 w-3.5" />
-            清空全部缓存
+            {t("monitor.cache.actions.flush")}
           </Button>
         </div>
       </div>
@@ -177,9 +177,9 @@ export function CacheKeysManager() {
             <TableHeader className="sticky top-0 bg-muted/90 backdrop-blur z-10 shadow-sm">
               <TableRow>
                 <TableHead className="w-12 text-center">#</TableHead>
-                <TableHead>缓存 Key 名称</TableHead>
-                <TableHead className="w-24 text-center">匹配模式</TableHead>
-                <TableHead className="w-32 text-center">操作</TableHead>
+                <TableHead>{t("monitor.cache.fields.keyName")}</TableHead>
+                <TableHead className="w-24 text-center">{t("monitor.cache.fields.pattern")}</TableHead>
+                <TableHead className="w-32 text-center">{t("common.actions.action")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -187,35 +187,35 @@ export function CacheKeysManager() {
                 <TableRow>
                   <TableCell colSpan={4} className="text-center py-10 text-muted-foreground">
                     <RefreshCw className="h-5 w-5 animate-spin mx-auto mb-2 text-primary" />
-                    正在拉取 Redis 缓存键列表...
+                    {t("monitor.cache.msg.fetchingKeys")}
                   </TableCell>
                 </TableRow>
               ) : filteredKeys.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={4} className="text-center py-10 text-muted-foreground">
-                    {searchTerm ? "未找到匹配的缓存键" : "Redis 数据库中暂无缓存键"}
+                    {searchTerm ? t("monitor.cache.msg.noMatchKeys") : t("monitor.cache.msg.noKeys")}
                   </TableCell>
                 </TableRow>
               ) : (
                 filteredKeys.map((key, idx) => {
                   // 智能分析 Key 所属前缀类型
-                  let prefixBadge = "默认"
+                  let prefixBadge = t("monitor.cache.prefix.default")
                   let badgeStyle = "bg-slate-500/10 text-slate-600 border-slate-500/20"
                   
                   if (key.startsWith("sys:user:")) {
-                    prefixBadge = "用户"
+                    prefixBadge = t("monitor.cache.prefix.user")
                     badgeStyle = "bg-blue-500/10 text-blue-600 border-blue-500/20"
                   } else if (key.startsWith("sys:dict:")) {
-                    prefixBadge = "字典"
+                    prefixBadge = t("monitor.cache.prefix.dict")
                     badgeStyle = "bg-amber-500/10 text-amber-600 border-amber-500/20"
                   } else if (key.startsWith("sys:config:")) {
-                    prefixBadge = "配置"
+                    prefixBadge = t("monitor.cache.prefix.config")
                     badgeStyle = "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
                   } else if (key.startsWith("sys:tenant:")) {
-                    prefixBadge = "租户"
+                    prefixBadge = t("monitor.cache.prefix.tenant")
                     badgeStyle = "bg-purple-500/10 text-purple-600 border-purple-500/20"
                   } else if (key.startsWith("token:")) {
-                    prefixBadge = "授权"
+                    prefixBadge = t("monitor.cache.prefix.auth")
                     badgeStyle = "bg-pink-500/10 text-pink-600 border-pink-500/20"
                   }
 
@@ -248,7 +248,7 @@ export function CacheKeysManager() {
                             size="icon"
                             className="h-7 w-7 text-primary hover:text-primary hover:bg-primary/10"
                             onClick={() => setViewKey(key)}
-                            tooltip="查看值"
+                            tooltip={t("monitor.cache.actions.viewValue")}
                           >
                             <Eye className="h-3.5 w-3.5" />
                           </ActionTooltipButton>
@@ -272,10 +272,10 @@ export function CacheKeysManager() {
         </div>
         <div className="bg-muted/40 p-3 border-t text-xs text-muted-foreground flex justify-between items-center">
           <span>
-            共拉取到 <strong className="font-bold text-foreground">{keys.length}</strong> 个缓存键
-            {searchTerm && `（过滤后显示 ${filteredKeys.length} 个）`}
+            {t("monitor.cache.info.totalKeys", { count: keys.length })}
+            {searchTerm && ` (${t("monitor.cache.info.filteredKeys", { count: filteredKeys.length })})`}
           </span>
-          <span className="hidden sm:inline">默认删除会包含以其为前缀匹配的所有关联缓存键</span>
+          <span className="hidden sm:inline">{t("monitor.cache.info.deleteDesc")}</span>
         </div>
       </div>
 
@@ -283,18 +283,18 @@ export function CacheKeysManager() {
       <AlertDialog open={flushOpen} onOpenChange={setFlushOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>您确定要清空 Redis 数据库吗？</AlertDialogTitle>
+            <AlertDialogTitle>{t("monitor.cache.confirm.flushTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
-              此操作将运行 FlushDB 级命令，完全擦除当前 Redis 实例中的所有缓存键（包括会话、字典、系统配置及暂存数据等）。这可能导致当前在线用户需要重新登录或短暂接口加载变慢，请务必谨慎操作！
+              {t("monitor.cache.confirm.flushDesc")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>取消</AlertDialogCancel>
+            <AlertDialogCancel>{t("common.actions.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive hover:bg-destructive/90"
               onClick={() => flushAllMutation.mutate()}
             >
-              确定清空所有
+              {t("monitor.cache.confirm.flushConfirm")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -306,13 +306,13 @@ export function CacheKeysManager() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Key className="h-4 w-4" />
-              缓存键详情
+              {t("monitor.cache.details.title")}
             </DialogTitle>
           </DialogHeader>
           {valueLoading ? (
             <div className="flex items-center justify-center py-8 text-muted-foreground">
               <RefreshCw className="h-5 w-5 animate-spin mr-2" />
-              加载中...
+              {t("common.loading")}
             </div>
           ) : keyValue ? (
             <div className="space-y-4">
@@ -320,7 +320,7 @@ export function CacheKeysManager() {
                 <div className="flex items-center gap-2 bg-muted/50 rounded-lg p-3">
                   <Type className="h-4 w-4 text-primary" />
                   <div>
-                    <div className="text-xs text-muted-foreground">类型</div>
+                    <div className="text-xs text-muted-foreground">{t("monitor.cache.details.type")}</div>
                     <div className="font-medium">{keyValue.type}</div>
                   </div>
                 </div>
@@ -329,7 +329,7 @@ export function CacheKeysManager() {
                   <div>
                     <div className="text-xs text-muted-foreground">TTL</div>
                     <div className="font-medium">
-                      {keyValue.ttl === -1 ? "永久" : keyValue.ttl === -2 ? "已过期" : `${keyValue.ttl}s`}
+                      {keyValue.ttl === -1 ? t("monitor.cache.details.permanent") : keyValue.ttl === -2 ? t("monitor.cache.details.expired") : `${keyValue.ttl}s`}
                     </div>
                   </div>
                 </div>
@@ -344,7 +344,7 @@ export function CacheKeysManager() {
                 </div>
               </div>
               <div>
-                <div className="text-sm font-medium mb-2">值内容</div>
+                <div className="text-sm font-medium mb-2">{t("monitor.cache.details.valueContent")}</div>
                 <pre className="bg-muted/50 rounded-lg p-4 text-xs font-mono overflow-x-auto max-h-[300px] overflow-y-auto whitespace-pre-wrap break-all">
                   {typeof keyValue.value === "string"
                     ? keyValue.value
@@ -353,7 +353,7 @@ export function CacheKeysManager() {
               </div>
             </div>
           ) : (
-            <div className="text-center py-8 text-muted-foreground">无法获取缓存值</div>
+            <div className="text-center py-8 text-muted-foreground">{t("monitor.cache.details.fetchFail")}</div>
           )}
         </DialogContent>
       </Dialog>
@@ -362,19 +362,20 @@ export function CacheKeysManager() {
       <AlertDialog open={!!clearKey} onOpenChange={(open) => !open && setClearKey(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>确认清理缓存？</AlertDialogTitle>
+            <AlertDialogTitle>{t("monitor.cache.confirm.clearTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
-              确定要清理 Redis 缓存键：<code className="font-mono text-destructive bg-destructive/5 px-1 py-0.5 rounded">{clearKey}</code> 吗？
-              清理后关联的功能将直接去数据库获取最新状态并重新生成缓存。
+              {t("monitor.cache.confirm.clearDescPrefix")}
+              <code className="font-mono text-destructive bg-destructive/5 px-1 py-0.5 rounded">{clearKey}</code>
+              {t("monitor.cache.confirm.clearDescSuffix")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>取消</AlertDialogCancel>
+            <AlertDialogCancel>{t("common.actions.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive hover:bg-destructive/90"
               onClick={() => clearKey && clearMutation.mutate(clearKey)}
             >
-              确定清理
+              {t("monitor.cache.confirm.clearConfirm")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

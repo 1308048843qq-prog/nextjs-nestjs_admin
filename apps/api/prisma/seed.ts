@@ -27,7 +27,7 @@ async function main() {
     },
   });
 
-  const adminRole = await prisma.sysRole.upsert({
+  await prisma.sysRole.upsert({
     where: { code: "admin" },
     update: {
       name: "管理员",
@@ -72,7 +72,7 @@ async function main() {
     },
   });
 
-  const techDept = await prisma.sysDept.upsert({
+  await prisma.sysDept.upsert({
     where: { id: 2 },
     update: {
       deptName: "研发部门",
@@ -106,7 +106,7 @@ async function main() {
     },
   });
 
-  const devPost = await prisma.sysPost.upsert({
+  await prisma.sysPost.upsert({
     where: { postCode: "dev" },
     update: {
       postName: "软件工程师",

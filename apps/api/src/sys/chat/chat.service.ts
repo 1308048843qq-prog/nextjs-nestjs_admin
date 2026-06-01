@@ -251,7 +251,7 @@ export class ChatService {
     try {
       const { ChatGateway } = require("./chat.gateway");
       return ChatGateway.clients.has(userId);
-    } catch (e) {
+    } catch {
       return false;
     }
   }
@@ -487,7 +487,7 @@ export class ChatService {
       const { ChatGateway } = require("./chat.gateway");
       ChatGateway.sendToUser(receiverId, "private_msg", msg);
       ChatGateway.sendToUser(senderId, "private_msg", msg);
-    } catch (e) {}
+    } catch {}
 
     return msg;
   }
@@ -508,7 +508,7 @@ export class ChatService {
       for (const member of members) {
         ChatGateway.sendToUser(member.userId, "group_msg", msg);
       }
-    } catch (e) {}
+    } catch {}
 
     return msg;
   }

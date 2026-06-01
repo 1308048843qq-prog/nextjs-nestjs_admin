@@ -39,7 +39,7 @@ export class SshGateway implements OnGatewayConnection, OnGatewayDisconnect {
       // 1. 验证 Token 并获取租户
       const payload = this.jwtService.verify(token);
       const userId = payload.sub;
-      const tenantId = payload.tenantId;
+      const _tenantId = payload.tenantId;
 
       if (!userId) {
         client.close(4002, "Invalid token");
@@ -121,7 +121,7 @@ export class SshGateway implements OnGatewayConnection, OnGatewayDisconnect {
           if (shellStream) {
             shellStream.write(message);
           }
-        } catch (e) {
+        } catch {
           // ignore
         }
       });

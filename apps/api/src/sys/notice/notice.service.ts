@@ -73,7 +73,7 @@ export class NoticeService extends BaseCrudService {
     return record;
   }
 
-  async update(id: number, dto: any, userId: number) {
+  async update(id: number, dto: any, _userId: number) {
     const old = await this.findOne(id);
     // SysNotice 无 updateBy 列：不写入审计更新人，避免 "Unknown argument updateBy"
     const data: any = {
@@ -106,7 +106,7 @@ export class NoticeService extends BaseCrudService {
     });
   }
 
-  async publish(id: number, userId: number) {
+  async publish(id: number, _userId: number) {
     const record = await this.findOne(id);
     if (record.status === 1) {
       return record;
@@ -198,13 +198,13 @@ export class NoticeService extends BaseCrudService {
         });
         ChatGateway.sendToUser(uid, "unread", { noticeCount: unreadNotice, chatCount: unreadChat });
       }
-    } catch (e) { /* WebSocket 未就绪，静默降级 */ }
+    } catch { /* WebSocket 未就绪，静默降级 */ }
 
     try {
       if (notice.channels) {
         channels = JSON.parse(notice.channels);
       }
-    } catch (e) {}
+    } catch {}
 
     // 清理可能存在的旧发送日志，防重复
     await this.prisma.sysNoticeSendLog.deleteMany({ where: { noticeId } });
@@ -383,7 +383,7 @@ export class NoticeService extends BaseCrudService {
   }
 
   // 重试发送通知（重新进行推送分发）
-  async retryPublish(noticeId: number, userId: number) {
+  async retryPublish(noticeId: number, _userId: number) {
     const notice = await this.prisma.sysNotice.findUnique({ where: { id: noticeId } });
     if (!notice) throw new NotFoundException("未找到该公告");
     if (notice.status !== 1) throw new BadRequestException("只有已发布公告才可重试发送");

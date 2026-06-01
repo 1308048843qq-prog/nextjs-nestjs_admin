@@ -136,7 +136,7 @@ export default function NoticeManagementPage() {
   const createMutation = useMutation({
     mutationFn: (data: Record<string, unknown>) => sysNoticeApi.create(data),
     onSuccess: () => {
-      toast.success("新建公告通知成功")
+      toast.success(t("system.notice.msg.createSuccess"))
       setFormOpen(false)
       queryClient.invalidateQueries({ queryKey: ["sys-notices"] })
     },
@@ -148,7 +148,7 @@ export default function NoticeManagementPage() {
     mutationFn: ({ id, data }: { id: number; data: Record<string, unknown> }) =>
       sysNoticeApi.update(id, data),
     onSuccess: () => {
-      toast.success("修改公告通知成功")
+      toast.success(t("system.notice.msg.updateSuccess"))
       setFormOpen(false)
       setEditingNotice(null)
       queryClient.invalidateQueries({ queryKey: ["sys-notices"] })
@@ -160,7 +160,7 @@ export default function NoticeManagementPage() {
   const deleteMutation = useMutation({
     mutationFn: (id: number) => sysNoticeApi.remove(id),
     onSuccess: () => {
-      toast.success("删除成功")
+      toast.success(t("common.deleteSuccess"))
       setDeleteDialogOpen(false)
       queryClient.invalidateQueries({ queryKey: ["sys-notices"] })
     },
@@ -171,7 +171,7 @@ export default function NoticeManagementPage() {
   const publishMutation = useMutation({
     mutationFn: (id: number) => sysNoticeApi.publish(id),
     onSuccess: () => {
-      toast.success("发布成功，已实时分发至用户的个人站内收件箱！")
+      toast.success(t("system.notice.msg.publishSuccess"))
       queryClient.invalidateQueries({ queryKey: ["sys-notices"] })
       // 顺便让顶部的收件箱红点和未读数更新
       queryClient.invalidateQueries({ queryKey: ["unread-notice-count"] })
@@ -196,12 +196,12 @@ export default function NoticeManagementPage() {
   const retryMutation = useMutation({
     mutationFn: (id: number) => sysNoticeApi.retry(id),
     onSuccess: () => {
-      toast.success("重新分发推送成功")
+      toast.success(t("system.notice.msg.retrySuccess"))
       queryClient.invalidateQueries({ queryKey: ["sys-notices"] })
       queryClient.invalidateQueries({ queryKey: ["sys-notice-logs", selectedLogsNotice?.id] })
     },
     onError: (err: any) =>
-      toast.error(err?.response?.data?.message || "重试推送失败"),
+      toast.error(err?.response?.data?.message || t("system.notice.msg.retryFail")),
   })
 
   // 行动处理器
@@ -248,7 +248,7 @@ export default function NoticeManagementPage() {
 
   const handleSubmit = useCallback(() => {
     if (!formData.title) {
-      toast.error("请输入标题")
+      toast.error(t("system.notice.validation.titleRequired"))
       return
     }
 
@@ -267,7 +267,7 @@ export default function NoticeManagementPage() {
     } else {
       createMutation.mutate(data)
     }
-  }, [formData, editingNotice, createMutation, updateMutation])
+  }, [formData, editingNotice, createMutation, updateMutation, t])
 
   const toggleTargetId = (id: number) => {
     setFormData((prev) => {
@@ -288,7 +288,7 @@ export default function NoticeManagementPage() {
       <SectionPageLayout.Actions>
         <Button onClick={handleAdd} size="sm">
           <Plus className="mr-1.5 h-4 w-4" />
-          新建公告
+          {t("system.notice.actions.create")}
         </Button>
       </SectionPageLayout.Actions>
       <SectionPageLayout.Content>
@@ -296,9 +296,9 @@ export default function NoticeManagementPage() {
           {/* 搜索 */}
           <div className="bg-card flex flex-wrap items-center gap-4 rounded-lg border p-4">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-medium shrink-0">标题:</span>
+              <span className="text-sm font-medium shrink-0">{t("system.notice.fields.title")}:</span>
               <Input
-                placeholder="请输入标题模糊搜索"
+                placeholder={t("system.notice.placeholder.titleSearch")}
                 value={searchForm.title}
                 onChange={(e) =>
                   setSearchForm((p) => ({ ...p, title: e.target.value }))
@@ -308,7 +308,7 @@ export default function NoticeManagementPage() {
               />
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-medium shrink-0">公告类型:</span>
+              <span className="text-sm font-medium shrink-0">{t("system.notice.fields.type")}:</span>
               <Select
                 value={searchForm.noticeType}
                 onValueChange={(v) =>
@@ -320,13 +320,13 @@ export default function NoticeManagementPage() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">{t("common.status.all")}</SelectItem>
-                  <SelectItem value="1">通知</SelectItem>
-                  <SelectItem value="2">公告</SelectItem>
+                  <SelectItem value="1">{t("system.notice.type.notice")}</SelectItem>
+                  <SelectItem value="2">{t("system.notice.type.announcement")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-medium shrink-0">发布状态:</span>
+              <span className="text-sm font-medium shrink-0">{t("system.notice.fields.status")}:</span>
               <Select
                 value={searchForm.status}
                 onValueChange={(v) =>
@@ -338,8 +338,8 @@ export default function NoticeManagementPage() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">{t("common.status.all")}</SelectItem>
-                  <SelectItem value="1">已发布</SelectItem>
-                  <SelectItem value="0">草稿</SelectItem>
+                  <SelectItem value="1">{t("system.notice.status.published")}</SelectItem>
+                  <SelectItem value="0">{t("system.notice.status.draft")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -384,22 +384,22 @@ export default function NoticeManagementPage() {
           <DialogContent className="sm:max-w-[550px]">
             <DialogHeader>
               <DialogTitle>
-                {editingNotice ? "编辑公告通知" : "新建公告通知"}
+                {editingNotice ? t("system.notice.actions.edit") : t("system.notice.actions.create")}
               </DialogTitle>
-              <DialogDescription>编辑系统通知或者全局公告内容</DialogDescription>
+              <DialogDescription>{t("system.notice.actions.desc")}</DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <Label>标题 <span className="text-destructive">*</span></Label>
+                  <Label>{t("system.notice.fields.title")} <span className="text-destructive">*</span></Label>
                   <Input
                     value={formData.title}
                     onChange={(e) => setFormData((p) => ({ ...p, title: e.target.value }))}
-                    placeholder="请输入标题"
+                    placeholder={t("system.notice.placeholder.title")}
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>类型</Label>
+                  <Label>{t("system.notice.fields.type")}</Label>
                   <Select
                     value={String(formData.noticeType)}
                     onValueChange={(v) => setFormData((p) => ({ ...p, noticeType: Number(v) }))}
@@ -408,8 +408,8 @@ export default function NoticeManagementPage() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="1">通知</SelectItem>
-                      <SelectItem value="2">公告</SelectItem>
+                      <SelectItem value="1">{t("system.notice.type.notice")}</SelectItem>
+                      <SelectItem value="2">{t("system.notice.type.announcement")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -417,7 +417,7 @@ export default function NoticeManagementPage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <Label>推送对象</Label>
+                  <Label>{t("system.notice.fields.target")}</Label>
                   <Select
                     value={String(formData.targetType)}
                     onValueChange={(v) => setFormData((p) => ({ ...p, targetType: Number(v), targetIds: [] }))}
@@ -426,20 +426,20 @@ export default function NoticeManagementPage() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="3">全部用户</SelectItem>
-                      <SelectItem value="2">指定部门</SelectItem>
-                      <SelectItem value="1">指定用户</SelectItem>
+                      <SelectItem value="3">{t("system.notice.target.all")}</SelectItem>
+                      <SelectItem value="2">{t("system.notice.target.dept")}</SelectItem>
+                      <SelectItem value="1">{t("system.notice.target.user")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label>直接发布</Label>
+                  <Label>{t("system.notice.fields.directPublish")}</Label>
                   <div className="flex items-center gap-3 pt-2">
                     <Switch
                       checked={formData.status === 1}
                       onCheckedChange={(c) => setFormData((p) => ({ ...p, status: c ? 1 : 0 }))}
                     />
-                    <span className="text-sm">{formData.status === 1 ? "是" : "暂存草稿"}</span>
+                    <span className="text-sm">{formData.status === 1 ? t("common.yes") : t("system.notice.status.draft")}</span>
                   </div>
                 </div>
               </div>
@@ -447,7 +447,7 @@ export default function NoticeManagementPage() {
               {/* 当选择按部门时，显示部门 Checkbox 组 */}
               {formData.targetType === 2 && (
                 <div className="space-y-1.5 border rounded-lg p-3 max-h-36 overflow-auto">
-                  <Label className="mb-1 block">选择接收部门</Label>
+                  <Label className="mb-1 block">{t("system.notice.fields.selectDept")}</Label>
                   <div className="grid grid-cols-2 gap-2">
                     {depts.map((d: any) => (
                       <label key={d.id} className="flex items-center gap-2 text-sm cursor-pointer hover:bg-muted p-1 rounded">
@@ -465,7 +465,7 @@ export default function NoticeManagementPage() {
               {/* 当选择指定用户时，显示用户 Checkbox 组 */}
               {formData.targetType === 1 && (
                 <div className="space-y-1.5 border rounded-lg p-3 max-h-36 overflow-auto">
-                  <Label className="mb-1 block">选择接收用户</Label>
+                  <Label className="mb-1 block">{t("system.notice.fields.selectUser")}</Label>
                   <div className="grid grid-cols-2 gap-2">
                     {users.map((u: any) => (
                       <label key={u.id} className="flex items-center gap-2 text-sm cursor-pointer hover:bg-muted p-1 rounded">
@@ -481,7 +481,7 @@ export default function NoticeManagementPage() {
               )}
 
               <div className="space-y-1.5">
-                <Label>推送渠道</Label>
+                <Label>{t("system.notice.fields.channels")}</Label>
                 <div className="flex items-center gap-4 pt-1">
                   <label className="flex items-center gap-1.5 text-sm cursor-pointer">
                     <Checkbox
@@ -495,7 +495,7 @@ export default function NoticeManagementPage() {
                         })
                       }}
                     />
-                    站内信
+                    {t("system.notice.channels.station")}
                   </label>
                   <label className="flex items-center gap-1.5 text-sm cursor-pointer">
                     <Checkbox
@@ -509,7 +509,7 @@ export default function NoticeManagementPage() {
                         })
                       }}
                     />
-                    电子邮件
+                    {t("system.notice.channels.email")}
                   </label>
                   <label className="flex items-center gap-1.5 text-sm cursor-pointer">
                     <Checkbox
@@ -523,17 +523,17 @@ export default function NoticeManagementPage() {
                         })
                       }}
                     />
-                    手机短信
+                    {t("system.notice.channels.sms")}
                   </label>
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <Label>正文内容</Label>
+                <Label>{t("system.notice.fields.content")}</Label>
                 <Textarea
                   value={formData.content}
                   onChange={(e) => setFormData((p) => ({ ...p, content: e.target.value }))}
-                  placeholder="支持输入富文本或 Markdown 格式的公告详细内容..."
+                  placeholder={t("system.notice.placeholder.content")}
                   rows={5}
                 />
               </div>
@@ -555,7 +555,7 @@ export default function NoticeManagementPage() {
             <AlertDialogHeader>
               <AlertDialogTitle>{t("common.confirmDeleteTitle")}</AlertDialogTitle>
               <AlertDialogDescription>
-                确定删除该条公告通知吗？删除后该条信件将从所有已被派发用户的收件箱中移除。
+                {t("system.notice.confirm.delete")}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
@@ -575,20 +575,20 @@ export default function NoticeManagementPage() {
         <Dialog open={logsDialogOpen} onOpenChange={setLogsDialogOpen}>
           <DialogContent className="sm:max-w-[650px]">
             <DialogHeader>
-              <DialogTitle>推送渠道审计 - {selectedLogsNotice?.title}</DialogTitle>
-              <DialogDescription>查看此公告发布的各渠道（如站内信、邮件、短信等）的推送审计详情。</DialogDescription>
+              <DialogTitle>{t("system.notice.logs.title")} - {selectedLogsNotice?.title}</DialogTitle>
+              <DialogDescription>{t("system.notice.logs.desc")}</DialogDescription>
             </DialogHeader>
             <div className="py-4">
               <div className="rounded-lg border bg-card overflow-hidden">
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="text-center">推送渠道</TableHead>
-                      <TableHead className="text-center">推送状态</TableHead>
-                      <TableHead className="text-center">覆盖人数</TableHead>
-                      <TableHead className="text-center">成功送达</TableHead>
-                      <TableHead className="text-center">发送时间</TableHead>
-                      <TableHead className="text-center">操作</TableHead>
+                      <TableHead className="text-center">{t("system.notice.logs.channel")}</TableHead>
+                      <TableHead className="text-center">{t("system.notice.logs.status")}</TableHead>
+                      <TableHead className="text-center">{t("system.notice.logs.targetCount")}</TableHead>
+                      <TableHead className="text-center">{t("system.notice.logs.successCount")}</TableHead>
+                      <TableHead className="text-center">{t("system.notice.logs.sendTime")}</TableHead>
+                      <TableHead className="text-center">{t("common.actions.action")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -609,9 +609,9 @@ export default function NoticeManagementPage() {
                         const rows = [
                           <TableRow key={log.id} className="hover:bg-muted/50 transition-colors">
                             <TableCell className="text-center font-medium">
-                              {log.channel === "station" && "站内信"}
-                              {log.channel === "email" && "电子邮件"}
-                              {log.channel === "sms" && "手机短信"}
+                              {log.channel === "station" && t("system.notice.channels.station")}
+                              {log.channel === "email" && t("system.notice.channels.email")}
+                              {log.channel === "sms" && t("system.notice.channels.sms")}
                               {log.channel !== "station" && log.channel !== "email" && log.channel !== "sms" && log.channel}
                             </TableCell>
                             <TableCell className="text-center">
@@ -619,11 +619,11 @@ export default function NoticeManagementPage() {
                                 variant={log.status === 1 ? "default" : "destructive"}
                                 className={log.status === 1 ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20" : ""}
                               >
-                                {log.status === 1 ? "成功" : "失败"}
+                                {log.status === 1 ? t("common.status.success") : t("common.status.fail")}
                               </Badge>
                             </TableCell>
-                            <TableCell className="text-center">{log.targetCount} 人</TableCell>
-                            <TableCell className="text-center text-emerald-600">{log.successCount} 人</TableCell>
+                            <TableCell className="text-center">{t("system.notice.logs.personCount", { count: log.targetCount })}</TableCell>
+                            <TableCell className="text-center text-emerald-600">{t("system.notice.logs.personCount", { count: log.successCount })}</TableCell>
                             <TableCell className="text-center text-xs text-muted-foreground">
                               {log.sendTime ? new Date(log.sendTime).toLocaleString("zh-CN") : "-"}
                             </TableCell>
@@ -636,7 +636,7 @@ export default function NoticeManagementPage() {
                                   disabled={retryMutation.isPending}
                                   className="h-7 px-2 text-primary hover:text-primary-foreground hover:bg-primary"
                                 >
-                                  {retryMutation.isPending ? "重试中..." : "重试"}
+                                  {retryMutation.isPending ? t("common.saving") : t("common.actions.retry")}
                                 </Button>
                               )}
                             </TableCell>
@@ -646,7 +646,7 @@ export default function NoticeManagementPage() {
                           rows.push(
                             <TableRow key={`${log.id}-err`} className="bg-destructive/5">
                               <TableCell colSpan={6} className="text-xs text-destructive px-4 py-1.5 text-left font-mono break-all">
-                                错误回执: {log.errorMsg}
+                                {t("system.notice.logs.errorMsg")}: {log.errorMsg}
                               </TableCell>
                             </TableRow>
                           );
@@ -669,7 +669,7 @@ export default function NoticeManagementPage() {
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => setLogsDialogOpen(false)}>
-                关闭
+                {t("common.actions.close")}
               </Button>
             </DialogFooter>
           </DialogContent>

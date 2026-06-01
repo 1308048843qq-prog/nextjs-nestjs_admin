@@ -1,7 +1,6 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule as NestConfigModule } from "@nestjs/config";
 import { APP_INTERCEPTOR } from "@nestjs/core";
-import { ScheduleModule } from "@nestjs/schedule";
 import { BullModule } from "@nestjs/bullmq";
 import { HealthController } from "./health/health.controller";
 import { HealthService } from "./health/health.service";
@@ -70,7 +69,6 @@ import { ChatModule } from "./sys/chat/chat.module";
     MonitorModule,
     DashboardModule,
     ChatModule,
-    ScheduleModule.forRoot(),
   ],
   controllers: [HealthController],
   providers: [

@@ -33,7 +33,7 @@ export class PasswordStrategy implements LoginStrategy {
     if (await this.cryptoService.isEnabled()) {
       try {
         decryptedPassword = await this.cryptoService.decrypt(password);
-      } catch (e) {
+      } catch {
         throw new UnauthorizedException("登录密码密文解析失败");
       }
     }

@@ -144,7 +144,7 @@ export class UserService {
     if (await this.cryptoService.isEnabled()) {
       try {
         decryptedPassword = await this.cryptoService.decrypt(userData.password);
-      } catch (e) {
+      } catch {
         throw new BadRequestException("密码密文解析失败");
       }
     }
@@ -197,7 +197,7 @@ export class UserService {
       if (await this.cryptoService.isEnabled()) {
         try {
           decryptedPassword = await this.cryptoService.decrypt(password);
-        } catch (e) {
+        } catch {
           throw new BadRequestException("密码密文解析失败");
         }
       }
@@ -301,7 +301,7 @@ export class UserService {
     if (await this.cryptoService.isEnabled()) {
       try {
         decryptedPassword = await this.cryptoService.decrypt(password);
-      } catch (e) {
+      } catch {
         throw new BadRequestException("密码密文解析失败");
       }
     }

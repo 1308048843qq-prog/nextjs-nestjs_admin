@@ -1,13 +1,17 @@
-import { Injectable, BadRequestException } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../../prisma/prisma.service";
 import { CreateServerDto } from "./dto/create-server.dto";
 import { UpdateServerDto } from "./dto/update-server.dto";
 import * as net from "node:net";
 import { BaseCrudService } from "../../common/services/base-crud.service";
+import { CryptoService } from "../../auth/crypto.service";
 
 @Injectable()
 export class ServerManagerService extends BaseCrudService {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly cryptoService: CryptoService,
+  ) {
     super();
   }
 
@@ -16,6 +20,29 @@ export class ServerManagerService extends BaseCrudService {
   }
 
   protected readonly notFoundMessage = "未找到对应的服务器配置";
+
+  private async decryptFields(dto: any) {
+    if (!dto) return dto;
+    const isEncrypted = await this.cryptoService.isEnabled();
+    if (!isEncrypted) return dto;
+
+    const data = { ...dto };
+    if (data.password) {
+      try {
+        data.password = await this.cryptoService.decrypt(data.password);
+      } catch {
+        // Not encrypted or failed
+      }
+    }
+    if (data.passphrase) {
+      try {
+        data.passphrase = await this.cryptoService.decrypt(data.passphrase);
+      } catch {
+        // Not encrypted or failed
+      }
+    }
+    return data;
+  }
 
   async findAll(query: { page?: number; pageSize?: number; name?: string; host?: string }) {
     const where: any = {};
@@ -45,16 +72,18 @@ export class ServerManagerService extends BaseCrudService {
   }
 
   async create(dto: CreateServerDto) {
+    const decrypted = await this.decryptFields(dto);
     return this.prisma.sysServer.create({
-      data: dto as any,
+      data: decrypted as any,
     });
   }
 
   async update(id: number, dto: UpdateServerDto) {
     await this.findOne(id);
+    const decrypted = await this.decryptFields(dto);
     return this.prisma.sysServer.update({
       where: { id },
-      data: dto as any,
+      data: decrypted as any,
     });
   }
 

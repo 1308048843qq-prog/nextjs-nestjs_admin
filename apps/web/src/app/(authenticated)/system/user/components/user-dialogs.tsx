@@ -495,7 +495,7 @@ export function ImportDialog({
         <DialogHeader>
           <DialogTitle>{t("common.actions.import")}</DialogTitle>
           <DialogDescription>
-            {t("请选择要导入的 CSV 用户数据文件。")}
+            {t("system.user.import.desc")}
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
@@ -507,7 +507,7 @@ export function ImportDialog({
             {file ? (
               <span className="text-sm font-medium">{file.name}</span>
             ) : (
-              <span className="text-sm text-muted-foreground">{t("点击选择文件")}</span>
+              <span className="text-sm text-muted-foreground">{t("system.user.import.selectFile")}</span>
             )}
             <input
               ref={fileInputRef}
@@ -523,7 +523,7 @@ export function ImportDialog({
               onClick={onDownloadTemplate}
               className="h-auto p-0 text-primary"
             >
-              {t("下载导入模板")}
+              {t("system.user.import.downloadTemplate")}
             </Button>
           </div>
         </div>
@@ -562,7 +562,7 @@ export function BatchDeleteDialog({
         <AlertDialogHeader>
           <AlertDialogTitle>{t("common.confirmDeleteTitle")}</AlertDialogTitle>
           <AlertDialogDescription>
-            {t("确定要批量删除选中的 {{count}} 个用户吗？此操作无法撤销并会失去相应角色的关联。", {
+            {t("system.user.confirm.batchDelete", {
               count: selectedCount,
             })}
           </AlertDialogDescription>

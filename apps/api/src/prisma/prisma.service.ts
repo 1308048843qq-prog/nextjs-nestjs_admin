@@ -35,12 +35,11 @@ export class PrismaService
       adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
     });
 
-    const self = this;
     // 构造 Prisma 7 的 $extends 扩展实例
-    this.extendedClient = this.$extends({
+    const extendedClient = this.$extends({
       query: {
         $allModels: {
-          async $allOperations({ model, operation, args, query }) {
+          $allOperations: async ({ model, operation, args, query }) => {
             const ctx = RequestContext.get();
             // 不在 Web 请求上下文（Seed、CLI、未初始化上下文的定时任务）时直接放行
             if (!ctx) {
@@ -97,7 +96,7 @@ export class PrismaService
             //    通过【基础(未扩展)委托】执行，避免重复触发本扩展与递归。
             if (hasDeleted && (operation === 'delete' || operation === 'deleteMany')) {
               const modelKey = model.charAt(0).toLowerCase() + model.slice(1);
-              const baseClient = self as any;
+              const baseClient = this as any;
               const softData: any = { deleted: 1 };
               if (modelHasUpdateBy(model)) {
                 softData.updateBy = ctx.userId;
@@ -127,7 +126,7 @@ export class PrismaService
                   qArgs.where.deptId = ctx.deptId;
                 } else if (ctx.dataScope === 4) {
                   // 本部门及以下数据
-                  const subDeptIds = await self.getAllSubDeptIds(ctx.deptId);
+                  const subDeptIds = await this.getAllSubDeptIds(ctx.deptId);
                   qArgs.where.deptId = { in: subDeptIds };
                 } else if (ctx.dataScope === 5) {
                   // 仅本人数据
@@ -176,13 +175,14 @@ export class PrismaService
         }
       }
     });
+    this.extendedClient = extendedClient;
 
     // 通过 Proxy 代理，将对 PrismaService 本身的方法和属性访问透明路由给 extendedClient
     // 使得外部业务层无感知，仍然调用 this.prisma.sysUser.findMany
     return new Proxy(this, {
       get(target, prop, receiver) {
-        if (prop in self.extendedClient) {
-          return Reflect.get(self.extendedClient, prop, receiver);
+        if (prop in extendedClient) {
+          return Reflect.get(extendedClient, prop, receiver);
         }
         return Reflect.get(target, prop, receiver);
       }

@@ -137,7 +137,7 @@ export class FileService extends BaseCrudService {
 
     try {
       await this.storage.delete(file.filePath);
-    } catch (e) {
+    } catch {
       // ignore
     }
 

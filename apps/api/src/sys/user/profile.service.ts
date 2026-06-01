@@ -54,7 +54,7 @@ export class ProfileService {
       try {
         decryptedOldPassword = await this.cryptoService.decrypt(dto.oldPassword);
         decryptedNewPassword = await this.cryptoService.decrypt(dto.newPassword);
-      } catch (e) {
+      } catch {
         throw new BadRequestException("密码密文解析失败");
       }
     }

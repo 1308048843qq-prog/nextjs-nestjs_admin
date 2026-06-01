@@ -27,6 +27,7 @@ import {
 import { Bar, BarChart, CartesianGrid, XAxis, Pie, PieChart, Cell, Legend } from "recharts"
 import { useCurrentPageMeta } from "@/hooks/use-current-page-meta"
 import { SectionPageLayout } from "@/components/layout/components/section-page-layout"
+import { DateTimePicker } from "@/components/ui/date-time-picker"
 
 function formatCostTime(n: number): string {
   if (n < 1024) return `${n}ms`
@@ -91,7 +92,10 @@ export default function ApiAccessLogPage() {
       case "GET": return "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
       case "POST": return "bg-sky-500/10 text-sky-600 border-sky-500/20"
       case "PUT": return "bg-amber-500/10 text-amber-600 border-amber-500/20"
+      case "PATCH": return "bg-purple-500/10 text-purple-600 border-purple-500/20"
       case "DELETE": return "bg-red-500/10 text-red-600 border-red-500/20"
+      case "OPTIONS": return "bg-slate-500/10 text-slate-600 border-slate-500/20"
+      case "HEAD": return "bg-zinc-500/10 text-zinc-600 border-zinc-500/20"
       default: return "bg-slate-500/10 text-slate-600 border-slate-500/20"
     }
   }
@@ -158,7 +162,7 @@ export default function ApiAccessLogPage() {
                 <CardHeader className="pb-2"><CardTitle className="text-base">{t("monitor.accessLog.methodDistribution")}</CardTitle></CardHeader>
                 <CardContent>
                   {(() => {
-                    const COLORS = { GET: "#10b981", POST: "#0ea5e9", PUT: "#f59e0b", DELETE: "#ef4444" }
+                    const COLORS = { GET: "#10b981", POST: "#0ea5e9", PUT: "#f59e0b", PATCH: "#8b5cf6", DELETE: "#ef4444", OPTIONS: "#6b7280", HEAD: "#a1a1aa" }
                     const methodData = (stats.methodDistribution || []).map((m: { name: string; value: number }) => ({ name: m.name, value: m.value }))
                     const methodConfig: ChartConfig = {}
                     methodData.forEach((m: { name: string }) => {
@@ -169,8 +173,8 @@ export default function ApiAccessLogPage() {
                         <PieChart>
                           <ChartTooltip content={<ChartTooltipContent />} />
                           <Pie data={methodData} dataKey="value" nameKey="name" cx="50%" cy="40%" outerRadius="70%" innerRadius="45%" paddingAngle={2} strokeWidth={0}>
-                            {methodData.map((_: unknown, i: number) => (
-                              <Cell key={i} fill={(Object.values(COLORS)[i % 4])} />
+                            {methodData.map((d: { name: string }, i: number) => (
+                              <Cell key={i} fill={(COLORS as Record<string, string>)[d.name] || "#6b7280"} />
                             ))}
                           </Pie>
                           <Legend layout="horizontal" verticalAlign="bottom" align="center" iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11, paddingTop: 10 }} />
@@ -242,7 +246,10 @@ export default function ApiAccessLogPage() {
                   <SelectItem value="GET">GET</SelectItem>
                   <SelectItem value="POST">POST</SelectItem>
                   <SelectItem value="PUT">PUT</SelectItem>
+                  <SelectItem value="PATCH">PATCH</SelectItem>
                   <SelectItem value="DELETE">DELETE</SelectItem>
+                  <SelectItem value="OPTIONS">OPTIONS</SelectItem>
+                  <SelectItem value="HEAD">HEAD</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -259,9 +266,9 @@ export default function ApiAccessLogPage() {
             </div>
             <div className="flex items-center gap-2">
               <span className="text-sm font-medium shrink-0">{t("monitor.accessLog.fields.timeRange")}:</span>
-              <Input type="datetime-local" value={searchForm.startTime} onChange={(e) => setSearchForm((p) => ({ ...p, startTime: e.target.value }))} className="h-9 w-44" />
+              <DateTimePicker value={searchForm.startTime} onChange={(val) => setSearchForm((p) => ({ ...p, startTime: val }))} className="w-44" placeholder={t("monitor.accessLog.placeholder.startTime")} />
               <span className="text-xs text-muted-foreground">{t("common.to")}</span>
-              <Input type="datetime-local" value={searchForm.endTime} onChange={(e) => setSearchForm((p) => ({ ...p, endTime: e.target.value }))} className="h-9 w-44" />
+              <DateTimePicker value={searchForm.endTime} onChange={(val) => setSearchForm((p) => ({ ...p, endTime: val }))} className="w-44" placeholder={t("monitor.accessLog.placeholder.endTime")} />
             </div>
             <div className="flex items-center gap-2">
               <Button size="sm" onClick={handleSearch} className="h-9">
