@@ -291,15 +291,25 @@ interface AuthUser {
   │  1. GET /api/crypto/config       │
   │  ◄── { enabled, publicKey }      │
   │                                  │
-  │  2. RSA 公钥加密密码             │
+  │  2. 生成客户端 RSA-2048 密钥对    │
+  │                                  │
+  │  3. POST /api/crypto/exchange-key│
+  │  ──► { clientPublicKey }         │──► CryptoService.encryptAesKeyForClient()
+  │                                  │     用客户端公钥 RSA 加密 AES 密钥
+  │  ◄── { encryptedAesKey }         │◄──
+  │                                  │
+  │  4. 客户端私钥解密 → AES 密钥     │
+  │                                  │
+  │  5. RSA 公钥加密密码              │
   │  ──► POST /api/auth/login        │
   │      { password: RSA(明文) }     │──► CryptoService.decrypt()
   │                                  │     RSA 私钥解密 (PKCS#1 填充)
   │                                  │
-  │  3. AES-256-GCM 响应加密         │
+  │  6. AES-256-GCM 响应加密         │
   │  ◄── { data: "IV.Ciphertext" }  │◄── CryptoService.encryptResponse()
   │                                  │
-  │  4. 前端 AES 解密响应            │
+  │  7. 前端 AES-GCM 解密响应        │
+  │     (api-client 拦截器自动解密)   │
 ```
 
 **`CryptoService`** (`auth/crypto.service.ts`) 密钥管理策略：
@@ -329,7 +339,9 @@ regenerateAndPersist():
 | `decrypt(encryptedData)` | RSA 私钥解密请求数据 (PKCS#1 填充) |
 | `encrypt(data)` | RSA 公钥加密数据 |
 | `encryptResponse(data)` | AES-256-GCM 加密响应报文，格式: `Base64(IV) + "." + Base64(Ciphertext + 16字节Tag)` |
-| `getEncryptedAesKey()` | 获取 AES 密钥的 Base64 编码 (供前端解密响应，方法名含 encrypted 但实际仅 Base64 编码) |
+| `getEncryptedAesKey()` | 获取 AES 密钥 (已用服务端公钥 RSA 加密) |
+| `encryptAesKeyForClient(clientPublicKey)` | 用客户端 RSA 公钥加密 AES 密钥 (供安全密钥交换) |
+| `rsaEncryptWithPublicKey(data, publicKeyPem)` | RSA 公钥加密通用方法 (私有) |
 | `refreshKeyPair()` | 仅刷新内存密钥 (不持久化) |
 | `regenerateAndPersist()` | 重新生成 RSA 密钥对并持久化到数据库 |
 
