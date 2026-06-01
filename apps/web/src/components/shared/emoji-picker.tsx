@@ -1,114 +1,137 @@
 "use client"
 
-import { useState, useMemo } from "react"
+import { useMemo } from "react"
+import dynamic from "next/dynamic"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { ScrollArea } from "@/components/ui/scroll-area"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
 import { Smile } from "lucide-react"
+import { useTheme } from "@/context/theme-provider"
+import { Theme, Categories } from "emoji-picker-react"
 
-/**
- * 静态表情数据：6 个分类，约 200 个常用 emoji。
- * 避免引入 emoji-mart（~150KB）。
- */
-const EMOJI_CATEGORIES = [
+// 动态导入表情包选择器，避免 SSR 报错并提升性能
+const Picker = dynamic(
+  () => import("emoji-picker-react").then((mod) => mod.default),
   {
-    name: "😀",
-    emojis: ["😀", "😃", "😄", "😁", "😆", "😅", "🤣", "😂", "🙂", "😊", "😇", "🥰", "😍", "🤩", "😘", "😗", "😚", "😙", "🥲", "😋", "😛", "😜", "🤪", "😝", "🤑", "🤗", "🤭", "🫢", "🤫", "🤔", "🫡"],
-  },
-  {
-    name: "👋",
-    emojis: ["👋", "🤚", "🖐️", "✋", "🖖", "🫱", "🫲", "🫳", "🫴", "👌", "🤌", "🤏", "✌️", "🤞", "🫰", "🤟", "🤘", "🤙", "👈", "👉", "👆", "🖕", "👇", "☝️", "🫵", "👍", "👎", "✊", "👊", "🤛", "🤜"],
-  },
-  {
-    name: "❤️",
-    emojis: ["❤️", "🧡", "💛", "💚", "💙", "💜", "🖤", "🤍", "🤎", "💔", "❤️‍🔥", "❤️‍🩹", "💕", "💞", "💓", "💗", "💖", "💘", "💝", "💟", "☮️", "✝️", "☪️", "🕉️", "☸️", "✡️", "🔯", "🕎", "☯️", "☦️"],
-  },
-  {
-    name: "🐶",
-    emojis: ["🐶", "🐱", "🐭", "🐹", "🐰", "🦊", "🐻", "🐼", "🐻‍❄️", "🐨", "🐯", "🦁", "🐮", "🐷", "🐸", "🐵", "🙈", "🙉", "🙊", "🐒", "🐔", "🐧", "🐦", "🐤", "🐣", "🐥", "🦆", "🦅", "🦉", "🦇", "🐺"],
-  },
-  {
-    name: "🍎",
-    emojis: ["🍎", "🍐", "🍊", "🍋", "🍌", "🍉", "🍇", "🍓", "🫐", "🍈", "🍒", "🍑", "🥭", "🍍", "🥥", "🥝", "🍅", "🍆", "🥑", "🫛", "🥦", "🥬", "🥒", "🌶️", "🫑", "🌽", "🥕", "🫒", "🧄", "🧅", "🥔"],
-  },
-  {
-    name: "⚽",
-    emojis: ["⚽", "🏀", "🏈", "⚾", "🥎", "🎾", "🏐", "🏉", "🥏", "🎱", "🪀", "🏓", "🏸", "🏒", "🏑", "🥍", "🏏", "🪃", "🥅", "⛳", "🪁", "🏹", "🎣", "🤿", "🥊", "🥋", "🎽", "🛹", "🛼", "🛷", "⛸️"],
-  },
-]
+    ssr: false,
+    loading: () => (
+      <div className="flex h-[320px] w-[320px] items-center justify-center text-xs text-muted-foreground">
+        Loading...
+      </div>
+    ),
+  }
+)
 
 interface EmojiPickerProps {
   onSelect: (emoji: string) => void
 }
 
 /**
- * 轻量表情选择器。
- * 基于 Popover + 静态 emoji 数据网格。
+ * 社区人气最高、功能最强大的 Emoji 表情选择器 (基于 emoji-picker-react 封装)
+ * 支持与系统全局主题 (Dark / Light) 以及全局配色 Preset 100% 自动同步，无缝贴合
  */
 export function EmojiPicker({ onSelect }: EmojiPickerProps) {
-  const [search, setSearch] = useState("")
-  const [activeCategory, setActiveCategory] = useState(0)
+  const { t } = useTranslation()
+  const { resolvedTheme } = useTheme()
 
-  const displayEmojis = useMemo(() => {
-    if (search.trim()) {
-      // 搜索模式：从所有分类中筛选（emoji 无法文本搜索，仅按分类名过滤）
-      return EMOJI_CATEGORIES.flatMap((c) => c.emojis)
-    }
-    return EMOJI_CATEGORIES[activeCategory].emojis
-  }, [search, activeCategory])
+  // 判定当前需要传给 emoji-picker 的主题，确保 100% 随系统全局切换
+  const pickerTheme = useMemo(() => {
+    return resolvedTheme === "dark" ? Theme.DARK : Theme.LIGHT
+  }, [resolvedTheme])
+
+  // 配置表情包分类的多语言 i18n 点路径 Key，消除任何硬编码，确保一键汉化强一致
+  const categoriesConfig = useMemo(() => [
+    {
+      category: Categories.SUGGESTED,
+      name: t("system.chat.categories.suggested"),
+    },
+    {
+      category: Categories.SMILEYS_PEOPLE,
+      name: t("system.chat.categories.smileys_people"),
+    },
+    {
+      category: Categories.ANIMALS_NATURE,
+      name: t("system.chat.categories.animals_nature"),
+    },
+    {
+      category: Categories.FOOD_DRINK,
+      name: t("system.chat.categories.food_drink"),
+    },
+    {
+      category: Categories.TRAVEL_PLACES,
+      name: t("system.chat.categories.travel_places"),
+    },
+    {
+      category: Categories.ACTIVITIES,
+      name: t("system.chat.categories.activities"),
+    },
+    {
+      category: Categories.OBJECTS,
+      name: t("system.chat.categories.objects"),
+    },
+    {
+      category: Categories.SYMBOLS,
+      name: t("system.chat.categories.symbols"),
+    },
+    {
+      category: Categories.FLAGS,
+      name: t("system.chat.categories.flags"),
+    },
+  ], [t])
 
   return (
     <Popover>
       <PopoverTrigger render={(props) => (
-        <Button {...props} variant="ghost" size="icon" className="h-8 w-8">
+        <Button
+          {...props}
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8 text-muted-foreground hover:text-foreground"
+          title={t("system.chat.emoji")}
+        >
           <Smile className="h-4 w-4" />
         </Button>
-      )}>
-      </PopoverTrigger>
-      <PopoverContent className="w-80 p-0" align="end">
-        <div className="p-2 border-b">
-          <Input
-            placeholder="搜索表情..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="h-8 text-xs"
+      )} />
+      <PopoverContent className="w-auto p-0 border-none shadow-none origin-bottom-left" align="start">
+        <div className="overflow-hidden rounded-lg border bg-popover shadow-md">
+          {/* 通过局部 CSS 变量重写，完美打通 emoji-picker-react 与系统全局色彩 presets 和 Dark 模式 */}
+          <style>{`
+            .EmojiPickerReact {
+              --epr-bg-color: var(--popover) !important;
+              --epr-text-color: var(--foreground) !important;
+              --epr-hover-bg-color: var(--accent) !important;
+              --epr-focus-bg-color: var(--accent) !important;
+              --epr-border-color: transparent !important;
+              --epr-category-navigation-button-active-color: var(--primary) !important;
+              --epr-search-input-bg-color: var(--background) !important;
+              --epr-search-input-bg-color-active: var(--background) !important;
+              --epr-search-input-text-color: var(--foreground) !important;
+              --epr-search-input-placeholder-color: var(--muted-foreground) !important;
+              --epr-search-input-border-color: var(--border) !important;
+              --epr-search-input-border-color-active: var(--primary) !important;
+              --epr-search-input-icon-color: var(--muted-foreground) !important;
+              --epr-category-label-bg-color: var(--popover) !important;
+              --epr-category-label-text-color: var(--foreground) !important;
+              --epr-highlight-color: var(--primary) !important;
+            }
+          `}</style>
+          <Picker
+            onEmojiClick={(emojiData) => onSelect(emojiData.emoji)}
+            autoFocusSearch={false}
+            lazyLoadEmojis={true}
+            previewConfig={{ showPreview: false }}
+            skinTonesDisabled={true}
+            searchPlaceholder={t("system.chat.search_emoji_placeholder")}
+            height={320}
+            width={320}
+            theme={pickerTheme}
+            categories={categoriesConfig}
           />
         </div>
-        {!search.trim() && (
-          <div className="flex border-b px-1">
-            {EMOJI_CATEGORIES.map((cat, idx) => (
-              <button
-                key={idx}
-                className={`flex-1 py-1.5 text-center text-sm transition-colors ${
-                  activeCategory === idx
-                    ? "border-b-2 border-primary font-medium"
-                    : "text-muted-foreground hover:bg-muted/50"
-                }`}
-                onClick={() => setActiveCategory(idx)}
-              >
-                {cat.name}
-              </button>
-            ))}
-          </div>
-        )}
-        <ScrollArea className="h-48">
-          <div className="grid grid-cols-8 gap-0.5 p-2">
-            {displayEmojis.map((emoji, idx) => (
-              <button
-                key={idx}
-                className="flex h-8 w-8 items-center justify-center rounded text-lg hover:bg-muted transition-colors"
-                onClick={() => onSelect(emoji)}
-              >
-                {emoji}
-              </button>
-            ))}
-          </div>
-        </ScrollArea>
       </PopoverContent>
     </Popover>
   )

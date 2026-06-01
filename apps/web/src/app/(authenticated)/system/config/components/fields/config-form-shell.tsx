@@ -26,6 +26,14 @@ export function useConfigDraft<T extends Record<string, ConfigValue>>(
     ...(group.configValues as Partial<T>),
   }))
 
+  const prevConfigValuesRef = React.useRef(group.configValues)
+  React.useEffect(() => {
+    if (prevConfigValuesRef.current !== group.configValues) {
+      prevConfigValuesRef.current = group.configValues
+      setValues({ ...defaults, ...(group.configValues as Partial<T>) })
+    }
+  }, [group.configValues, defaults])
+
   const setField = React.useCallback(
     <K extends keyof T>(key: K, value: T[K]) =>
       setValues((prev) => ({ ...prev, [key]: value })),

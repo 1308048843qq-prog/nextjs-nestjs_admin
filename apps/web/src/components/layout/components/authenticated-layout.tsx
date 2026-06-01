@@ -7,6 +7,7 @@ import { AnimatedOutlet } from '@/components/page-transition'
 import { SkipToMain } from '@/components/skip-to-main'
 import { AppHeader } from './app-header'
 import { AppSidebar } from './app-sidebar'
+import { Footer } from './footer'
 import { WatermarkOverlay } from './watermark-overlay'
 
 type AuthenticatedLayoutProps = {
@@ -33,6 +34,7 @@ export function AuthenticatedLayout(props: AuthenticatedLayoutProps) {
             <div className='flex-1 min-h-0 overflow-auto'>
               {props.children ?? <AnimatedOutlet>{props.children}</AnimatedOutlet>}
             </div>
+            <Footer compact className='shrink-0' />
           </SidebarInset>
           {/* 全屏水印层：由系统设置组配置驱动，覆盖在内容之上但不拦截交互 */}
           <WatermarkOverlay />

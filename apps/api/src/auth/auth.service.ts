@@ -73,14 +73,30 @@ export class AuthService {
     }
 
     try {
-      // 2.1 验证码受控：密码登录且开启验证码时，先校验图形验证码。
+      // 2.1 验证码受控：密码登录且开启验证码时，进行校验。
       if (loginType === "password") {
         const loginCfg = await this.systemConfig.getLogin();
         if (loginCfg.captchaEnabled) {
-          const ok = await this.captchaService.verify(
-            params.captchaKey,
-            params.captchaCode,
-          );
+          let ok = false;
+          if (loginCfg.captchaType === "slider") {
+            const status = await this.redis.get(params.captchaKey);
+            if (status === "verified") {
+              ok = true;
+              await this.redis.del(params.captchaKey); // 一次性使用，立即销毁
+            }
+          } else if (loginCfg.captchaType === "sms") {
+            const smsKey = `sms:login:${params.captchaKey}`;
+            const cached = await this.redis.get(smsKey);
+            if (cached && cached === params.captchaCode) {
+              ok = true;
+              await this.redis.del(smsKey); // 一次性使用，立即销毁
+            }
+          } else {
+            ok = await this.captchaService.verify(
+              params.captchaKey,
+              params.captchaCode,
+            );
+          }
           if (!ok) {
             throw new UnauthorizedException("验证码错误或已过期");
           }
@@ -376,8 +392,8 @@ export class AuthService {
       tenantId = tenant.id;
     }
 
-    // 5. 创建用户：按 needAudit 决定初始状态（true→待审核 0，false→直接启用 1）
-    const status = regCfg.needAudit ? 0 : 1;
+    // 5. 创建用户：按 needAudit 决定初始状态（true→待审核 2，false→直接启用 1）
+    const status = regCfg.needAudit ? 2 : 1;
     const hashedPassword = await bcrypt.hash(decryptedPassword, 10);
     const user = await this.prisma.sysUser.create({
       data: {

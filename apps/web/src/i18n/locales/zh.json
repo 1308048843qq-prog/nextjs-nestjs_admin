@@ -186,6 +186,11 @@
     "alreadyHaveAccount": "已有账号？",
     "backToLogin": "返回登录",
     "captcha": "验证码",
+    "captchaSliderDefault": "请拖动滑块以对齐拼图",
+    "captchaSliderError": "对齐失败，请重试",
+    "captchaSliderMoving": "请拖动并对齐拼块",
+    "captchaSliderSuccess": "验证成功",
+    "captchaSliderVerifying": "验证中...",
     "changeLanguage": "切换语言",
     "codeSendFail": "验证码发送失败",
     "codeSent": "验证码已发送",
@@ -204,6 +209,9 @@
     "enterSmsCode": "请输入手机验证码",
     "enterTenantCode": "请输入租户编码（系统默认可不填）",
     "enterUsername": "请输入用户名",
+    "errorCompleteSlider": "请先完成滑块拼图",
+    "errorPhoneEmpty": "请输入手机号",
+    "errorPhoneInvalid": "请输入有效的手机号",
     "forgotPassword": "忘记密码？",
     "forgotPasswordTitle": "忘记密码",
     "loggingIn": "正在登录...",
@@ -213,6 +221,9 @@
     "loginSuccess": "登录成功",
     "newPassword": "新密码",
     "nickname": "昵称",
+    "noAccount": "还没有账号？",
+    "noticeTabNotice": "公告",
+    "noticeTabTimeline": "通知",
     "password": "密码",
     "passwordMismatch": "两次输入的密码不一致",
     "phone": "手机号",
@@ -233,6 +244,9 @@
     "signUp": "注册",
     "signedOut": "已成功退出登录",
     "smsCode": "手机验证码",
+    "smsCountdown": "{{seconds}} 秒后重试",
+    "smsSentFail": "短信验证码发送失败",
+    "smsSentSuccess": "验证码已发送到您的手机",
     "tenantCode": "租户编码",
     "username": "用户名",
     "welcomeBack": "欢迎回来"
@@ -263,6 +277,7 @@
       "view": "查看"
     },
     "all": "",
+    "cancel": "取消",
     "cannotUndo": "此操作无法撤销。",
     "confirmDelete": "您确定要删除吗？",
     "confirmDeleteTitle": "确认删除",
@@ -294,6 +309,7 @@
     "profile": "Profile",
     "remark": "备注",
     "required": "此字段是必填项",
+    "save": "保存",
     "saveSuccess": "保存成功",
     "saving": "保存中...",
     "selectPlaceholder": "请选择",
@@ -475,6 +491,50 @@
       "concurrent": {
         "0": "允许",
         "1": "禁止"
+      },
+      "cronHelper": {
+        "desc": "专为非技术用户设计。通过选择选项可自动生成有效的 Cron 表达式。",
+        "fields": {
+          "dayOfWeek": "星期几：",
+          "frequency": "频率：",
+          "specificTime": "具体时间：",
+          "time": "计划时间："
+        },
+        "hints": {
+          "daily": "适用于非工作时段的高负载任务，例如午夜数据库备份和日报表生成。",
+          "minute": "常用于周期性聚合、未支付订单自动清理以及定期轮询。",
+          "second": "适用于高频或高实时性监控任务，如实时同步和心跳检测。",
+          "weekly": "适用于中短期到长期汇总场景，例如每周一早晨生成每周运营报告。"
+        },
+        "resultTitle": "实时结果（Quartz Cron）",
+        "syntaxPass": "语法校验通过，兼容 BullMQ 调度。",
+        "tabs": {
+          "daily": "每日",
+          "minute": "分钟",
+          "second": "秒",
+          "weekly": "每周"
+        },
+        "texts": {
+          "dailyEvery": "每天在",
+          "every": "每",
+          "execute": "执行一次"
+        },
+        "title": "Cron 表达式可视化助手",
+        "triggerBtn": "助手配置",
+        "units": {
+          "hour": "小时",
+          "minute": "分钟",
+          "second": "秒"
+        },
+        "weekdays": {
+          "1": "每周日（星期日）",
+          "2": "每周一（星期一）",
+          "3": "每周二（星期二）",
+          "4": "每周三（星期三）",
+          "5": "每周四（星期四）",
+          "6": "每周五（星期五）",
+          "7": "每周六（星期六）"
+        }
       },
       "desc": "监控并配置动态 Cron 调度任务。",
       "editJob": "编辑任务",
@@ -724,6 +784,23 @@
   "system": {
     "chat": {
       "announcement": "公告",
+      "block_friend": "屏蔽好友",
+      "blocked_friend": "好友已成功屏蔽",
+      "categories": {
+        "activities": "活动",
+        "animals_nature": "动物与自然",
+        "flags": "旗帜",
+        "food_drink": "食物与饮料",
+        "objects": "物体",
+        "smileys_people": "表情与人物",
+        "suggested": "常用",
+        "symbols": "符号",
+        "travel_places": "旅行与地点"
+      },
+      "clear_failed": "清除聊天记录失败",
+      "clear_history": "清除历史记录",
+      "clear_history_confirm": "您确定要清除此好友的全部聊天记录吗？此操作无法撤销。",
+      "cleared_history": "聊天记录已成功清除",
       "confirm": {
         "dissolveGroup": "您确定要解散此群聊吗？所有消息和成员将被清除。",
         "kickMember": "您确定要将该成员移出群组吗？",
@@ -732,9 +809,16 @@
       },
       "confirmInvite": "确认邀请",
       "dissolve": "解散群组",
+      "emoji": "表情",
+      "group": "群聊",
       "groupName": "群组名称",
+      "group_settings": "群组设置",
+      "input_placeholder": "输入消息...",
+      "input_quick_reply_placeholder": "请输入快捷回复，每行一条...",
       "invite": "邀请成员",
       "inviteTitle": "邀请新成员",
+      "manage": "管理",
+      "manage_quick_reply": "管理快捷回复",
       "members": "成员",
       "msg": {
         "adminSuccess": "管理员角色已更新",
@@ -754,9 +838,19 @@
       },
       "noAnnouncement": "暂无公告",
       "noInviteable": "系统中没有其他可邀请的活跃用户",
+      "operation_failed": "操作失败",
+      "private": "私聊",
+      "quick_reply": "快速回复",
+      "quick_reply_tip": "每行输入一条快速回复，最多20行。",
       "quit": "退出群组",
+      "remove_from_blacklist": "从黑名单中移除",
+      "removed_from_blacklist": "已成功从黑名单中移除",
+      "reset_default": "重置为默认",
+      "search_emoji_placeholder": "搜索表情...",
+      "send_image": "发送图片",
       "settings": "群组设置",
-      "settingsDesc": "查看并管理群聊信息和成员。"
+      "settingsDesc": "查看并管理群聊信息和成员。",
+      "yesterday": "昨天"
     },
     "config": {
       "actions": {
@@ -1452,6 +1546,7 @@
   "关闭": "关闭",
   "办理入职": "办理入职",
   "办理离职": "办理离职",
+  "发送图片": "",
   "取消": "取消",
   "在此查看和管理群组信息及成员。": "在此查看和管理群组信息及成员。",
   "在离职状态已更新": "在离职状态已更新",
@@ -1477,6 +1572,8 @@
   "归档失败": "归档失败",
   "归档成功": "归档成功",
   "待审核": "待审核",
+  "快捷语": "",
+  "恢复默认": "",
   "成员已移除": "成员已移除",
   "打开直链": "打开直链",
   "批量删除": "批量删除",
@@ -1489,6 +1586,7 @@
   "无（顶级岗位）": "无（顶级岗位）",
   "暂无公告": "暂无公告",
   "更新失败": "更新失败",
+  "每行输入一条快捷语，最多支持20条": "",
   "清空失败": "清空失败",
   "清空聊天记录": "清空聊天记录",
   "点击选择文件": "点击选择文件",
@@ -1509,7 +1607,9 @@
   "移动岗位层级": "移动岗位层级",
   "移动文件分组": "移动文件分组",
   "移除失败": "移除失败",
+  "管理": "",
   "管理员角色已更新": "管理员角色已更新",
+  "管理快捷语": "",
   "系统暂无可邀请的其它正常用户": "系统暂无可邀请的其它正常用户",
   "群主身份已转移": "群主身份已转移",
   "群信息更新成功": "群信息更新成功",
@@ -1521,6 +1621,13 @@
   "群聊设置": "群聊设置",
   "解散失败": "解散失败",
   "解散群聊": "解散群聊",
+  "请输入快捷语，每行一条": {
+    "": {
+      "": {
+        "": ""
+      }
+    }
+  },
   "请输入新名称": "请输入新名称",
   "请选择将岗位“{{name}}”移动到哪个父岗位下：": "请选择将岗位“{{name}}”移动到哪个父岗位下：",
   "请选择目标分组": "请选择目标分组",
@@ -1529,6 +1636,13 @@
   "请选择要导入的 CSV 用户数据文件。": "请选择要导入的 CSV 用户数据文件。",
   "读取文本失败": "读取文本失败",
   "转移群主失败": "转移群主失败",
+  "输入消息": {
+    "": {
+      "": {
+        "": ""
+      }
+    }
+  },
   "远程 SSH 终端": "远程 SSH 终端",
   "连接终端": "连接终端",
   "退出失败": "退出失败",
@@ -1541,5 +1655,5 @@
   "重命名": "重命名",
   "重命名失败": "重命名失败",
   "重命名成功": "重命名成功",
-  "重命名文件": "重命名文件"
+  "重命名文件": ""
 }

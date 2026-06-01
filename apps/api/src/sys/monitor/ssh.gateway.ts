@@ -1,3 +1,4 @@
+import { Logger } from "@nestjs/common";
 import {
   WebSocketGateway,
   WebSocketServer,
@@ -13,6 +14,8 @@ import { PrismaService } from "../../prisma/prisma.service";
 export class SshGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer()
   server: Server;
+
+  private readonly logger = new Logger(SshGateway.name);
 
   constructor(
     private readonly jwtService: JwtService,
@@ -166,7 +169,7 @@ export class SshGateway implements OnGatewayConnection, OnGatewayDisconnect {
     }
     if (sshClient) {
       sshClient.end();
-      console.log("SSH Client Connection Closed on WebSocket disconnect.");
+      this.logger.log("SSH client connection closed on WebSocket disconnect");
     }
   }
 }

@@ -10,6 +10,8 @@ import { JwtAuthGuard } from "../common/guards/jwt-auth.guard";
 import { CurrentUser } from "../common/decorators/current-user.decorator";
 import { ApiTags, ApiOperation, ApiBearerAuth } from "@nestjs/swagger";
 
+import { SliderVerifyDto } from "./dto/slider-verify.dto";
+
 @ApiTags("auth")
 @Controller("auth")
 export class AuthController {
@@ -68,6 +70,19 @@ export class AuthController {
   @ApiOperation({ summary: "获取图形验证码" })
   async captcha() {
     return this.captchaService.generate();
+  }
+
+  @Get("slider")
+  @ApiOperation({ summary: "初始化滑块拼图验证码参数" })
+  async getSlider() {
+    return this.captchaService.generateSlider();
+  }
+
+  @Post("slider/verify")
+  @ApiOperation({ summary: "验证滑块滑动轨迹与百分比结果" })
+  async verifySlider(@Body() dto: SliderVerifyDto) {
+    const success = await this.captchaService.verifySlider(dto.captchaKey, dto.xPercent);
+    return { success, message: success ? "校验通过" : "校验失败" };
   }
 
   @Post("sms-code")

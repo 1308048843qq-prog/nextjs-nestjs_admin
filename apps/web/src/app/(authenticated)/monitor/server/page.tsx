@@ -57,16 +57,16 @@ export default function ServerMonitorPage() {
       <SectionPageLayout.Content>
         <div className="space-y-6 max-w-[1600px] mx-auto">
           <Tabs defaultValue="metrics" className="space-y-4">
-            <TabsList className="grid w-full grid-cols-3 max-w-[600px] h-10 p-1 bg-muted/60 backdrop-blur rounded-xl">
-              <TabsTrigger value="metrics" className="flex items-center gap-1.5 py-1.5 rounded-lg text-sm transition-all">
+            <TabsList className="flex w-fit items-center gap-1 h-10 p-1 bg-muted/60 backdrop-blur rounded-xl">
+              <TabsTrigger value="metrics" className="flex items-center gap-1.5 px-4.5 py-1 rounded-lg text-sm transition-all">
                 <Cpu className="h-4 w-4" />
                 {t("monitor.server.tabs.metrics")}
               </TabsTrigger>
-              <TabsTrigger value="cache-keys" className="flex items-center gap-1.5 py-1.5 rounded-lg text-sm transition-all">
+              <TabsTrigger value="cache-keys" className="flex items-center gap-1.5 px-4.5 py-1 rounded-lg text-sm transition-all">
                 <Database className="h-4 w-4" />
                 {t("monitor.server.tabs.cacheKeys")}
               </TabsTrigger>
-              <TabsTrigger value="ssh-servers" className="flex items-center gap-1.5 py-1.5 rounded-lg text-sm transition-all">
+              <TabsTrigger value="ssh-servers" className="flex items-center gap-1.5 px-4.5 py-1 rounded-lg text-sm transition-all">
                 <Terminal className="h-4 w-4" />
                 {t("monitor.server.tabs.ssh")}
               </TabsTrigger>

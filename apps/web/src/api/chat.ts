@@ -16,6 +16,12 @@ export const sysChatApi = {
   /** 创建群聊 */
   createGroup: (data: { name: string; memberIds: number[] }) =>
     api.post('/api/sys/chat/group', data).then(unwrap),
+  /** HTTP 发送私聊消息 */
+  sendPrivate: (data: { receiverId: number; content: string; msgType?: number }) =>
+    api.post('/api/sys/chat/send', data).then(unwrap),
+  /** HTTP 发送群聊消息 */
+  sendGroup: (groupId: number, data: { content: string; msgType?: number }) =>
+    api.post(`/api/sys/chat/group/${groupId}/message`, data).then(unwrap),
   /** 标记好友来信已读 */
   markAsRead: (senderId: number) =>
     api.post(`/api/sys/chat/read/${senderId}`).then(unwrap),

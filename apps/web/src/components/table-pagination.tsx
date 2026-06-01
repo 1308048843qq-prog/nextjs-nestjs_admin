@@ -43,17 +43,13 @@ export function TablePagination({
         {onPageSizeChange && (
           <div className="flex items-center gap-2">
             <Select
-              items={PAGE_SIZE_OPTIONS.map((size) => ({
-                value: `${size}`,
-                label: `${size}`,
-              }))}
               value={`${pageSize}`}
               onValueChange={(value) => onPageSizeChange(Number(value))}
             >
               <SelectTrigger className="h-8 w-[64px]">
                 <SelectValue placeholder={`${pageSize}`} />
               </SelectTrigger>
-              <SelectContent side="top" alignItemWithTrigger={false}>
+              <SelectContent>
                 <SelectGroup>
                   {PAGE_SIZE_OPTIONS.map((size) => (
                     <SelectItem key={size} value={`${size}`}>

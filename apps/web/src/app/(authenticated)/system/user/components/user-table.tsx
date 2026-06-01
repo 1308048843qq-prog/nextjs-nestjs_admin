@@ -154,7 +154,7 @@ export function UserTable({
             return <Badge variant="secondary" className="bg-muted text-muted-foreground">{t("已离职")}</Badge>
           }
 
-          if (status === 0) {
+          if (status === 2) {
             return <Badge variant="outline" className="text-amber-500 border-amber-500 bg-amber-50/50">{t("待审核")}</Badge>
           }
           if (status === 3) {
@@ -185,7 +185,7 @@ export function UserTable({
         meta: { className: "text-center" },
         cell: ({ row }) => {
           const user = row.original
-          const isPendingApprove = user.status === 0 && user.isQuit !== 1
+          const isPendingApprove = user.status === 2 && user.isQuit !== 1
 
           return (
             <div className="flex items-center justify-center gap-1">

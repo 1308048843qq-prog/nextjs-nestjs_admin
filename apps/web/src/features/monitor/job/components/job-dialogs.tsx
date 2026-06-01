@@ -28,6 +28,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { JobData, JobFormData } from "../types";
+import { CronHelper } from "./cron-helper";
 
 interface JobDialogsProps {
   formOpen: boolean;
@@ -122,16 +123,28 @@ export function JobDialogs({
                 {t("monitor.job.fields.cronExpression")}:
               </span>
               <div className="col-span-3 space-y-1">
-                <Input
-                  value={formData.cronExpression}
-                  placeholder={t("monitor.job.placeholder.cronExpression")}
-                  onChange={(e) =>
-                    setFormData((p) => ({
-                      ...p,
-                      cronExpression: e.target.value,
-                    }))
-                  }
-                />
+                <div className="flex gap-2">
+                  <Input
+                    value={formData.cronExpression}
+                    placeholder={t("monitor.job.placeholder.cronExpression")}
+                    onChange={(e) =>
+                      setFormData((p) => ({
+                        ...p,
+                        cronExpression: e.target.value,
+                      }))
+                    }
+                    className="flex-1"
+                  />
+                  <CronHelper
+                    onSelect={(cron) =>
+                      setFormData((p) => ({
+                        ...p,
+                        cronExpression: cron,
+                      }))
+                    }
+                    currentValue={formData.cronExpression}
+                  />
+                </div>
                 <span className="text-muted-foreground block text-[10px] leading-tight">
                   {t("monitor.job.placeholder.cronHint")}
                 </span>

@@ -23,8 +23,8 @@ export class CreateNoticeDto {
   targetType?: number = 3; // 1指定用户 2按部门 3全部
 
   @IsOptional()
-  @IsString()
-  targetIds?: string; // JSON string of IDs
+  @IsArray()
+  targetIds?: any[]; // Array of IDs (e.g. user IDs or department IDs)
 
   @IsOptional()
   @IsInt()

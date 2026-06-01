@@ -4,8 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuthStore } from "@/stores/auth-store";
 import { useSystemConfigStore } from "@/stores/system-config-store";
-import { api } from "@/lib/api";
-import { authApi } from "@/api/auth";
+import { authApi } from "@/lib/api";
 import { encryptPassword } from "@/lib/crypto";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +18,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import dynamic from "next/dynamic";
 import { toast } from "sonner";
 import { RefreshCw } from "lucide-react";
 import Link from "next/link";
@@ -29,23 +29,29 @@ import {
   TooltipProvider,
 } from "@/components/ui/tooltip";
 
+const PuzzleCaptcha = dynamic(() => import("./puzzle-captcha"), { ssr: false });
+
 export function SignInForm() {
   const { t } = useTranslation();
   const router = useRouter();
   const searchParams = useSearchParams();
   const { auth } = useAuthStore();
   const loginCfg = useSystemConfigStore((s) => s.config.login);
+  const registerCfg = useSystemConfigStore((s) => s.config.register);
   const [loading, setLoading] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [captcha, setCaptcha] = useState<{ key: string; svg: string } | null>(
     null
   );
   const [captchaCode, setCaptchaCode] = useState("");
+  const [smsPhone, setSmsPhone] = useState("");
+  const [countdown, setCountdown] = useState(0);
 
   const captchaEnabled = !!loginCfg?.captchaEnabled;
   const rememberMeAllowed = !!loginCfg?.rememberMe;
 
   const loadCaptcha = useCallback(async () => {
+    if (loginCfg?.captchaType && loginCfg.captchaType !== "image") return;
     try {
       const res = (await authApi.captcha()) as { key: string; svg: string };
       setCaptcha(res);
@@ -53,17 +59,53 @@ export function SignInForm() {
     } catch {
       setCaptcha(null);
     }
-  }, []);
+  }, [loginCfg?.captchaType]);
 
   useEffect(() => {
-    if (captchaEnabled) loadCaptcha();
-  }, [captchaEnabled, loadCaptcha]);
+    if (captchaEnabled && (!loginCfg?.captchaType || loginCfg.captchaType === "image")) {
+      loadCaptcha();
+    }
+  }, [captchaEnabled, loginCfg?.captchaType, loadCaptcha]);
+
+  useEffect(() => {
+    if (countdown > 0) {
+      const timer = setTimeout(() => setCountdown((c) => c - 1), 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [countdown]);
+
+  const handleSendSms = async () => {
+    if (!smsPhone.trim()) {
+      toast.error(t("auth.errorPhoneEmpty"));
+      return;
+    }
+    // 手机号格式正则预校验
+    if (!/^[1][3-9]\d{9}$/.test(smsPhone)) {
+      toast.error(t("auth.errorPhoneInvalid"));
+      return;
+    }
+    try {
+      await authApi.smsCode(smsPhone, "login");
+      toast.success(t("auth.smsSentSuccess"));
+      setCountdown(60);
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || t("auth.smsSentFail"));
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (captchaEnabled && !captchaCode.trim()) {
-      toast.error(t("auth.enterCaptcha"));
-      return;
+    if (captchaEnabled) {
+      if (loginCfg?.captchaType === "sms" && !smsPhone.trim()) {
+        toast.error(t("auth.errorPhoneEmpty"));
+        return;
+      }
+      if (!captchaCode.trim()) {
+        toast.error(
+          loginCfg?.captchaType === "slider" ? t("auth.errorCompleteSlider") : t("auth.enterCaptcha")
+        );
+        return;
+      }
     }
     setLoading(true);
 
@@ -75,16 +117,23 @@ export function SignInForm() {
     try {
       const finalPassword = await encryptPassword(password);
 
+      // 组装验证密钥和验证答案
+      const captchaKey = captchaEnabled
+        ? loginCfg?.captchaType === "sms"
+          ? smsPhone
+          : captcha?.key
+        : undefined;
+
       // Login to get JWT token
-      const loginRes = await api.post("/api/auth/login", {
+      const loginRes = await authApi.login({
         username,
         password: finalPassword,
         tenantCode: tenantCode || undefined,
         rememberMe: rememberMeAllowed ? rememberMe : undefined,
-        captchaKey: captchaEnabled ? captcha?.key : undefined,
+        captchaKey,
         captchaCode: captchaEnabled ? captchaCode : undefined,
       });
-      const { token, user } = loginRes.data.data;
+      const { token, user } = loginRes;
 
       localStorage.setItem("token", token);
       if (user?.tenantId) {
@@ -93,10 +142,8 @@ export function SignInForm() {
         localStorage.removeItem("tenantId");
       }
 
-      const infoRes = await api.get("/api/auth/info", {
-        skipErrorHandler: true,
-      });
-      const { user: fullUser, roles, permissions, menus } = infoRes.data.data;
+      const infoRes = await authApi.info();
+      const { user: fullUser, roles, permissions, menus } = infoRes;
 
       auth.setAuth({
         user: {
@@ -138,11 +185,11 @@ export function SignInForm() {
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="tenantCode">{t("auth.tenantCode", "租户编码")}</Label>
+              <Label htmlFor="tenantCode">{t("auth.tenantCode")}</Label>
               <Input
                 id="tenantCode"
                 name="tenantCode"
-                placeholder={t("auth.enterTenantCode", "请输入租户编码（系统默认可不填）")}
+                placeholder={t("auth.enterTenantCode")}
               />
             </div>
             <div className="space-y-2">
@@ -168,42 +215,94 @@ export function SignInForm() {
             </div>
 
             {captchaEnabled ? (
-              <div className="space-y-2">
-                <Label htmlFor="captchaCode">{t("auth.captcha")}</Label>
-                <div className="flex items-center gap-2">
-                  <Input
-                    id="captchaCode"
-                    name="captchaCode"
-                    placeholder={t("auth.enterCaptcha")}
-                    value={captchaCode}
-                    onChange={(e) => setCaptchaCode(e.target.value)}
-                    autoComplete="off"
-                    className="flex-1"
+              loginCfg?.captchaType === "slider" ? (
+                <div className="space-y-2">
+                  <Label>{t("auth.captcha")}</Label>
+                  <PuzzleCaptcha
+                    onSuccess={(key) => {
+                      setCaptcha({ key, svg: "" });
+                      setCaptchaCode("verified");
+                    }}
                   />
-                  <Tooltip>
-                    <TooltipTrigger>
+                </div>
+              ) : loginCfg?.captchaType === "sms" ? (
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="smsPhone">{t("auth.phone")}</Label>
+                    <Input
+                      id="smsPhone"
+                      name="smsPhone"
+                      type="tel"
+                      placeholder={t("auth.enterPhone")}
+                      value={smsPhone}
+                      onChange={(e) => setSmsPhone(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="captchaCode">{t("auth.smsCode")}</Label>
+                    <div className="flex items-center gap-2">
+                      <Input
+                        id="captchaCode"
+                        name="captchaCode"
+                        placeholder={t("auth.enterSmsCode")}
+                        value={captchaCode}
+                        onChange={(e) => setCaptchaCode(e.target.value)}
+                        autoComplete="off"
+                        required
+                        className="flex-1"
+                      />
                       <Button
                         type="button"
                         variant="outline"
-                        onClick={loadCaptcha}
-                        className="bg-muted flex h-[50px] w-[150px] items-center justify-center overflow-hidden rounded-md border p-0"
+                        disabled={countdown > 0}
+                        onClick={handleSendSms}
+                        className="w-[120px] text-xs h-9 shrink-0"
                       >
-                        {captcha?.svg ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(captcha.svg)}`}
-                            alt="captcha"
-                            className="h-full w-full"
-                          />
-                        ) : (
-                          <RefreshCw className="text-muted-foreground h-4 w-4" />
-                        )}
+                        {countdown > 0
+                          ? t("auth.smsCountdown", { seconds: countdown })
+                          : t("auth.sendCode")}
                       </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>{t("auth.refreshCaptcha")}</TooltipContent>
-                  </Tooltip>
+                    </div>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div className="space-y-2">
+                  <Label htmlFor="captchaCode">{t("auth.captcha")}</Label>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      id="captchaCode"
+                      name="captchaCode"
+                      placeholder={t("auth.enterCaptcha")}
+                      value={captchaCode}
+                      onChange={(e) => setCaptchaCode(e.target.value)}
+                      autoComplete="off"
+                      className="flex-1"
+                    />
+                    <Tooltip>
+                      <TooltipTrigger render={<div />}>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={loadCaptcha}
+                          className="bg-muted flex h-[50px] w-[150px] items-center justify-center overflow-hidden rounded-md border p-0"
+                        >
+                          {captcha?.svg ? (
+                            <img
+                              src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(captcha.svg)}`}
+                              alt="captcha"
+                              className="h-full w-full"
+                            />
+                          ) : (
+                            <RefreshCw className="text-muted-foreground h-4 w-4" />
+                          )}
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>{t("auth.refreshCaptcha")}</TooltipContent>
+                    </Tooltip>
+                  </div>
+                </div>
+              )
             ) : null}
 
             {rememberMeAllowed ? (
@@ -219,16 +318,36 @@ export function SignInForm() {
               </div>
             ) : null}
 
-            <Button type="submit" className="w-full" disabled={loading}>
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={
+                loading ||
+                (captchaEnabled &&
+                  loginCfg?.captchaType === "slider" &&
+                  captchaCode !== "verified")
+              }
+            >
               {loading ? t("auth.loggingIn") : t("auth.signIn")}
             </Button>
-            <div className="text-center text-sm">
+            <div className="text-center text-sm flex flex-col gap-2.5">
               <Link
                 href="/forgot-password"
                 className="text-primary hover:underline"
               >
                 {t("auth.forgotPassword")}
               </Link>
+              {registerCfg?.enabled ? (
+                <div className="text-muted-foreground flex items-center justify-center gap-1.5 mt-1 text-xs">
+                  <span>{t("auth.noAccount")}</span>
+                  <Link
+                    href="/sign-up"
+                    className="text-primary hover:underline font-semibold"
+                  >
+                    {t("auth.signUp")}
+                  </Link>
+                </div>
+              ) : null}
             </div>
           </form>
         </CardContent>

@@ -310,7 +310,7 @@ export function SignUpForm() {
                   className="flex-1"
                 />
                 <Tooltip>
-                  <TooltipTrigger>
+                  <TooltipTrigger render={<div />}>
                     <Button
                       type="button"
                       variant="outline"
@@ -318,7 +318,6 @@ export function SignUpForm() {
                       className="bg-muted flex h-[50px] w-[150px] items-center justify-center overflow-hidden rounded-md border p-0"
                     >
                       {captcha?.svg ? (
-                        // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(captcha.svg)}`}
                           alt="captcha"

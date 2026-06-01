@@ -82,6 +82,10 @@ function syncToStore(cfg: PublicConfig) {
   if (s.logo) {
     applyFaviconToDom(s.logo)
   }
+
+  if (s.siteName && typeof document !== 'undefined') {
+    document.title = s.siteName
+  }
 }
 
 /**

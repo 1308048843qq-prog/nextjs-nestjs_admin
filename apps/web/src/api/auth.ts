@@ -16,6 +16,10 @@ export const authApi = {
     api.get('/api/auth/info').then(unwrap),
   captcha: () =>
     api.get('/api/auth/captcha').then(unwrap),
+  slider: () =>
+    api.get('/api/auth/slider').then(unwrap) as Promise<{ key: string; xTarget: number; yTarget: number }>,
+  verifySlider: (data: { captchaKey: string; xPercent: number }) =>
+    api.post('/api/auth/slider/verify', data).then(unwrap) as Promise<{ success: boolean }>,
   smsCode: (phone: string, scene?: 'login' | 'register') =>
     api.post('/api/auth/sms-code', { phone, scene }).then(unwrap),
   // 发送邮箱验证码（scene: register-注册校验 reset-重置密码）。

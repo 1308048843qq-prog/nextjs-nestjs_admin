@@ -130,6 +130,11 @@ export const useSystemConfigStore = create<SystemConfigState>()(
           },
         }
       },
+      onRehydrateStorage: () => (_state, error) => {
+        if (!error && _state?.config?.systemName && typeof document !== 'undefined') {
+          document.title = _state.config.systemName
+        }
+      },
     }
   )
 )

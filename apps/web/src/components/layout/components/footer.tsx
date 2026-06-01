@@ -20,6 +20,7 @@ interface FooterProps {
   columns?: FooterColumnProps[]
   copyright?: string
   className?: string
+  compact?: boolean
 }
 
 function FooterLinkItem(props: { link: FooterLink }) {
@@ -71,6 +72,21 @@ export function Footer(props: FooterProps) {
 
   const displayColumns = props.columns ?? fallbackColumns
 
+  const hasContent = footerHtml || icp || systemCopyright || props.copyright || displayColumns.length > 0
+  const displayCopyright = props.copyright || systemCopyright
+
+  if (!hasContent && props.compact) {
+    return (
+      <footer
+        className={cn('border-border/40 relative z-10 border-t', props.className)}
+      >
+        <div className='text-muted-foreground/40 flex items-center justify-center px-4 py-2 text-xs'>
+          {displayName}
+        </div>
+      </footer>
+    )
+  }
+
   if (footerHtml) {
     return (
       <footer
@@ -79,18 +95,50 @@ export function Footer(props: FooterProps) {
           props.className
         )}
       >
-        <div className='mx-auto w-full max-w-6xl px-6 py-5'>
-          <div className='bg-muted/20 border-border/50 flex flex-col items-center justify-between gap-4 rounded-2xl border px-4 py-4 backdrop-blur-sm sm:flex-row sm:px-5'>
+        <div className={cn('mx-auto w-full', props.compact ? 'px-4 py-3' : 'max-w-6xl px-6 py-5')}>
+          <div className={cn(
+            'flex flex-col items-center justify-between gap-4',
+            props.compact
+              ? ''
+              : 'bg-muted/20 border-border/50 rounded-2xl border px-4 py-4 backdrop-blur-sm sm:flex-row sm:px-5'
+          )}>
             <div
               className='custom-footer text-muted-foreground min-w-0 text-center text-sm sm:text-left'
               dangerouslySetInnerHTML={{ __html: footerHtml }}
             />
             {icp && (
-              <div className='border-border/60 text-muted-foreground/45 flex w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t pt-4 text-xs sm:w-auto sm:justify-end sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5'>
+              <div className={cn(
+                'text-muted-foreground/45 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs',
+                props.compact
+                  ? ''
+                  : 'border-border/60 w-full border-t pt-4 sm:w-auto sm:justify-end sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5'
+              )}>
                 <span>{icp}</span>
               </div>
             )}
           </div>
+        </div>
+      </footer>
+    )
+  }
+
+  if (props.compact) {
+    return (
+      <footer
+        className={cn('border-border/40 relative z-10 border-t', props.className)}
+      >
+        <div className='text-muted-foreground/40 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-4 py-2 text-xs'>
+          {displayCopyright ? (
+            <span>&copy; {currentYear} {displayCopyright}</span>
+          ) : (
+            <span>{displayName}</span>
+          )}
+          {icp && (
+            <>
+              <span aria-hidden='true' className='text-muted-foreground/30'>·</span>
+              <span>{icp}</span>
+            </>
+          )}
         </div>
       </footer>
     )
@@ -140,10 +188,13 @@ export function Footer(props: FooterProps) {
 
         <div className='border-border/30 mt-12 flex flex-col items-center justify-between gap-x-3 gap-y-2 border-t pt-6 sm:flex-row'>
           <div className='text-muted-foreground/40 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs sm:justify-start'>
-            <span>
-              &copy; {currentYear} {displayName}.{' '}
-              {props.copyright ?? systemCopyright ?? t('footer.defaultCopyright')}
-            </span>
+            {displayCopyright ? (
+              <span>
+                &copy; {currentYear} {displayCopyright}
+              </span>
+            ) : (
+              <span>&copy; {currentYear} {displayName}</span>
+            )}
             {icp && (
               <>
                 <span aria-hidden='true' className='text-muted-foreground/30'>·</span>

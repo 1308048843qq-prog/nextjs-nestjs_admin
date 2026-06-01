@@ -1,4 +1,4 @@
-﻿import type { TFunction } from 'i18next'
+import type { TFunction } from 'i18next'
 import { Bell, Megaphone } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
@@ -306,11 +306,11 @@ export function NotificationPopover({
           <TabsList className='grid w-full grid-cols-2'>
             <TabsTrigger value='notice' className='gap-1.5'>
               <Bell className='size-3.5' />
-              {t('Notice')}
+              {t('auth.noticeTabNotice')}
             </TabsTrigger>
             <TabsTrigger value='announcements' className='gap-1.5'>
               <Megaphone className='size-3.5' />
-              {t('Timeline')}
+              {t('auth.noticeTabTimeline')}
             </TabsTrigger>
           </TabsList>
 

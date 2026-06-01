@@ -54,6 +54,12 @@ export function useSystemConfig() {
     )
   }, [config.logo, loadedLogoUrl, setLoadedLogoUrl])
 
+  useEffect(() => {
+    if (config.systemName && typeof document !== 'undefined') {
+      document.title = config.systemName
+    }
+  }, [config.systemName])
+
   return {
     ...config,
     loading,
