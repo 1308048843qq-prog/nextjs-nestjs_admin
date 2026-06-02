@@ -55,6 +55,8 @@ export class ProjectService extends BaseCrudService {
   async create(dto: CreateProjectDto) {
     const ctx = RequestContext.get();
     const projectNo = dto.projectNo?.trim() || (await this.generateProjectNo());
+    // 未显式指定负责人时，默认以创建人为负责人
+    const ownerId = dto.ownerId ?? (ctx?.userId ? ctx.userId : null);
 
     const dup = await this.prisma.project.findFirst({ where: { projectNo } });
     if (dup) throw new BadRequestException("项目编号已存在");
@@ -66,7 +68,7 @@ export class ProjectService extends BaseCrudService {
         projectType: dto.projectType ?? null,
         priority: dto.priority ?? 2,
         status: dto.status ?? 0,
-        ownerId: dto.ownerId ?? null,
+        ownerId,
         description: dto.description ?? null,
         progress: dto.progress ?? 0,
         planStart: dto.planStart ? new Date(dto.planStart) : null,
@@ -77,9 +79,9 @@ export class ProjectService extends BaseCrudService {
     });
 
     // 负责人自动登记为项目成员（角色：负责人）
-    if (dto.ownerId) {
+    if (ownerId) {
       await this.prisma.projectMember.create({
-        data: { projectId: project.id, userId: dto.ownerId, roleType: 1 },
+        data: { projectId: project.id, userId: ownerId, roleType: 1 },
       });
     }
 

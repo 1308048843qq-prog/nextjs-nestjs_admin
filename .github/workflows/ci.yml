@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [baseline, master, main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: lint / typecheck / build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma Client
+        run: pnpm --filter @repo/api run prisma:generate
+
+      - name: Lint (api)
+        run: pnpm --filter @repo/api lint
+
+      - name: Lint (web)
+        run: pnpm --filter @repo/web lint
+
+      - name: Typecheck (web)
+        run: pnpm --filter @repo/web typecheck
+
+      - name: Build (api)
+        run: pnpm --filter @repo/api build
+
+      - name: Build (web)
+        run: pnpm --filter @repo/web build
