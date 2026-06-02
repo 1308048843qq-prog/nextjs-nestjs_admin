@@ -134,6 +134,11 @@ export const useAuthStore = create<AuthState>()((set) => {
               JSON.stringify(permissions)
             )
             window.localStorage.setItem('roles', JSON.stringify(roles))
+            if (user.tenantId != null) {
+              window.localStorage.setItem('tenantId', String(user.tenantId))
+            } else {
+              window.localStorage.removeItem('tenantId')
+            }
           }
           return {
             ...state,
