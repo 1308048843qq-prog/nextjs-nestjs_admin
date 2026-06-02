@@ -37,7 +37,7 @@ export class DictTypeService extends BaseCrudService {
       where: { dictType: dto.dictType },
     });
     if (existing) {
-      throw new BadRequestException("Dict type already exists");
+      throw new BadRequestException("字典类型已存在");
     }
 
     return this.prisma.sysDictType.create({ data: dto });
@@ -51,7 +51,7 @@ export class DictTypeService extends BaseCrudService {
         where: { dictType: dto.dictType },
       });
       if (existing) {
-        throw new BadRequestException("Dict type already exists");
+        throw new BadRequestException("字典类型已存在");
       }
       // 字典数据通过 dictTypeId（不可变代理键）关联，重命名编码不影响关联，无需限制
     }

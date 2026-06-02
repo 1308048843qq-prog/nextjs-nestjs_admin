@@ -45,7 +45,7 @@ export class MenuService {
 
   async findOne(id: number) {
     const menu = await this.prisma.sysMenu.findUnique({ where: { id } });
-    if (!menu) throw new NotFoundException("Menu not found");
+    if (!menu) throw new NotFoundException("菜单不存在");
     return menu;
   }
 

@@ -64,7 +64,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
 
     if (!user || user.status !== 1) {
-      throw new UnauthorizedException("User not found or disabled");
+      throw new UnauthorizedException("用户不存在或已被禁用");
     }
 
     // 会话闸门：令牌必须携带 jti 且对应一个仍然有效的在线会话，
