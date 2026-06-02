@@ -17,6 +17,7 @@ import { ProjectTimelogController } from "./timelog.controller";
 import { ProjectResourceController } from "./resource.controller";
 import { ProjectBudgetController } from "./budget.controller";
 import { ProjectCostController } from "./cost.controller";
+import { ProjectAnalyticsController } from "./analytics.controller";
 import { ProjectService } from "./project.service";
 import { ProjectMemberService } from "./member.service";
 import { ProjectStageService } from "./stage.service";
@@ -35,6 +36,7 @@ import { ProjectTimelogService } from "./timelog.service";
 import { ProjectResourceService } from "./resource.service";
 import { ProjectBudgetService } from "./budget.service";
 import { ProjectCostService } from "./cost.service";
+import { ProjectAnalyticsService } from "./analytics.service";
 
 @Module({
   imports: [
@@ -58,6 +60,7 @@ import { ProjectCostService } from "./cost.service";
     ProjectResourceController,
     ProjectBudgetController,
     ProjectCostController,
+    ProjectAnalyticsController,
   ],
   providers: [
     ProjectService,
@@ -78,6 +81,7 @@ import { ProjectCostService } from "./cost.service";
     ProjectResourceService,
     ProjectBudgetService,
     ProjectCostService,
+    ProjectAnalyticsService,
   ],
   exports: [ProjectService],
 })

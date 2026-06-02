@@ -538,6 +538,13 @@ async function main() {
     { id: 361, parentId: 219, name: "CostAdd", title: "permissions.add", type: 3, permission: "project:cost:add" },
     { id: 362, parentId: 219, name: "CostEdit", title: "permissions.edit", type: 3, permission: "project:cost:edit" },
     { id: 363, parentId: 219, name: "CostDelete", title: "permissions.delete", type: 3, permission: "project:cost:remove" },
+
+    // ── 五期（决策版 / 数据分析）菜单页面 ──────────────────────
+    { id: 220, parentId: 200, name: "ProjectOverview", title: "menuTitles.projectOverview", type: 2, path: "/project/overview", component: "project/overview", icon: "ChartPie", permission: "project:analytics:view", sort: 15 },
+    { id: 221, parentId: 200, name: "ProjectCockpit", title: "menuTitles.cockpit", type: 2, path: "/project/cockpit", component: "project/cockpit", icon: "LayoutDashboard", permission: "project:analytics:view", sort: 16 },
+    // 五期（决策版）按钮级权限 — 数据分析查看
+    { id: 370, parentId: 220, name: "AnalyticsView", title: "permissions.query", type: 3, permission: "project:analytics:view" },
+    { id: 371, parentId: 221, name: "CockpitView", title: "permissions.query", type: 3, permission: "project:analytics:view" },
   ];
 
   for (const menu of menuData) {
