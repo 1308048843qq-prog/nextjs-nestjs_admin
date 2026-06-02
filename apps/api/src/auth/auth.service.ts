@@ -446,6 +446,7 @@ export class AuthService {
         status: true,
         createdAt: true,
         deptId: true,
+        tenantId: true,
         dept: { select: { deptName: true } },
       },
     });
@@ -493,6 +494,7 @@ export class AuthService {
         createdAt: user.createdAt,
         deptId: user.deptId,
         deptName: user.dept?.deptName ?? null,
+        tenantId: user.tenantId,
       },
       roles,
       permissions,
