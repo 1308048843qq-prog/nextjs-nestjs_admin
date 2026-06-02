@@ -9,6 +9,9 @@ export { useSidebarData } from './use-sidebar-data'
 export { useSidebarConfig } from './use-sidebar-config'
 export { useSidebarView } from './use-sidebar-view'
 
+// Permissions
+export { usePermissions } from './use-permissions'
+
 // Utils
 export { useDebounce } from './use-debounce'
 

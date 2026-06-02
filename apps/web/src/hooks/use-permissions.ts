@@ -14,5 +14,7 @@ export function usePermissions() {
     return codes.some((code) => permissions.includes(code));
   };
 
-  return { permissions, roles, hasPermission, hasAnyPermission };
+  const isAdmin = roles.includes("super_admin");
+
+  return { permissions, roles, hasPermission, hasAnyPermission, isAdmin };
 }
