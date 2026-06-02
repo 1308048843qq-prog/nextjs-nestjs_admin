@@ -454,9 +454,11 @@
     "acceptanceManagement": "Acceptance Management",
     "accessLog": "API Access Stats",
     "approvalManagement": "Approval Management",
+    "budgetManagement": "Budget Management",
     "changeManagement": "Change Management",
     "chat": "Chat",
     "config": "Settings",
+    "costManagement": "Cost Management",
     "dashboard": "Dashboard",
     "dashboardAnalytics": "Analytics",
     "dashboardOverview": "Overview",
@@ -477,16 +479,19 @@
     "online": "Online Users",
     "operLog": "Operation Logs",
     "org": "Organization",
+    "personnelLoad": "Personnel Load",
     "post": "Posts",
     "project": "Project Management",
     "projectDetail": "Project Detail",
     "projectKanban": "Task Board",
     "projectList": "Projects",
+    "resourceManagement": "Resource Allocation",
     "riskManagement": "Risk Management",
     "role": "Roles",
     "server": "Server Monitor",
     "system": "System",
     "tenant": "Tenants",
+    "timelogManagement": "Timesheet",
     "user": "Users"
   },
   "monitor": {
@@ -1034,6 +1039,23 @@
       "uploader": "Uploader",
       "uploading": "Uploading..."
     },
+    "budget": {
+      "add": "Add Budget",
+      "edit": "Edit Budget",
+      "fields": {
+        "amount": "Amount",
+        "category": "Category",
+        "name": "Item Name",
+        "remark": "Remark"
+      },
+      "summary": {
+        "overBudget": "Over Budget",
+        "totalBudget": "Total Budget",
+        "totalCost": "Total Cost",
+        "usageRate": "Usage Rate",
+        "variance": "Variance"
+      }
+    },
     "change": {
       "add": "Add Change",
       "edit": "Edit Change",
@@ -1063,6 +1085,20 @@
       "placeholder": "Write a comment...",
       "send": "Send",
       "title": "Comments"
+    },
+    "cost": {
+      "add": "Add Cost",
+      "edit": "Edit Cost",
+      "fields": {
+        "amount": "Amount",
+        "budget": "Linked Budget",
+        "category": "Category",
+        "costDate": "Cost Date",
+        "name": "Item Name",
+        "remark": "Remark"
+      },
+      "noBudget": "No linked budget",
+      "totalCost": "Total Cost"
     },
     "deleteConfirm": "Are you sure you want to delete project \"{{name}}\"?",
     "deleteTitle": "Delete Project",
@@ -1134,12 +1170,34 @@
       "taskStatusUpdated": "Task status updated",
       "updateSuccess": "Updated successfully"
     },
+    "personnelLoad": {
+      "fields": {
+        "projectCount": "Projects",
+        "projects": "Project List",
+        "status": "Status",
+        "totalAllocation": "Total Allocation",
+        "user": "Member"
+      },
+      "normal": "Normal",
+      "overloaded": "Overloaded"
+    },
     "placeholder": {
       "description": "Enter project description",
       "name": "Enter project name",
       "projectNo": "Auto-generated if empty",
       "select": "Please select",
       "selectUser": "Please select a user"
+    },
+    "resource": {
+      "add": "Add Resource",
+      "edit": "Edit Resource",
+      "fields": {
+        "allocationPct": "Allocation %",
+        "endDate": "End Date",
+        "roleName": "Role",
+        "startDate": "Start Date",
+        "user": "Member"
+      }
     },
     "risk": {
       "add": "Add Risk",
@@ -1212,6 +1270,17 @@
       "done": "Done",
       "overdue": "Overdue",
       "pending": "Pending"
+    },
+    "timelog": {
+      "add": "Log Time",
+      "edit": "Edit Timesheet",
+      "fields": {
+        "description": "Description",
+        "hours": "Hours",
+        "user": "Member",
+        "workDate": "Work Date"
+      },
+      "totalHours": "Total Hours"
     },
     "validation": {
       "nameRequired": "Project name is required",

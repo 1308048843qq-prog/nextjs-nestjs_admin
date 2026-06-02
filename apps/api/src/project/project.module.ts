@@ -13,6 +13,10 @@ import { ProjectIssueController } from "./issue.controller";
 import { ProjectChangeController } from "./change.controller";
 import { ProjectApprovalController } from "./approval.controller";
 import { ProjectAcceptanceController } from "./acceptance.controller";
+import { ProjectTimelogController } from "./timelog.controller";
+import { ProjectResourceController } from "./resource.controller";
+import { ProjectBudgetController } from "./budget.controller";
+import { ProjectCostController } from "./cost.controller";
 import { ProjectService } from "./project.service";
 import { ProjectMemberService } from "./member.service";
 import { ProjectStageService } from "./stage.service";
@@ -27,6 +31,10 @@ import { ProjectIssueService } from "./issue.service";
 import { ProjectChangeService } from "./change.service";
 import { ProjectApprovalService } from "./approval.service";
 import { ProjectAcceptanceService } from "./acceptance.service";
+import { ProjectTimelogService } from "./timelog.service";
+import { ProjectResourceService } from "./resource.service";
+import { ProjectBudgetService } from "./budget.service";
+import { ProjectCostService } from "./cost.service";
 
 @Module({
   imports: [
@@ -46,6 +54,10 @@ import { ProjectAcceptanceService } from "./acceptance.service";
     ProjectChangeController,
     ProjectApprovalController,
     ProjectAcceptanceController,
+    ProjectTimelogController,
+    ProjectResourceController,
+    ProjectBudgetController,
+    ProjectCostController,
   ],
   providers: [
     ProjectService,
@@ -62,6 +74,10 @@ import { ProjectAcceptanceService } from "./acceptance.service";
     ProjectChangeService,
     ProjectApprovalService,
     ProjectAcceptanceService,
+    ProjectTimelogService,
+    ProjectResourceService,
+    ProjectBudgetService,
+    ProjectCostService,
   ],
   exports: [ProjectService],
 })

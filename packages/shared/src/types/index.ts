@@ -467,3 +467,81 @@ export interface ProjectAcceptance {
   acceptorIdName?: string | null;
 }
 
+// ===== Phase 4 经营管理层 =====
+
+/** 工时记录 */
+export interface ProjectTimelog {
+  id: number;
+  projectId: number;
+  taskId?: number | null;
+  userId: number;
+  workDate: string;
+  hours: number;
+  description?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  userIdName?: string | null;
+}
+
+/** 资源投入 / 人员分配 */
+export interface ProjectResource {
+  id: number;
+  projectId: number;
+  userId: number;
+  roleName?: string | null;
+  allocationPct: number;
+  startDate?: string | null;
+  endDate?: string | null;
+  remark?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  userIdName?: string | null;
+}
+
+/** 人员负载（跨项目汇总） */
+export interface ProjectPersonnelLoad {
+  userId: number;
+  userName?: string | null;
+  totalAllocation: number;
+  projectCount: number;
+  projects: string[];
+  overloaded: boolean;
+}
+
+/** 项目预算条目 */
+export interface ProjectBudget {
+  id: number;
+  projectId: number;
+  category?: string | null;
+  name: string;
+  amount: number;
+  remark?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** 预算 vs 成本偏差汇总 */
+export interface ProjectBudgetSummary {
+  projectId: number;
+  totalBudget: number;
+  totalCost: number;
+  variance: number;
+  usageRate: number;
+  overBudget: boolean;
+}
+
+/** 项目成本记录 */
+export interface ProjectCost {
+  id: number;
+  projectId: number;
+  budgetId?: number | null;
+  category?: string | null;
+  name: string;
+  amount: number;
+  costDate?: string | null;
+  source: number;
+  remark?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+

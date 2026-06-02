@@ -451,7 +451,10 @@
     "defaultCopyright": "版权所有 © {{year}} 保留所有权利"
   },
   "menuTitles": {
+    "acceptanceManagement": "验收管理",
     "accessLog": "访问日志",
+    "approvalManagement": "审批管理",
+    "changeManagement": "变更管理",
     "chat": "即时聊天",
     "config": "系统配置",
     "dashboard": "控制台",
@@ -462,6 +465,7 @@
     "file": "文件列表",
     "fileConfig": "存储配置",
     "fileMgmt": "文件管理",
+    "issueManagement": "问题管理",
     "job": "定时任务",
     "log": "系统日志",
     "loginLog": "登录日志",
@@ -478,16 +482,17 @@
     "projectDetail": "项目详情",
     "projectKanban": "任务看板",
     "projectList": "项目",
+    "riskManagement": "风险管理",
     "role": "角色管理",
     "server": "服务监控",
     "system": "系统管理",
     "tenant": "租户管理",
     "user": "用户管理",
-    "acceptanceManagement": "验收管理",
-    "approvalManagement": "审批管理",
-    "changeManagement": "变更管理",
-    "issueManagement": "问题管理",
-    "riskManagement": "风险管理"
+    "budgetManagement": "预算管理",
+    "costManagement": "成本管理",
+    "personnelLoad": "人员负荷",
+    "resourceManagement": "资源分配",
+    "timelogManagement": "工时表"
   },
   "monitor": {
     "accessLog": {
@@ -953,6 +958,11 @@
   "project": {
     "acceptance": {
       "add": "新增验收",
+      "conclusion": {
+        "0": "未验收",
+        "1": "通过",
+        "2": "未通过"
+      },
       "decide": "提交结论",
       "decided": "结论已提交",
       "edit": "编辑验收",
@@ -962,11 +972,6 @@
         "conclusion": "结论",
         "content": "内容 / 验收标准",
         "title": "验收标题"
-      },
-      "conclusion": {
-        "0": "未验收",
-        "1": "通过",
-        "2": "未通过"
       }
     },
     "activity": {
@@ -997,6 +1002,11 @@
     "add": "新建项目",
     "approval": {
       "approve": "批准",
+      "bizType": {
+        "acceptance": "验收",
+        "change": "变更",
+        "project": "项目"
+      },
       "decided": "已提交审批",
       "fields": {
         "applicant": "申请人",
@@ -1011,11 +1021,6 @@
       "scope": {
         "all": "全部",
         "mine": "我的待办"
-      },
-      "bizType": {
-        "acceptance": "验收",
-        "change": "变更",
-        "project": "项目"
       },
       "status": {
         "0": "待审批",
@@ -1034,6 +1039,23 @@
       "uploader": "上传者",
       "uploading": "上传中..."
     },
+    "budget": {
+      "add": "添加预算",
+      "edit": "编辑预算",
+      "fields": {
+        "amount": "金额",
+        "category": "类别",
+        "name": "项目名称",
+        "remark": "备注"
+      },
+      "summary": {
+        "overBudget": "超出预算",
+        "totalBudget": "总预算",
+        "totalCost": "总成本",
+        "usageRate": "使用率",
+        "variance": "差异"
+      }
+    },
     "change": {
       "add": "新增变更",
       "edit": "编辑变更",
@@ -1047,13 +1069,13 @@
         "status": "状态",
         "title": "变更标题"
       },
-      "submit": "提交审批",
-      "submitted": "已提交审批",
       "status": {
         "0": "待审批",
         "1": "已批准",
         "2": "已拒绝"
-      }
+      },
+      "submit": "提交审批",
+      "submitted": "已提交审批"
     },
     "comment": {
       "added": "评论已添加",
@@ -1063,6 +1085,20 @@
       "placeholder": "写一条评论...",
       "send": "发送",
       "title": "评论"
+    },
+    "cost": {
+      "add": "添加费用",
+      "edit": "编辑费用",
+      "fields": {
+        "amount": "金额",
+        "budget": "关联预算",
+        "category": "类别",
+        "costDate": "费用日期",
+        "name": "项目名称",
+        "remark": "备注"
+      },
+      "noBudget": "未关联预算",
+      "totalCost": "总成本"
     },
     "deleteConfirm": "确定要删除项目“{{name}}”吗？",
     "deleteTitle": "删除项目",
@@ -1134,12 +1170,34 @@
       "taskStatusUpdated": "任务状态已更新",
       "updateSuccess": "更新成功"
     },
+    "personnelLoad": {
+      "fields": {
+        "projectCount": "项目",
+        "projects": "项目列表",
+        "status": "状态",
+        "totalAllocation": "总分配",
+        "user": "成员"
+      },
+      "normal": "正常",
+      "overloaded": "超负荷"
+    },
     "placeholder": {
       "description": "请输入项目描述",
       "name": "请输入项目名称",
       "projectNo": "为空时自动生成",
       "select": "请选择",
       "selectUser": "请选择用户"
+    },
+    "resource": {
+      "add": "添加资源",
+      "edit": "编辑资源",
+      "fields": {
+        "allocationPct": "分配百分比",
+        "endDate": "结束日期",
+        "roleName": "角色",
+        "startDate": "开始日期",
+        "user": "成员"
+      }
     },
     "risk": {
       "add": "添加风险",
@@ -1212,6 +1270,17 @@
       "done": "完成",
       "overdue": "已逾期",
       "pending": "待处理"
+    },
+    "timelog": {
+      "add": "记录工时",
+      "edit": "编辑工时表",
+      "fields": {
+        "description": "描述",
+        "hours": "小时",
+        "user": "成员",
+        "workDate": "工作日期"
+      },
+      "totalHours": "总工时"
     },
     "validation": {
       "nameRequired": "项目名称为必填项",

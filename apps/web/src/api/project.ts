@@ -162,3 +162,56 @@ export const projectArchiveApi = {
   unarchive: (id: number) =>
     api.put(`/api/project/project/${id}/unarchive`).then(unwrap),
 }
+
+// ── 四期（经营版） ──────────────────────────────────────────
+
+/** 工时管理 */
+export const projectTimelogApi = {
+  list: (params?: Record<string, unknown>) =>
+    api.get('/api/project/timelog', { params }).then(unwrap),
+  create: (data: Record<string, unknown>) =>
+    api.post('/api/project/timelog', data).then(unwrap),
+  update: (id: number, data: Record<string, unknown>) =>
+    api.put(`/api/project/timelog/${id}`, data).then(unwrap),
+  remove: (id: number) =>
+    api.delete(`/api/project/timelog/${id}`).then(unwrap),
+}
+
+/** 资源投入 + 人员负载 */
+export const projectResourceApi = {
+  list: (params?: Record<string, unknown>) =>
+    api.get('/api/project/resource', { params }).then(unwrap),
+  create: (data: Record<string, unknown>) =>
+    api.post('/api/project/resource', data).then(unwrap),
+  update: (id: number, data: Record<string, unknown>) =>
+    api.put(`/api/project/resource/${id}`, data).then(unwrap),
+  remove: (id: number) =>
+    api.delete(`/api/project/resource/${id}`).then(unwrap),
+  load: () => api.get('/api/project/resource/load').then(unwrap),
+}
+
+/** 项目预算 + 偏差汇总 */
+export const projectBudgetApi = {
+  list: (params?: Record<string, unknown>) =>
+    api.get('/api/project/budget', { params }).then(unwrap),
+  create: (data: Record<string, unknown>) =>
+    api.post('/api/project/budget', data).then(unwrap),
+  update: (id: number, data: Record<string, unknown>) =>
+    api.put(`/api/project/budget/${id}`, data).then(unwrap),
+  remove: (id: number) =>
+    api.delete(`/api/project/budget/${id}`).then(unwrap),
+  summary: (projectId: number) =>
+    api.get('/api/project/budget/summary', { params: { projectId } }).then(unwrap),
+}
+
+/** 项目成本 */
+export const projectCostApi = {
+  list: (params?: Record<string, unknown>) =>
+    api.get('/api/project/cost', { params }).then(unwrap),
+  create: (data: Record<string, unknown>) =>
+    api.post('/api/project/cost', data).then(unwrap),
+  update: (id: number, data: Record<string, unknown>) =>
+    api.put(`/api/project/cost/${id}`, data).then(unwrap),
+  remove: (id: number) =>
+    api.delete(`/api/project/cost/${id}`).then(unwrap),
+}

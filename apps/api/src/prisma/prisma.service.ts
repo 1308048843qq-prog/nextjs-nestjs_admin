@@ -11,7 +11,9 @@ const ModelsWithDeleted = [
   'Project', 'ProjectMember', 'ProjectStage', 'ProjectTask',
   'ProjectTaskComment', 'ProjectAttachment',
   // Phase 3 过程管控
-  'ProjectRisk', 'ProjectIssue', 'ProjectChange', 'ProjectApproval', 'ProjectAcceptance'
+  'ProjectRisk', 'ProjectIssue', 'ProjectChange', 'ProjectApproval', 'ProjectAcceptance',
+  // Phase 4 经营管理
+  'ProjectTimelog', 'ProjectResource', 'ProjectBudget', 'ProjectCost'
 ];
 
 // 包含租户隔离(tenantId 字段)的业务模型。
@@ -30,7 +32,9 @@ const ModelsWithTenant = [
   'Project', 'ProjectMember', 'ProjectStage', 'ProjectTask', 'ProjectActivity',
   'ProjectTaskComment', 'ProjectAttachment',
   // Phase 3 过程管控
-  'ProjectRisk', 'ProjectIssue', 'ProjectChange', 'ProjectApproval', 'ProjectAcceptance'
+  'ProjectRisk', 'ProjectIssue', 'ProjectChange', 'ProjectApproval', 'ProjectAcceptance',
+  // Phase 4 经营管理
+  'ProjectTimelog', 'ProjectResource', 'ProjectBudget', 'ProjectCost'
 ];
 
 @Injectable()
@@ -236,7 +240,9 @@ function modelHasCreateBy(modelName: string): boolean {
     'Project', 'ProjectMember', 'ProjectStage', 'ProjectTask',
     'ProjectTaskComment', 'ProjectAttachment',
     // Phase 3 过程管控
-    'ProjectRisk', 'ProjectIssue', 'ProjectChange', 'ProjectApproval', 'ProjectAcceptance'].includes(modelName);
+    'ProjectRisk', 'ProjectIssue', 'ProjectChange', 'ProjectApproval', 'ProjectAcceptance',
+    // Phase 4 经营管理
+    'ProjectTimelog', 'ProjectResource', 'ProjectBudget', 'ProjectCost'].includes(modelName);
 }
 
 // dataScope=5 时按 createBy 过滤的白名单模型。
@@ -256,5 +262,7 @@ function modelHasUpdateBy(modelName: string): boolean {
     // ProjectAttachment 无 updateBy 列，故不在此列
     'ProjectTaskComment',
     // Phase 3 过程管控（均含 updateBy 列）
-    'ProjectRisk', 'ProjectIssue', 'ProjectChange', 'ProjectApproval', 'ProjectAcceptance'].includes(modelName);
+    'ProjectRisk', 'ProjectIssue', 'ProjectChange', 'ProjectApproval', 'ProjectAcceptance',
+    // Phase 4 经营管理（均含 updateBy 列）
+    'ProjectTimelog', 'ProjectResource', 'ProjectBudget', 'ProjectCost'].includes(modelName);
 }

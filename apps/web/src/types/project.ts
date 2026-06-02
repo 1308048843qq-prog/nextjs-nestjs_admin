@@ -16,6 +16,12 @@ export type {
   ProjectChange,
   ProjectApproval,
   ProjectAcceptance,
+  ProjectTimelog,
+  ProjectResource,
+  ProjectPersonnelLoad,
+  ProjectBudget,
+  ProjectBudgetSummary,
+  ProjectCost,
   MyTaskStats,
   PageResult,
 } from "@repo/shared"
