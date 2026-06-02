@@ -380,3 +380,90 @@ export interface ProjectAttachment {
   uploaderName?: string | null;
 }
 
+// ── 三期（管控版） ──────────────────────────────────────────
+
+/** 风险管理 */
+export interface ProjectRisk {
+  id: number;
+  projectId: number;
+  title: string;
+  category?: string | null;
+  probability: number;
+  impact: number;
+  level: number;
+  status: number;
+  strategy?: string | null;
+  ownerId?: number | null;
+  dueDate?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  ownerIdName?: string | null;
+}
+
+/** 问题管理 */
+export interface ProjectIssue {
+  id: number;
+  projectId: number;
+  taskId?: number | null;
+  title: string;
+  description?: string | null;
+  priority: number;
+  status: number;
+  assigneeId?: number | null;
+  dueDate?: string | null;
+  resolution?: string | null;
+  resolvedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  assigneeIdName?: string | null;
+}
+
+/** 变更管理 */
+export interface ProjectChange {
+  id: number;
+  projectId: number;
+  title: string;
+  changeType?: string | null;
+  reason?: string | null;
+  content?: string | null;
+  impact?: string | null;
+  status: number;
+  approvalId?: number | null;
+  createBy?: number | null;
+  createdAt: string;
+  updatedAt: string;
+  createByName?: string | null;
+}
+
+/** 审批（通用） */
+export interface ProjectApproval {
+  id: number;
+  projectId: number;
+  bizType: string;
+  bizId?: number | null;
+  title: string;
+  applicantId?: number | null;
+  approverId?: number | null;
+  status: number;
+  comment?: string | null;
+  approvedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  applicantIdName?: string | null;
+  approverIdName?: string | null;
+}
+
+/** 项目验收 */
+export interface ProjectAcceptance {
+  id: number;
+  projectId: number;
+  title: string;
+  content?: string | null;
+  conclusion: number;
+  acceptorId?: number | null;
+  acceptedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  acceptorIdName?: string | null;
+}
+

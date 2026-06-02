@@ -476,13 +476,18 @@
     "post": "岗位管理",
     "project": "项目管理",
     "projectDetail": "项目详情",
+    "projectKanban": "任务看板",
     "projectList": "项目",
     "role": "角色管理",
     "server": "服务监控",
     "system": "系统管理",
     "tenant": "租户管理",
     "user": "用户管理",
-    "projectKanban": "任务看板"
+    "acceptanceManagement": "验收管理",
+    "approvalManagement": "审批管理",
+    "changeManagement": "变更管理",
+    "issueManagement": "问题管理",
+    "riskManagement": "风险管理"
   },
   "monitor": {
     "accessLog": {
@@ -946,6 +951,24 @@
     "updateSuccess": "个人资料更新成功"
   },
   "project": {
+    "acceptance": {
+      "add": "新增验收",
+      "decide": "提交结论",
+      "decided": "结论已提交",
+      "edit": "编辑验收",
+      "fields": {
+        "acceptedAt": "验收时间",
+        "acceptor": "验收人",
+        "conclusion": "结论",
+        "content": "内容 / 验收标准",
+        "title": "验收标题"
+      },
+      "conclusion": {
+        "0": "未验收",
+        "1": "通过",
+        "2": "未通过"
+      }
+    },
     "activity": {
       "member": {
         "add": "已添加成员",
@@ -972,6 +995,34 @@
       }
     },
     "add": "新建项目",
+    "approval": {
+      "approve": "批准",
+      "decided": "已提交审批",
+      "fields": {
+        "applicant": "申请人",
+        "approver": "审批人",
+        "bizType": "业务类型",
+        "comment": "备注",
+        "scope": "范围",
+        "status": "状态",
+        "title": "标题"
+      },
+      "reject": "拒绝",
+      "scope": {
+        "all": "全部",
+        "mine": "我的待办"
+      },
+      "bizType": {
+        "acceptance": "验收",
+        "change": "变更",
+        "project": "项目"
+      },
+      "status": {
+        "0": "待审批",
+        "1": "已批准",
+        "2": "已拒绝"
+      }
+    },
     "attachment": {
       "empty": "暂无附件",
       "fileName": "文件名",
@@ -982,6 +1033,27 @@
       "uploaded": "文件已上传",
       "uploader": "上传者",
       "uploading": "上传中..."
+    },
+    "change": {
+      "add": "新增变更",
+      "edit": "编辑变更",
+      "fields": {
+        "applicant": "申请人",
+        "approver": "审批人",
+        "changeType": "变更类型",
+        "content": "内容",
+        "impact": "影响分析",
+        "reason": "原因",
+        "status": "状态",
+        "title": "变更标题"
+      },
+      "submit": "提交审批",
+      "submitted": "已提交审批",
+      "status": {
+        "0": "待审批",
+        "1": "已批准",
+        "2": "已拒绝"
+      }
     },
     "comment": {
       "added": "评论已添加",
@@ -1017,6 +1089,31 @@
     },
     "formDesc": "填写项目基本信息。",
     "invalidId": "无效的项目 ID",
+    "issue": {
+      "add": "添加问题",
+      "edit": "编辑问题",
+      "fields": {
+        "assignee": "负责人",
+        "description": "描述",
+        "dueDate": "截止日期",
+        "priority": "优先级",
+        "resolution": "解决方案",
+        "status": "状态",
+        "title": "问题标题"
+      },
+      "priority": {
+        "1": "低",
+        "2": "中",
+        "3": "高",
+        "4": "紧急"
+      },
+      "status": {
+        "0": "开启",
+        "1": "进行中",
+        "2": "已解决",
+        "3": "已关闭"
+      }
+    },
     "kanban": {
       "selectProject": "选择项目",
       "selectProjectHint": "请选择一个项目以查看其任务看板"
@@ -1043,6 +1140,36 @@
       "projectNo": "为空时自动生成",
       "select": "请选择",
       "selectUser": "请选择用户"
+    },
+    "risk": {
+      "add": "添加风险",
+      "edit": "编辑风险",
+      "fields": {
+        "dueDate": "截止日期",
+        "impact": "影响",
+        "level": "风险等级",
+        "owner": "负责人",
+        "probability": "概率",
+        "status": "状态",
+        "strategy": "应对策略",
+        "title": "风险描述"
+      },
+      "level": {
+        "1": "低",
+        "2": "中",
+        "3": "高",
+        "4": "严重"
+      },
+      "rate": {
+        "1": "低",
+        "2": "中",
+        "3": "高"
+      },
+      "status": {
+        "0": "已识别",
+        "1": "缓解中",
+        "2": "已关闭"
+      }
     },
     "stage": {
       "add": "新建阶段",

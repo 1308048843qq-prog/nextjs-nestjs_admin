@@ -92,3 +92,73 @@ export const projectAttachmentApi = {
 export const projectReminderApi = {
   run: () => api.post('/api/project/reminder/run').then(unwrap),
 }
+
+// ── 三期（管控版） ──────────────────────────────────────────
+
+/** 风险管理 */
+export const projectRiskApi = {
+  list: (params?: Record<string, unknown>) =>
+    api.get('/api/project/risk', { params }).then(unwrap),
+  create: (data: Record<string, unknown>) =>
+    api.post('/api/project/risk', data).then(unwrap),
+  update: (id: number, data: Record<string, unknown>) =>
+    api.put(`/api/project/risk/${id}`, data).then(unwrap),
+  remove: (id: number) =>
+    api.delete(`/api/project/risk/${id}`).then(unwrap),
+}
+
+/** 问题管理 */
+export const projectIssueApi = {
+  list: (params?: Record<string, unknown>) =>
+    api.get('/api/project/issue', { params }).then(unwrap),
+  create: (data: Record<string, unknown>) =>
+    api.post('/api/project/issue', data).then(unwrap),
+  update: (id: number, data: Record<string, unknown>) =>
+    api.put(`/api/project/issue/${id}`, data).then(unwrap),
+  remove: (id: number) =>
+    api.delete(`/api/project/issue/${id}`).then(unwrap),
+}
+
+/** 变更管理 */
+export const projectChangeApi = {
+  list: (params?: Record<string, unknown>) =>
+    api.get('/api/project/change', { params }).then(unwrap),
+  create: (data: Record<string, unknown>) =>
+    api.post('/api/project/change', data).then(unwrap),
+  update: (id: number, data: Record<string, unknown>) =>
+    api.put(`/api/project/change/${id}`, data).then(unwrap),
+  submit: (id: number, approverId: number) =>
+    api.post(`/api/project/change/${id}/submit`, { approverId }).then(unwrap),
+  remove: (id: number) =>
+    api.delete(`/api/project/change/${id}`).then(unwrap),
+}
+
+/** 审批管理 */
+export const projectApprovalApi = {
+  list: (params?: Record<string, unknown>) =>
+    api.get('/api/project/approval', { params }).then(unwrap),
+  decide: (id: number, data: { status: number; comment?: string }) =>
+    api.post(`/api/project/approval/${id}/decide`, data).then(unwrap),
+}
+
+/** 项目验收 */
+export const projectAcceptanceApi = {
+  list: (params?: Record<string, unknown>) =>
+    api.get('/api/project/acceptance', { params }).then(unwrap),
+  create: (data: Record<string, unknown>) =>
+    api.post('/api/project/acceptance', data).then(unwrap),
+  update: (id: number, data: Record<string, unknown>) =>
+    api.put(`/api/project/acceptance/${id}`, data).then(unwrap),
+  decide: (id: number, data: { conclusion: number; content?: string }) =>
+    api.post(`/api/project/acceptance/${id}/decide`, data).then(unwrap),
+  remove: (id: number) =>
+    api.delete(`/api/project/acceptance/${id}`).then(unwrap),
+}
+
+/** 项目归档 / 取消归档 */
+export const projectArchiveApi = {
+  archive: (id: number) =>
+    api.put(`/api/project/project/${id}/archive`).then(unwrap),
+  unarchive: (id: number) =>
+    api.put(`/api/project/project/${id}/unarchive`).then(unwrap),
+}
