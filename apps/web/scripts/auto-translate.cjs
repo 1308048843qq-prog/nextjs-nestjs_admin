@@ -9,7 +9,6 @@ const LOCALES_DIR = path.join(__dirname, '../src/i18n/locales')
 const SOURCE_FILE = path.join(LOCALES_DIR, 'en.json')
 const TARGET_FILE = path.join(LOCALES_DIR, 'zh.json')
 
-// 递归展平对象，获取所有叶子节点路径及对应的值
 function flattenObject(obj, prefix = '') {
   const entries = {}
   for (const [key, value] of Object.entries(obj)) {
@@ -23,7 +22,6 @@ function flattenObject(obj, prefix = '') {
   return entries
 }
 
-// 递归地在嵌套对象中设置值
 function setNestedValue(obj, keyPath, value) {
   const keys = keyPath.split('.')
   let current = obj
@@ -37,7 +35,6 @@ function setNestedValue(obj, keyPath, value) {
   current[keys[keys.length - 1]] = value
 }
 
-// 递归从嵌套对象中获取值
 function getNestedValue(obj, keyPath) {
   const keys = keyPath.split('.')
   let current = obj
@@ -51,29 +48,33 @@ function getNestedValue(obj, keyPath) {
   return current
 }
 
-// 安全地清理扁平键并归位合并到嵌套结构中
+function deleteNestedKey(obj, keyPath) {
+  const keys = keyPath.split('.')
+  let current = obj
+  for (let i = 0; i < keys.length - 1; i++) {
+    const k = keys[i]
+    if (!(k in current) || typeof current[k] !== 'object') return
+    current = current[k]
+  }
+  delete current[keys[keys.length - 1]]
+}
+
 function cleanAndMergeFlatKeys(obj) {
-  // 我们在原对象上进行分析
   const cleaned = JSON.parse(JSON.stringify(obj))
-  
-  // 找出所有在最外层含有 '.' 的键，准备合并和删除
+
   for (const [k, v] of Object.entries(cleaned)) {
     if (k.includes('.')) {
-      // 只有当值是非空字符串，且不是和键名自身一样时，才考虑合并
       if (typeof v === 'string' && v.trim() !== '' && v !== k) {
         const nestedVal = getNestedValue(cleaned, k)
-        // 如果对应的嵌套位置没有值，则安全归位合并
         if (nestedVal === undefined || nestedVal === '' || nestedVal === k) {
-          console.log(`   💡 合并归位扁平键: "${k}" -> "${v}"`)
+          console.log(`   合并归位扁平键: "${k}" -> "${v}"`)
           setNestedValue(cleaned, k, v)
         }
       }
-      // 从最外层删掉这个扁平键
       delete cleaned[k]
     }
   }
-  
-  // 递归处理子对象中可能存在的带点键
+
   const recursiveClean = (node) => {
     for (const [_k, v] of Object.entries(node)) {
       if (v && typeof v === 'object' && !Array.isArray(v)) {
@@ -86,9 +87,29 @@ function cleanAndMergeFlatKeys(obj) {
   return cleaned
 }
 
-// 调用大模型接口批量翻译
+function syncNestedStructure(source, target) {
+  const flatSource = flattenObject(source)
+  const result = JSON.parse(JSON.stringify(target))
+
+  for (const [keyPath] of Object.entries(flatSource)) {
+    const targetVal = getNestedValue(result, keyPath)
+    if (targetVal === undefined || targetVal === null) {
+      setNestedValue(result, keyPath, '')
+    }
+  }
+
+  const flatTarget = flattenObject(result)
+  for (const keyPath of Object.keys(flatTarget)) {
+    if (!(keyPath in flatSource)) {
+      deleteNestedKey(result, keyPath)
+    }
+  }
+
+  return result
+}
+
 async function translateBatch(texts, fromLang = 'English', toLang = 'Chinese') {
-  const prompt = `You are a professional software translator. Translate the following UI strings from ${fromLang} to ${toLang}. 
+  const prompt = `You are a professional software translator. Translate the following UI strings from ${fromLang} to ${toLang}.
 Return a JSON object where keys are EXACTLY the original keys, and values are the high-quality professional translations in ${toLang}. Keep parameters like {{count}} or {{value}} unchanged.
 Only return the JSON object, no explanation, no markdown wrap.
 
@@ -115,7 +136,6 @@ ${JSON.stringify(texts, null, 2)}`
   const data = await res.json()
   const content = data.choices[0].message.content
 
-  // 提取 JSON
   const jsonMatch = content.match(/\{[\s\S]*\}/)
   if (!jsonMatch) {
     throw new Error('No JSON found in API response')
@@ -124,36 +144,128 @@ ${JSON.stringify(texts, null, 2)}`
   return JSON.parse(jsonMatch[0])
 }
 
-// 对两个 JSON 结构进行深对比和同步，确保 zh.json 拥有与 en.json 完全相同的嵌套结构，并且缺失/为空的键在 zh.json 中设为 ""
-function syncNestedStructure(source, target) {
+function removeEmptyKeysFromEn(source, target) {
   const flatSource = flattenObject(source)
-  const result = JSON.parse(JSON.stringify(target))
+  const flatTarget = flattenObject(target)
+  const cleanedSource = JSON.parse(JSON.stringify(source))
+  let removedCount = 0
 
-  // 对于源里的每一个叶子键路径，如果目标里没有或者为空，就将其设为空字符串 ""
-  for (const [keyPath] of Object.entries(flatSource)) {
-    const targetVal = getNestedValue(result, keyPath)
-    if (targetVal === undefined || targetVal === null) {
-      setNestedValue(result, keyPath, '')
+  for (const [keyPath, val] of Object.entries(flatSource)) {
+    if (val === '' || val === undefined || val === null) {
+      if (flatTarget[keyPath] && flatTarget[keyPath].trim() !== '') {
+        deleteNestedKey(cleanedSource, keyPath)
+        removedCount++
+      } else {
+        deleteNestedKey(cleanedSource, keyPath)
+        removedCount++
+      }
     }
   }
 
-  return result
+  const cleanupEmptyObjects = (obj) => {
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return
+    for (const k of Object.keys(obj)) {
+      const v = obj[k]
+      if (v && typeof v === 'object' && !Array.isArray(v)) {
+        cleanupEmptyObjects(v)
+        if (Object.keys(v).length === 0) delete obj[k]
+      } else if (v === '' || v === undefined || v === null) {
+        delete obj[k]
+      }
+    }
+  }
+  cleanupEmptyObjects(cleanedSource)
+
+  return { cleanedSource, removedCount }
+}
+
+async function backTranslateEmptyEn(source, target) {
+  const flatSource = flattenObject(source)
+  const flatTarget = flattenObject(target)
+
+  const enEmptyKeys = Object.keys(flatTarget).filter((keyPath) => {
+    const enVal = flatSource[keyPath]
+    const zhVal = flatTarget[keyPath]
+    const enMissing = enVal === undefined || enVal === null || (typeof enVal === 'string' && enVal.trim() === '')
+    const zhFilled = typeof zhVal === 'string' && zhVal.trim() !== ''
+    return enMissing && zhFilled
+  })
+
+  if (enEmptyKeys.length === 0) {
+    console.log('\n反向翻译检查：en.json 已无空值键需要从中文回填。')
+    return { translatedCount: 0, remainingEmpty: 0 }
+  }
+
+  console.log(`\n反向翻译阶段：发现 ${enEmptyKeys.length} 个 en 空值键，开始调用大模型从中文回填英文...`)
+
+  const BATCH_SIZE = 15
+  let translatedCount = 0
+  let failedCount = 0
+
+  for (let i = 0; i < enEmptyKeys.length; i += BATCH_SIZE) {
+    const batch = enEmptyKeys.slice(i, i + BATCH_SIZE)
+    const textsToTranslate = {}
+    for (const keyPath of batch) {
+      const zhVal = flatTarget[keyPath]
+      if (zhVal && typeof zhVal === 'string' && zhVal.trim() !== '') {
+        textsToTranslate[keyPath] = zhVal
+      }
+    }
+    if (Object.keys(textsToTranslate).length === 0) continue
+
+    console.log(
+      `   正在反向翻译第 ${Math.floor(i / BATCH_SIZE) + 1}/${Math.ceil(enEmptyKeys.length / BATCH_SIZE)} 批...`
+    )
+
+    try {
+      const translations = await translateBatch(textsToTranslate, 'Chinese', 'English')
+      for (const [keyPath, enText] of Object.entries(translations)) {
+        if (
+          keyPath in textsToTranslate &&
+          typeof enText === 'string' &&
+          enText.trim() !== '' &&
+          enText !== textsToTranslate[keyPath]
+        ) {
+          setNestedValue(source, keyPath, enText)
+          translatedCount++
+          console.log(`      [${keyPath}]: "${enText}"`)
+        } else {
+          failedCount++
+        }
+      }
+    } catch (err) {
+      failedCount += Object.keys(textsToTranslate).length
+      console.error(`      这一批反向翻译失败: ${err.message}`)
+    }
+  }
+
+  fs.writeFileSync(SOURCE_FILE, JSON.stringify(source, null, 2) + '\n', 'utf8')
+  console.log(`反向翻译完成：成功回填 ${translatedCount} 个英文键，失败 ${failedCount} 个。`)
+
+  const updatedFlat = flattenObject(source)
+  const remainingEmpty = Object.keys(updatedFlat).filter((keyPath) => {
+    const v = updatedFlat[keyPath]
+    return v === '' || v === undefined || v === null
+  }).length
+
+  return { translatedCount, remainingEmpty }
 }
 
 async function main() {
-  console.log('📂 读取本地语言包文件...')
+  console.log('读取本地语言包文件...')
   const rawSource = JSON.parse(fs.readFileSync(SOURCE_FILE, 'utf8'))
   const rawTarget = JSON.parse(fs.readFileSync(TARGET_FILE, 'utf8'))
 
-  console.log('🧹 运行扁平键的安全归位与清理...')
+  console.log('运行扁平键的安全归位与清理...')
   const source = cleanAndMergeFlatKeys(rawSource)
   const targetCleaned = cleanAndMergeFlatKeys(rawTarget)
 
-  console.log('🔄 正在同步嵌套结构并寻找未汉化项...')
-  // 同步结构，使得 target (中文) 的结构完全向 source (英文) 对齐
+  console.log('同步嵌套结构并寻找未汉化项...')
   const target = syncNestedStructure(source, targetCleaned)
 
-  // 获取此时目标（中文）中所有值为空的扁平路径
+  console.log('\n运行反向翻译（zh -> en），为空的英文键从中文回填...')
+  await backTranslateEmptyEn(source, target)
+
   const flatTarget = flattenObject(target)
   const flatSource = flattenObject(source)
 
@@ -161,73 +273,98 @@ async function main() {
     (keyPath) => flatTarget[keyPath] === '' || flatTarget[keyPath] === undefined
   )
 
-  // 回写一次清理后的文件，保证即使不翻译，结构也已经变干净
   fs.writeFileSync(SOURCE_FILE, JSON.stringify(source, null, 2) + '\n', 'utf8')
   fs.writeFileSync(TARGET_FILE, JSON.stringify(target, null, 2) + '\n', 'utf8')
-  console.log(`📝 已清理并写回文件。en.json 和 zh.json 的嵌套结构已完全对齐。`)
+  console.log(`已清理并写回文件。en.json 和 zh.json 的嵌套结构已完全对齐。`)
 
   if (emptyKeys.length === 0) {
-    console.log('✅ 没有发现需要翻译的空翻译项。所有键均已汉化！')
-    return
-  }
+    console.log('没有发现需要翻译的空翻译项。所有键均已汉化！')
+  } else {
+    console.log(`发现共 ${emptyKeys.length} 个待翻译项:`)
+    emptyKeys.forEach((k) => console.log(`   - ${k}: "${flatSource[k]}"`))
 
-  console.log(`📝 发现共 ${emptyKeys.length} 个待翻译项:`)
-  emptyKeys.forEach((k) => console.log(`   - ${k}: "${flatSource[k]}"`))
+    const BATCH_SIZE = 15
+    let translatedCount = 0
 
-  // 批量进行大模型翻译
-  const BATCH_SIZE = 15
-  let translatedCount = 0
+    for (let i = 0; i < emptyKeys.length; i += BATCH_SIZE) {
+      const batch = emptyKeys.slice(i, i + BATCH_SIZE)
+      const textsToTranslate = {}
 
-  for (let i = 0; i < emptyKeys.length; i += BATCH_SIZE) {
-    const batch = emptyKeys.slice(i, i + BATCH_SIZE)
-    const textsToTranslate = {}
-
-    for (const keyPath of batch) {
-      let enVal = flatSource[keyPath]
-      if (!enVal || enVal.trim() === "") {
-        // 当源文案为空时，智能地将英文点路径的最后一段转为可读英文单词作为翻译源
-        const parts = keyPath.split(".")
-        const lastPart = parts[parts.length - 1]
-        enVal = lastPart
-          .replace(/([A-Z])/g, " $1") // 大小驼峰加空格
-          .replace(/_/g, " ")         // 下划线转空格
-          .replace(/-/g, " ")         // 中划线转空格
-          .trim()
-          .toLowerCase()
-      }
-      if (enVal && typeof enVal === "string") {
-        textsToTranslate[keyPath] = enVal
-      }
-    }
-
-    if (Object.keys(textsToTranslate).length === 0) continue
-
-    console.log(
-      `\n🔄 正在翻译第 ${Math.floor(i / BATCH_SIZE) + 1}/${Math.ceil(
-        emptyKeys.length / BATCH_SIZE
-      )} 批词条...`
-    )
-
-    try {
-      const translations = await translateBatch(textsToTranslate)
-
-      for (const [keyPath, translatedText] of Object.entries(translations)) {
-        if (keyPath in textsToTranslate && typeof translatedText === 'string' && translatedText.trim() !== '') {
-          setNestedValue(target, keyPath, translatedText)
-          translatedCount++
-          console.log(`   ✅ [${keyPath}]: "${translatedText}"`)
+      for (const keyPath of batch) {
+        let enVal = flatSource[keyPath]
+        if (!enVal || enVal.trim() === "") {
+          const parts = keyPath.split(".")
+          const lastPart = parts[parts.length - 1]
+          enVal = lastPart
+            .replace(/([A-Z])/g, " $1")
+            .replace(/_/g, " ")
+            .replace(/-/g, " ")
+            .trim()
+            .toLowerCase()
+        }
+        if (enVal && typeof enVal === "string") {
+          textsToTranslate[keyPath] = enVal
         }
       }
-    } catch (err) {
-      console.error(`   ❌ 这一批翻译失败: ${err.message}`)
+
+      if (Object.keys(textsToTranslate).length === 0) continue
+
+      console.log(
+        `\n正在翻译第 ${Math.floor(i / BATCH_SIZE) + 1}/${Math.ceil(
+          emptyKeys.length / BATCH_SIZE
+        )} 批词条...`
+      )
+
+      try {
+        const translations = await translateBatch(textsToTranslate)
+
+        for (const [keyPath, translatedText] of Object.entries(translations)) {
+          if (keyPath in textsToTranslate && typeof translatedText === 'string' && translatedText.trim() !== '') {
+            setNestedValue(target, keyPath, translatedText)
+            translatedCount++
+            console.log(`   [${keyPath}]: "${translatedText}"`)
+          }
+        }
+      } catch (err) {
+        console.error(`   这一批翻译失败: ${err.message}`)
+      }
+
+      fs.writeFileSync(TARGET_FILE, JSON.stringify(target, null, 2) + '\n', 'utf8')
     }
 
-    // 每一批翻译完都写回一次，防止中途报错导致进度丢失
-    fs.writeFileSync(TARGET_FILE, JSON.stringify(target, null, 2) + '\n', 'utf8')
+    console.log(`\n同步与翻译全部完成！共成功翻译了 ${translatedCount}/${emptyKeys.length} 个词条。`)
   }
 
-  console.log(`\n🎉 同步与翻译全部完成！共成功翻译了 ${translatedCount}/${emptyKeys.length} 个词条。`)
-  console.log(`📄 已保存目标文件: ${TARGET_FILE}`)
+  console.log('\n清理 en.json 中空值键...')
+  const finalSource = JSON.parse(fs.readFileSync(SOURCE_FILE, 'utf8'))
+  const finalTarget = JSON.parse(fs.readFileSync(TARGET_FILE, 'utf8'))
+  const { cleanedSource, removedCount } = removeEmptyKeysFromEn(finalSource, finalTarget)
+
+  if (removedCount > 0) {
+    fs.writeFileSync(SOURCE_FILE, JSON.stringify(cleanedSource, null, 2) + '\n', 'utf8')
+    console.log(`已从 en.json 中移除 ${removedCount} 个空值键（i18next 将回退到 zh.json）。`)
+  } else {
+    console.log('en.json 无需清理空值键。')
+  }
+
+  console.log('\n清理顶层平铺键（所有 Key 必须为嵌套点路径）...')
+  const cleanSource = JSON.parse(fs.readFileSync(SOURCE_FILE, 'utf8'))
+  const cleanTarget = JSON.parse(fs.readFileSync(TARGET_FILE, 'utf8'))
+  const sourceFlatKeys = Object.keys(cleanSource).filter(k => typeof cleanSource[k] !== 'object')
+  const targetFlatKeys = Object.keys(cleanTarget).filter(k => typeof cleanTarget[k] !== 'object')
+  let flatRemoved = 0
+  sourceFlatKeys.forEach(k => { delete cleanSource[k]; flatRemoved++ })
+  targetFlatKeys.forEach(k => { delete cleanTarget[k]; flatRemoved++ })
+  if (flatRemoved > 0) {
+    fs.writeFileSync(SOURCE_FILE, JSON.stringify(cleanSource, null, 2) + '\n', 'utf8')
+    fs.writeFileSync(TARGET_FILE, JSON.stringify(cleanTarget, null, 2) + '\n', 'utf8')
+    console.log(`已清理 ${flatRemoved} 个顶层平铺键。`)
+  } else {
+    console.log('无顶层平铺键需要清理。')
+  }
+
+  console.log(`\n已保存目标文件: ${TARGET_FILE}`)
+  console.log(`已保存源文件: ${SOURCE_FILE}`)
 }
 
 main().catch(console.error)

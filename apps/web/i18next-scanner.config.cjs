@@ -14,8 +14,9 @@ module.exports = {
     defaultNs: 'translation',
     keySeparator: '.',
     nsSeparator: false,
+    defaultValue: '',
     func: {
-      list: ['t'],
+      list: ['t', 'i18next.t'],
       extensions: ['.tsx', '.ts'],
     },
     trans: {
@@ -30,5 +31,31 @@ module.exports = {
       savePath: 'src/i18n/locales/{{lng}}.json',
       json: '2',
     },
+  },
+  transform: function customTransform(file, enc, done) {
+    var parser = this.parser
+    var lngs = parser.options.lngs
+    var ns = parser.options.defaultNs
+
+    lngs.forEach(function (lng) {
+      var store = parser.resStore[lng] && parser.resStore[lng][ns]
+      var scan = parser.resScan[lng] && parser.resScan[lng][ns]
+      if (store) {
+        Object.keys(store).forEach(function (key) {
+          if (typeof store[key] !== 'object') {
+            delete store[key]
+          }
+        })
+      }
+      if (scan) {
+        Object.keys(scan).forEach(function (key) {
+          if (typeof scan[key] !== 'object') {
+            delete scan[key]
+          }
+        })
+      }
+    })
+
+    done()
   },
 }
