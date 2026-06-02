@@ -103,6 +103,13 @@ export async function getAesKey(): Promise<string | null> {
 
 export async function decryptAesResponse(encoded: string): Promise<string> {
   try {
+    const subtle = typeof window !== "undefined" ? window.crypto?.subtle : undefined
+    if (!subtle) {
+      throw new Error(
+        "浏览器加密通道初始化失败：Web Crypto API (crypto.subtle) 仅能在安全上下文（HTTPS 或 localhost）中运行。若要在本地调试自定义域名，请在浏览器中开启相应安全域豁免。"
+      )
+    }
+
     const key = await getAesKey()
     if (!key) {
       console.warn("decryptAesResponse: AES key is empty")
@@ -122,14 +129,14 @@ export async function decryptAesResponse(encoded: string): Promise<string> {
     const ciphertext = combined.slice(0, combined.length - 16)
     const authTag = combined.slice(combined.length - 16)
     const keyBytes = Uint8Array.from(atob(key), (c) => c.charCodeAt(0))
-    const cryptoKey = await crypto.subtle.importKey(
+    const cryptoKey = await subtle.importKey(
       "raw",
       keyBytes,
       { name: "AES-GCM" },
       false,
       ["decrypt"],
     )
-    const decrypted = await crypto.subtle.decrypt(
+    const decrypted = await subtle.decrypt(
       { name: "AES-GCM", iv, tagLength: 128 },
       cryptoKey,
       new Uint8Array([...ciphertext, ...authTag]),
