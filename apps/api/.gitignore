@@ -6,3 +6,15 @@
 
 # Local SQLite dev DB (legacy)
 *.db
+
+# Build & Dependencies
+/dist/
+/node_modules/
+
+# Local Environment
+.env
+.env.*
+
+# Temporary scratch
+/scratch/
+

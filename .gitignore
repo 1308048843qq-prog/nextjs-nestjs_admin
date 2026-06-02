@@ -32,3 +32,8 @@ coverage/
 
 # Trellis (keep tracking)
 .trellis/blobs/
+
+# Temporary scratch folder
+scratch/
+**/scratch/
+

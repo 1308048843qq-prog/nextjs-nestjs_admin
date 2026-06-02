@@ -8,6 +8,8 @@ import { IsString, IsNotEmpty } from "class-validator";
 import { NoEncryptResponse } from "../common/decorators/encrypt.decorator";
 
 class DecryptDto {
+  @IsString()
+  @IsNotEmpty()
   data: string;
 }
 
