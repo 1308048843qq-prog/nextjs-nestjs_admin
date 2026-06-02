@@ -83,10 +83,20 @@ export class AuthService {
             }
           } else if (loginCfg.captchaType === "sms") {
             const smsKey = `sms:login:${params.captchaKey}`;
+            const attemptKey = `sms:attempt:${params.captchaKey}`;
+            const attempts = parseInt(await this.redis.get(attemptKey) || '0', 10);
+            if (attempts >= 5) {
+              await this.redis.del(smsKey);
+              await this.redis.del(attemptKey);
+              throw new UnauthorizedException("验证码已失效，请重新获取");
+            }
             const cached = await this.redis.get(smsKey);
             if (cached && cached === params.captchaCode) {
               ok = true;
-              await this.redis.del(smsKey); // 一次性使用，立即销毁
+              await this.redis.del(smsKey);
+              await this.redis.del(attemptKey);
+            } else {
+              await this.redis.set(attemptKey, String(attempts + 1), 300);
             }
           } else {
             ok = await this.captchaService.verify(
@@ -222,11 +232,17 @@ export class AuthService {
 
   /** 发送短信验证码（存入 Redis，5 分钟有效）。scene 区分登录/注册，避免串用。 */
   async sendSmsCode(phone: string, scene: "login" | "register" = "login") {
+    const cooldownKey = `sms:cooldown:${scene}:${phone}`;
+    const cooldown = await this.redis.get(cooldownKey);
+    if (cooldown) {
+      throw new BadRequestException("发送过于频繁，请稍后再试");
+    }
+
     const code = String(Math.floor(100000 + Math.random() * 900000));
     const key = `sms:${scene}:${phone}`;
 
-    // 存入 Redis，5 分钟过期
     await this.redis.set(key, code, 300);
+    await this.redis.set(cooldownKey, "1", 60);
 
     // 经短信通道异步下发：本地 console provider 打日志 + 落 SysSmsLog，
     // 填入阿里云/腾讯云凭证后自动切换为真实下发。
@@ -246,9 +262,16 @@ export class AuthService {
    * 走邮件队列异步发送；本地未配置 SMTP 时由 jsonTransport 兜底打日志。
    */
   async sendEmailCode(email: string, scene: "register" | "reset" = "register") {
+    const cooldownKey = `email:cooldown:${scene}:${email.toLowerCase()}`;
+    const cooldown = await this.redis.get(cooldownKey);
+    if (cooldown) {
+      throw new BadRequestException("发送过于频繁，请稍后再试");
+    }
+
     const code = String(Math.floor(100000 + Math.random() * 900000));
     const key = `email:code:${scene}:${email.toLowerCase()}`;
     await this.redis.set(key, code, 300);
+    await this.redis.set(cooldownKey, "1", 60);
 
     // 重置密码使用 resetPassword 模板，其余使用通用验证码模板。
     const templateCode = scene === "reset" ? "resetPassword" : "verifyCode";
