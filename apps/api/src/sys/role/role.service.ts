@@ -25,16 +25,7 @@ export class RoleService extends BaseCrudService {
     pageSize = 10,
     filters?: { name?: string; code?: string; status?: number },
   ) {
-    const where: any = {};
-    if (filters?.name) {
-      where.name = { contains: filters.name };
-    }
-    if (filters?.code) {
-      where.code = { contains: filters.code };
-    }
-    if (filters?.status !== undefined && filters?.status !== null) {
-      where.status = filters.status;
-    }
+    const where = this.buildWhere(filters, { name: 'contains', code: 'contains', status: 'eq' });
 
     return this.paginate({
       where,

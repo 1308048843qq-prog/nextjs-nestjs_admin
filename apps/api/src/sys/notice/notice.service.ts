@@ -44,16 +44,10 @@ export class NoticeService extends BaseCrudService {
   }
 
   async findAll(query: { page?: number; pageSize?: number; title?: string; noticeType?: number; status?: number }) {
-    const where: any = { deleted: 0 };
-    if (query?.title) {
-      where.title = { contains: query.title };
-    }
-    if (query?.noticeType !== undefined) {
-      where.noticeType = query.noticeType;
-    }
-    if (query?.status !== undefined) {
-      where.status = query.status;
-    }
+    const where = {
+      deleted: 0,
+      ...this.buildWhere(query, { title: 'contains', noticeType: 'eq', status: 'eq' }),
+    };
 
     return this.paginate({
       where,

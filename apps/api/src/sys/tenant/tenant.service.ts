@@ -126,13 +126,7 @@ export class TenantService extends BaseCrudService {
   }
 
   async findAll(query: { page?: number; pageSize?: number; tenantName?: string; status?: number }) {
-    const where: any = {};
-    if (query?.tenantName) {
-      where.tenantName = { contains: query.tenantName };
-    }
-    if (query?.status !== undefined) {
-      where.status = query.status;
-    }
+    const where = this.buildWhere(query, { tenantName: 'contains', status: 'eq' });
 
     return this.paginate({
       where,

@@ -40,16 +40,7 @@ export class FileConfigService extends BaseCrudService {
   }
 
   async findAll(query: { page?: number; pageSize?: number; name?: string; storageType?: string; status?: number }) {
-    const where: any = {};
-    if (query?.name) {
-      where.name = { contains: query.name };
-    }
-    if (query?.storageType) {
-      where.storageType = query.storageType;
-    }
-    if (query?.status !== undefined) {
-      where.status = query.status;
-    }
+    const where = this.buildWhere(query, { name: 'contains', storageType: 'eq', status: 'eq' });
 
     const res = await this.paginate({
       where,

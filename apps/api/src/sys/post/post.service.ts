@@ -24,16 +24,7 @@ export class PostService extends BaseCrudService {
 
   // 分页查询岗位列表，支持按岗位名称、岗位编码模糊搜索和状态精确过滤
   async findAll(query: QueryPostDto) {
-    const where: any = {};
-    if (query.postName) {
-      where.postName = { contains: query.postName };
-    }
-    if (query.postCode) {
-      where.postCode = { contains: query.postCode };
-    }
-    if (query.status !== undefined && query.status !== null) {
-      where.status = query.status;
-    }
+    const where = this.buildWhere(query, { postName: 'contains', postCode: 'contains', status: 'eq' });
 
     return this.paginate({
       where,

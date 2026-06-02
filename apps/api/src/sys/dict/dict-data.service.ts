@@ -18,9 +18,11 @@ export class DictDataService extends BaseCrudService {
   protected readonly notFoundMessage = "字典数据不存在";
 
   async findAll(dictTypeId?: number, label?: string, status?: number) {
-    const where: any = {};
+    const where = this.buildWhere(
+      { dictLabel: label, status },
+      { dictLabel: 'contains', status: 'eq' },
+    );
     if (dictTypeId !== undefined) {
-      // 级联防越权校验：校验对应的字典类型在当前租户下是否存在且已被授权
       const typeExists = await this.prisma.sysDictType.findUnique({
         where: { id: dictTypeId },
       });
@@ -28,12 +30,6 @@ export class DictDataService extends BaseCrudService {
         throw new BadRequestException("字典类型不存在或无权访问");
       }
       where.dictTypeId = dictTypeId;
-    }
-    if (label) {
-      where.dictLabel = { contains: label };
-    }
-    if (status !== undefined) {
-      where.status = status;
     }
 
     return this.prisma.sysDictData.findMany({

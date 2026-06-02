@@ -40,30 +40,11 @@ export class UserService extends BaseCrudService {
     },
   ) {
     // 动态构建 where 条件
-    const where: any = {};
-    if (filters?.username) {
-      where.username = { contains: filters.username };
-    }
-    if (filters?.nickname) {
-      where.nickname = { contains: filters.nickname };
-    }
-    if (filters?.phone) {
-      where.phone = { contains: filters.phone };
-    }
-    if (filters?.status !== undefined) {
-      where.status = filters.status;
-    }
-    if (filters?.deptId !== undefined) {
-      where.deptId = filters.deptId;
-    }
+    const where = this.buildWhere(filters, { username: 'contains', nickname: 'contains', phone: 'contains', status: 'eq', deptId: 'eq' });
     if (filters?.beginTime || filters?.endTime) {
       where.createdAt = {};
-      if (filters.beginTime) {
-        where.createdAt.gte = new Date(filters.beginTime);
-      }
-      if (filters.endTime) {
-        where.createdAt.lte = new Date(filters.endTime);
-      }
+      if (filters.beginTime) where.createdAt.gte = new Date(filters.beginTime);
+      if (filters.endTime) where.createdAt.lte = new Date(filters.endTime);
     }
 
     const res = await this.paginate<any>({
@@ -315,19 +296,7 @@ export class UserService extends BaseCrudService {
 
   // 导出用户到 CSV
   async exportUsers(filters?: { username?: string; status?: number; userType?: string; deptId?: number; ids?: number[] }) {
-    const where: any = {};
-    if (filters?.username) {
-      where.username = { contains: filters.username };
-    }
-    if (filters?.status !== undefined) {
-      where.status = filters.status;
-    }
-    if (filters?.userType) {
-      where.userType = filters.userType;
-    }
-    if (filters?.deptId !== undefined) {
-      where.deptId = filters.deptId;
-    }
+    const where = this.buildWhere(filters, { username: 'contains', status: 'eq', userType: 'eq', deptId: 'eq' });
     if (filters?.ids && filters.ids.length > 0) {
       where.id = { in: filters.ids };
     }

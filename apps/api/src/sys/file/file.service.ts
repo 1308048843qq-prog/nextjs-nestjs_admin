@@ -52,10 +52,7 @@ export class FileService extends BaseCrudService {
   }
 
   async findAll(query: { page?: number; pageSize?: number; originalName?: string; fileType?: string; groupId?: number }) {
-    const where: any = {};
-    if (query?.originalName) {
-      where.originalName = { contains: query.originalName };
-    }
+    const where: any = this.buildWhere(query, { originalName: 'contains', groupId: 'eq' });
     if (query?.fileType) {
       if (query.fileType === "image") {
         where.fileType = { contains: "image" };
@@ -82,9 +79,6 @@ export class FileService extends BaseCrudService {
       } else {
         where.fileType = { contains: query.fileType };
       }
-    }
-    if (query?.groupId !== undefined) {
-      where.groupId = query.groupId;
     }
 
     const res = await this.paginate({

@@ -205,13 +205,7 @@ export class JobService extends BaseCrudService implements OnModuleInit {
     page = 1,
     pageSize = 10,
   ) {
-    const where: any = {};
-    if (jobName) {
-      where.jobName = { contains: jobName };
-    }
-    if (status !== undefined) {
-      where.status = status;
-    }
+    const where = this.buildWhere({ jobName, status }, { jobName: 'contains', status: 'eq' });
 
     const skip = (page - 1) * pageSize;
     const [items, total] = await Promise.all([

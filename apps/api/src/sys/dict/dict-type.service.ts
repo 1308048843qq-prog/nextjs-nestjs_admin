@@ -17,16 +17,10 @@ export class DictTypeService extends BaseCrudService {
   protected readonly notFoundMessage = "字典类型不存在";
 
   async findAll(name?: string, type?: string, status?: number) {
-    const where: any = {};
-    if (name) {
-      where.dictName = { contains: name };
-    }
-    if (type) {
-      where.dictType = { contains: type };
-    }
-    if (status !== undefined) {
-      where.status = status;
-    }
+    const where = this.buildWhere(
+      { dictName: name, dictType: type, status },
+      { dictName: 'contains', dictType: 'contains', status: 'eq' },
+    );
 
     return this.prisma.sysDictType.findMany({
       where,
