@@ -70,7 +70,7 @@ export class RoleService extends BaseCrudService {
     const existing = await this.prisma.sysRole.findUnique({
       where: { code: dto.code },
     });
-    if (existing) throw new BadRequestException("Role code already exists");
+    if (existing) throw new BadRequestException("角色编码已存在");
     return this.prisma.sysRole.create({ data: dto });
   }
 
