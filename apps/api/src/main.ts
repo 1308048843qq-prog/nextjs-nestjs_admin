@@ -61,10 +61,10 @@ function translateSwaggerDoc(doc: any, locale: any) {
       if (typeof obj[key] === "object") {
         traverse(obj[key]);
       } else if (typeof obj[key] === "string") {
-        // 🚨 核心安全防线 1：仅允许翻译 API 规范的描述字段，防止对元数据、操作 ID、路径和引用造成灾难性翻译破坏
+        // [核心安全防线 1] 仅允许翻译 API 规范的描述字段，防止对元数据、操作 ID、路径和引用造成灾难性翻译破坏
         if (key === "summary" || key === "description") {
           const val = getNestedValue(locale, obj[key]);
-          // 🚨 核心安全防线 2：查询结果必须为 string 类型，绝对过滤任何中间级嵌套对象，从源头杜绝 JSON 串套泄露
+          // [核心安全防线 2] 查询结果必须为 string 类型，绝对过滤任何中间级嵌套对象，从源头杜绝 JSON 串套泄露
           if (val && typeof val === "string") {
             obj[key] = val;
           }
