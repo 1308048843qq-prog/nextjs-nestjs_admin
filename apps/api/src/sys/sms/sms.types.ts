@@ -13,6 +13,7 @@ export interface SmsSendInput {
   bizType?: string;
   userId?: number;
   ip?: string;
+  tenantId?: number;
 }
 
 export interface SmsSendResult {

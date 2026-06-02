@@ -4,12 +4,15 @@ import { Queue } from "bullmq";
 import { createTransport } from "nodemailer";
 import { SystemConfigService } from "../config/system-config.service";
 import type { EmailTemplateItem } from "../config/config.types";
+import { RequestContext } from "../../common/context/request-context";
 
 /** 一封待发送邮件的最小载荷（入队/直发共用）。 */
 export interface MailPayload {
   to: string;
   subject: string;
   html: string;
+  tenantId?: number;
+  userId?: number;
 }
 
 export interface SendResult {
@@ -40,7 +43,12 @@ export class EmailService {
 
   /** 入队一封邮件，由消费者异步发送（带重试）。 */
   async enqueue(payload: MailPayload): Promise<void> {
-    await this.queue.add("send", payload, {
+    const ctx = RequestContext.get();
+    await this.queue.add("send", {
+      ...payload,
+      tenantId: payload.tenantId ?? ctx?.tenantId ?? 0,
+      userId: payload.userId ?? ctx?.userId ?? 0,
+    }, {
       attempts: 3,
       backoff: { type: "exponential", delay: 5000 },
       removeOnComplete: 100,

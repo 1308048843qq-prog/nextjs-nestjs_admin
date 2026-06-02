@@ -363,6 +363,13 @@ export class NoticeService extends BaseCrudService {
 
   // 获取公告推送的发送日志列表
   async getSendLogs(noticeId: number, page = 1, pageSize = 10) {
+    const notice = await this.prisma.sysNotice.findFirst({
+      where: { id: noticeId, deleted: 0 },
+    });
+    if (!notice) {
+      throw new NotFoundException("通知公告不存在");
+    }
+
     const where = { noticeId };
     const [list, total] = await Promise.all([
       this.prisma.sysNoticeSendLog.findMany({

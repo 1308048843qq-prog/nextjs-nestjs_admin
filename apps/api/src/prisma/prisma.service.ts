@@ -19,7 +19,8 @@ const ModelsWithTenant = [
   'SysLoginLog', 'SysOperLog',
   'SysJob', 'SysJobLog', 'SysFileConfig', 'SysFileGroup', 'SysFile',
   'SysNotice',
-  'SysChatGroup', 'SysChatGroupMember', 'SysChatGroupMessage', 'SysChatMessage'
+  'SysChatGroup', 'SysChatGroupMember', 'SysChatGroupMessage', 'SysChatMessage',
+  'SysConfigGroup'
 ];
 
 @Injectable()

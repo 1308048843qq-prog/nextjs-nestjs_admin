@@ -8,6 +8,7 @@ import type { SmsProvider, SmsSendInput, SmsSendResult } from "./sms.types";
 import { ConsoleSmsProvider } from "./providers/console.provider";
 import { AliyunSmsProvider } from "./providers/aliyun.provider";
 import { TencentSmsProvider } from "./providers/tencent.provider";
+import { RequestContext } from "../../common/context/request-context";
 
 /**
  * 短信服务（对齐原版多服务商短信能力）。
@@ -32,7 +33,12 @@ export class SmsService {
 
   /** 入队异步发送（带重试）。 */
   async enqueue(input: SmsSendInput): Promise<void> {
-    await this.queue.add("send", input, {
+    const ctx = RequestContext.get();
+    await this.queue.add("send", {
+      ...input,
+      tenantId: input.tenantId ?? ctx?.tenantId ?? 0,
+      userId: input.userId ?? ctx?.userId ?? 0,
+    }, {
       attempts: 3,
       backoff: { type: "exponential", delay: 5000 },
       removeOnComplete: 200,
