@@ -1,4 +1,5 @@
 import { Injectable, Logger } from "@nestjs/common";
+import { randomInt } from "node:crypto";
 import { InjectQueue } from "@nestjs/bullmq";
 import { Queue } from "bullmq";
 import { PrismaService } from "../../prisma/prisma.service";
@@ -62,7 +63,7 @@ export class SmsService {
 
   /** 发送测试短信（不写登录 Redis，仅验证通道连通性）。 */
   async test(phone: string): Promise<SmsSendResult> {
-    const code = String(Math.floor(100000 + Math.random() * 900000));
+    const code = String(randomInt(100000, 1000000));
     return this.dispatch({
       phone,
       templateKey: "verifyCode",

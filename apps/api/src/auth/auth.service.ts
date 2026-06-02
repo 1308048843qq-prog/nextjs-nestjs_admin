@@ -1,6 +1,6 @@
 import { Injectable, UnauthorizedException, BadRequestException, ConflictException, Logger } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
-import { randomUUID } from "node:crypto";
+import { randomUUID, randomInt } from "node:crypto";
 import { PrismaService } from "../prisma/prisma.service";
 import { LoginLogService } from "../sys/log/loginlog.service";
 import { SessionService } from "../sys/monitor/session.service";
@@ -238,7 +238,7 @@ export class AuthService {
       throw new BadRequestException("发送过于频繁，请稍后再试");
     }
 
-    const code = String(Math.floor(100000 + Math.random() * 900000));
+    const code = String(randomInt(100000, 1000000));
     const key = `sms:${scene}:${phone}`;
 
     await this.redis.set(key, code, 300);
@@ -268,7 +268,7 @@ export class AuthService {
       throw new BadRequestException("发送过于频繁，请稍后再试");
     }
 
-    const code = String(Math.floor(100000 + Math.random() * 900000));
+    const code = String(randomInt(100000, 1000000));
     const key = `email:code:${scene}:${email.toLowerCase()}`;
     await this.redis.set(key, code, 300);
     await this.redis.set(cooldownKey, "1", 60);
