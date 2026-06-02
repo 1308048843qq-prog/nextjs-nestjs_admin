@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
     "clean": "rm -rf .next",
     "i18n:extract": "i18next-scanner --config i18next-scanner.config.cjs",
     "i18n:translate": "node scripts/auto-translate.cjs",
