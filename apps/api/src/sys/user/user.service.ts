@@ -3,7 +3,6 @@ import {
   NotFoundException,
   BadRequestException,
 } from "@nestjs/common";
-import * as bcrypt from "bcryptjs";
 import { PrismaService } from "../../prisma/prisma.service";
 import { PasswordHelperService } from "../../auth/password-helper.service";
 import { CreateUserDto } from "./dto/create-user.dto";
@@ -411,7 +410,7 @@ export class UserService extends BaseCrudService {
       try {
         let password = passwordHashCache.get(rawPassword);
         if (!password) {
-          password = await bcrypt.hash(rawPassword, 10);
+          password = await this.passwordHelper.hashPlaintext(rawPassword);
           passwordHashCache.set(rawPassword, password);
         }
 

@@ -80,7 +80,7 @@ export class TenantService extends BaseCrudService {
     // 3. 管理员账号（username 全局唯一 → 按租户编码命名空间化），默认密码 admin123
     const adminUsername = `admin_${tenant.tenantCode}`;
     const defaultPassword = "admin123";
-    const hashed = await this.passwordHelper.processAndHash(defaultPassword);
+    const hashed = await this.passwordHelper.hashPlaintext(defaultPassword);
     const adminUser = await tx.sysUser.create({
       data: {
         username: adminUsername,

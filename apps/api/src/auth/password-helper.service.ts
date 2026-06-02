@@ -16,6 +16,11 @@ export class PasswordHelperService {
     return bcrypt.hash(decrypted, 10);
   }
 
+  async hashPlaintext(plainPassword: string): Promise<string> {
+    await this.passwordPolicy.validate(plainPassword);
+    return bcrypt.hash(plainPassword, 10);
+  }
+
   async decrypt(rawPassword: string): Promise<string> {
     if (!rawPassword) return rawPassword;
     if (await this.cryptoService.isEnabled()) {
