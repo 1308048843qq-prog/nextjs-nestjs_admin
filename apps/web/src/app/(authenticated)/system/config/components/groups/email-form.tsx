@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 import { Send } from "lucide-react"
 import type { SysConfigGroup } from "@/types/system"
-import { emailApi } from "@/api/email"
+import { emailApi } from "@/lib/api"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {

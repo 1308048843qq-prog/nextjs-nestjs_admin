@@ -1,4 +1,4 @@
-﻿@import 'tailwindcss' source(none);
+@import 'tailwindcss' source(none);
 @source '../';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';

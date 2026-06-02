@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 import { Plus, Send, Trash2 } from "lucide-react"
 import type { SysConfigGroup, ConfigValue } from "@/types/system"
-import { wechatApi } from "@/api/wechat"
+import { wechatApi } from "@/lib/api"
 import { Button } from "@/components/ui/button"
 import {
   useConfigDraft,

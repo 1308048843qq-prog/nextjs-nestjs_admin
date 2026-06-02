@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 import { CreditCard } from "lucide-react"
 import type { SysConfigGroup } from "@/types/system"
-import { paymentApi, type PaymentOrderResult } from "@/api/payment"
+import { paymentApi, type PaymentOrderResult } from "@/lib/api"
 import {
   useConfigDraft,
   ConfigFormShell,

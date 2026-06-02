@@ -277,7 +277,7 @@ export function PublicHeader(props: PublicHeaderProps) {
                       className='h-8 rounded-lg px-3.5 text-xs font-medium'
                       render={<Link href='/sign-in' />}
                     >
-                      {t('Sign in')}
+                      {t('common.actions.signin')}
                     </Button>
                   )}
                 </>
@@ -296,7 +296,7 @@ export function PublicHeader(props: PublicHeaderProps) {
                 size='icon'
                 className='size-9'
                 onClick={() => setMobileOpen((v) => !v)}
-                aria-label={t('Toggle navigation menu')}
+                aria-label={t('common.actions.toggle_nav')}
               >
                 <div className='relative size-4'>
                   <span
@@ -395,7 +395,7 @@ export function PublicHeader(props: PublicHeaderProps) {
                 onClick={() => setMobileOpen(false)}
                 className='bg-foreground text-background inline-flex h-10 items-center justify-center rounded-lg text-sm font-medium transition-opacity hover:opacity-90 active:opacity-80'
               >
-                {isAuthenticated ? t('Go to Dashboard') : t('Sign in')}
+                {isAuthenticated ? t('common.actions.go_to_dashboard') : t('common.actions.signin')}
               </Link>
             )}
           </div>
@@ -412,23 +412,23 @@ export function PublicHeader(props: PublicHeaderProps) {
       >
         <DialogContent className='sm:max-w-md'>
           <DialogHeader>
-            <DialogTitle>{t('Sign in required')}</DialogTitle>
+            <DialogTitle>{t('common.actions.signin_required')}</DialogTitle>
             <DialogDescription>
-              {t('Please sign in to view {{module}}', {
+              {t('common.actions.signin_prompt', {
                 module: authPromptTarget?.title || '',
               })}
             </DialogDescription>
           </DialogHeader>
           <div className='bg-muted/40 text-muted-foreground rounded-lg px-3 py-2 text-sm'>
-            {t('Redirecting to sign in in {{seconds}} seconds', {
+            {t('common.actions.redirecting_to_signin', {
               seconds: authPromptSecondsLeft,
             })}
           </div>
           <DialogFooter>
             <Button variant='outline' onClick={closeAuthPrompt}>
-              {t('Cancel')}
+              {t('common.actions.cancel')}
             </Button>
-            <Button onClick={navigateToSignIn}>{t('Sign in now')}</Button>
+            <Button onClick={navigateToSignIn}>{t('common.actions.signin_now')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

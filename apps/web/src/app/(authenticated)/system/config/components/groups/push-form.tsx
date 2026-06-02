@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 import { Send } from "lucide-react"
 import type { SysConfigGroup } from "@/types/system"
-import { pushApi } from "@/api/push"
+import { pushApi } from "@/lib/api"
 import {
   useConfigDraft,
   ConfigFormShell,

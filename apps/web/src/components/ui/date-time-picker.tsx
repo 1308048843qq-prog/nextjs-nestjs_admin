@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { format } from "date-fns";
+import dayjs from "dayjs";
 import { Calendar as CalendarIcon, Clock } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { enUS, fr, ja, ru, vi, zhCN } from "react-day-picker/locale";
@@ -72,7 +72,7 @@ export function DateTimePicker({
     newDate.setSeconds(0);
     setSelectedDate(newDate);
     
-    const formatted = format(newDate, "yyyy-MM-dd'T'HH:mm");
+    const formatted = dayjs(newDate).format("YYYY-MM-DD[T]HH:mm");
     onChange?.(formatted);
   };
 
@@ -86,7 +86,7 @@ export function DateTimePicker({
     baseDate.setSeconds(0);
     setSelectedDate(baseDate);
     
-    const formatted = format(baseDate, "yyyy-MM-dd'T'HH:mm");
+    const formatted = dayjs(baseDate).format("YYYY-MM-DD[T]HH:mm");
     onChange?.(formatted);
   };
 
@@ -107,7 +107,7 @@ export function DateTimePicker({
         <CalendarIcon className="mr-2 h-4 w-4 text-muted-foreground shrink-0" />
         <span className="truncate">
           {value && selectedDate
-            ? format(selectedDate, "yyyy-MM-dd HH:mm")
+            ? dayjs(selectedDate).format("YYYY-MM-DD HH:mm")
             : placeholder || t("common.selectPlaceholder")}
         </span>
       </PopoverTrigger>

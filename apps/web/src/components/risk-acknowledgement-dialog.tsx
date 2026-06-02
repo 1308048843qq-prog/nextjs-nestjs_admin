@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import {
@@ -274,7 +274,7 @@ export function RiskAcknowledgementDialog({
 
         <AlertDialogFooter className='mx-0 mb-0 shrink-0 rounded-b-xl border-t p-3 sm:p-4'>
           <AlertDialogCancel disabled={isLoading}>
-            {cancelText ?? t('Cancel')}
+            {cancelText ?? t('common.actions.cancel')}
           </AlertDialogCancel>
           <Button
             variant={destructive ? 'destructive' : 'default'}

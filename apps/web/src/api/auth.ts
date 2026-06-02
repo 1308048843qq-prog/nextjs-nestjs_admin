@@ -1,12 +1,5 @@
 import { api, unwrap } from '@/lib/api-client'
 
-export async function getSelf() {
-  const res = await api.get('/api/auth/info', {
-    skipErrorHandler: true,
-  })
-  return res.data
-}
-
 export const authApi = {
   login: (data: { loginType?: string; username?: string; password?: string; phone?: string; smsCode?: string; captchaKey?: string; captchaCode?: string; rememberMe?: boolean; tenantCode?: string }) =>
     api.post('/api/auth/login', data).then(unwrap),
