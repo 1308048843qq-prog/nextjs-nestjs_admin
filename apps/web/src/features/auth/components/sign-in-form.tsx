@@ -47,6 +47,7 @@ export function SignInForm() {
   const [smsPhone, setSmsPhone] = useState("");
   const [countdown, setCountdown] = useState(0);
   const [tenantCode, setTenantCode] = useState("");
+  const [isPlatformAdmin, setIsPlatformAdmin] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -61,6 +62,12 @@ export function SignInForm() {
       const sub = parts[0].toLowerCase();
       if (!reservedSubdomains.includes(sub)) {
         codeFromDomain = sub;
+      }
+
+      // 判定当前是否为超级管理端专属入口 (如 admin.lvh.me 或 platform.saas.local)
+      const platformSubdomains = ["admin", "platform"];
+      if (platformSubdomains.includes(sub)) {
+        setIsPlatformAdmin(true);
       }
     }
 
@@ -213,7 +220,7 @@ export function SignInForm() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className={`space-y-2${tenantCode ? " hidden" : ""}`}>
+            <div className={`space-y-2${tenantCode || isPlatformAdmin ? " hidden" : ""}`}>
               <Label htmlFor="tenantCode">{t("auth.tenantCode")}</Label>
               <Input
                 id="tenantCode"
