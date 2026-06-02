@@ -240,3 +240,111 @@ export interface SysUserNotice {
   readTime?: string | null;
 }
 
+// ============================================================================
+// 项目管理领域实体（与 Prisma project schema 对齐）
+// ============================================================================
+
+/** 项目（含列表/详情接口补充的统计字段） */
+export interface Project {
+  id: number;
+  projectNo: string;
+  name: string;
+  projectType?: string | null;
+  priority: number;
+  status: number;
+  ownerId?: number | null;
+  description?: string | null;
+  progress: number;
+  planStart?: string | null;
+  planEnd?: string | null;
+  actualEnd?: string | null;
+  sort: number;
+  remark?: string | null;
+  createBy?: number | null;
+  updateBy?: number | null;
+  tenantId?: number | null;
+  createdAt: string;
+  updatedAt: string;
+  // 接口补充字段
+  ownerName?: string | null;
+  memberCount?: number;
+  taskCount?: number;
+  taskDoneCount?: number;
+}
+
+/** 项目成员（含用户信息补充字段） */
+export interface ProjectMember {
+  id: number;
+  projectId: number;
+  userId: number;
+  roleType: number;
+  joinedAt: string;
+  createdAt: string;
+  updatedAt: string;
+  // 接口补充字段
+  userName?: string | null;
+  nickName?: string | null;
+}
+
+/** 项目阶段（含任务统计补充字段） */
+export interface ProjectStage {
+  id: number;
+  projectId: number;
+  name: string;
+  ownerId?: number | null;
+  status: number;
+  progress: number;
+  planStart?: string | null;
+  planEnd?: string | null;
+  sort: number;
+  remark?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  // 接口补充字段
+  taskCount?: number;
+  taskDoneCount?: number;
+}
+
+/** 项目任务（含名称补充字段） */
+export interface ProjectTask {
+  id: number;
+  projectId: number;
+  stageId?: number | null;
+  title: string;
+  description?: string | null;
+  assigneeId?: number | null;
+  priority: number;
+  status: number;
+  progress: number;
+  dueDate?: string | null;
+  finishedAt?: string | null;
+  sort: number;
+  remark?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  // 接口补充字段
+  assigneeName?: string | null;
+  projectName?: string | null;
+  stageName?: string | null;
+}
+
+/** 项目动态 / 操作日志 */
+export interface ProjectActivity {
+  id: number;
+  projectId: number;
+  action: string;
+  targetType?: string | null;
+  targetId?: number | null;
+  detail?: string | null;
+  operatorId?: number | null;
+  createdAt: string;
+}
+
+/** 我的任务状态统计 */
+export interface MyTaskStats {
+  pending: number;
+  doing: number;
+  done: number;
+  overdue: number;
+}
+
