@@ -75,4 +75,48 @@ export abstract class BaseCrudService {
     if (!record) throw new NotFoundException(this.notFoundMessage);
     return record as T;
   }
+
+  protected buildWhere(
+    filters: Record<string, any> | undefined,
+    fieldConfig: Record<string, 'contains' | 'eq' | 'gte' | 'lte' | 'in'>,
+  ): Record<string, any> {
+    const where: Record<string, any> = {};
+    if (!filters) return where;
+    for (const [field, mode] of Object.entries(fieldConfig)) {
+      const value = filters[field];
+      if (value === undefined || value === null) continue;
+      if (mode === 'contains') {
+        where[field] = { contains: value };
+      } else if (mode === 'eq') {
+        where[field] = value;
+      } else if (mode === 'gte') {
+        where[field] = { ...where[field], gte: value };
+      } else if (mode === 'lte') {
+        where[field] = { ...where[field], lte: value };
+      } else if (mode === 'in') {
+        where[field] = { in: value };
+      }
+    }
+    return where;
+  }
+
+  protected async replaceAssociations(
+    prisma: any,
+    modelName: string,
+    filterField: string,
+    filterValue: number,
+    targetField: string,
+    newIds: number[],
+  ): Promise<void> {
+    const modelKey = modelName.charAt(0).toLowerCase() + modelName.slice(1);
+    await prisma[modelKey].deleteMany({ where: { [filterField]: filterValue } });
+    if (newIds && newIds.length > 0) {
+      await prisma[modelKey].createMany({
+        data: newIds.map((id) => ({
+          [filterField]: filterValue,
+          [targetField]: id,
+        })),
+      });
+    }
+  }
 }

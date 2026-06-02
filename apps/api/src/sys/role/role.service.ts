@@ -99,7 +99,7 @@ export class RoleService extends BaseCrudService {
       where: { roleId: id },
     });
     if (userCount > 0) {
-      throw new BadRequestException("Cannot delete role with assigned users");
+      throw new BadRequestException("该角色已分配用户，请先解除用户关联后再删除");
     }
 
     // Remove role-menu associations
@@ -111,14 +111,7 @@ export class RoleService extends BaseCrudService {
   async assignMenus(roleId: number, menuIds: number[]) {
     await this.findOne(roleId);
 
-    // Replace all role-menu associations
-    await this.prisma.sysRoleMenu.deleteMany({ where: { roleId } });
-
-    if (menuIds.length > 0) {
-      await this.prisma.sysRoleMenu.createMany({
-        data: menuIds.map((menuId) => ({ roleId, menuId })),
-      });
-    }
+    await this.replaceAssociations(this.prisma, 'SysRoleMenu', 'roleId', roleId, 'menuId', menuIds);
 
     return { success: true };
   }
@@ -127,13 +120,7 @@ export class RoleService extends BaseCrudService {
   async assignDepts(roleId: number, deptIds: number[]) {
     await this.findOne(roleId);
 
-    await this.prisma.sysRoleDept.deleteMany({ where: { roleId } });
-
-    if (deptIds.length > 0) {
-      await this.prisma.sysRoleDept.createMany({
-        data: deptIds.map((deptId) => ({ roleId, deptId })),
-      });
-    }
+    await this.replaceAssociations(this.prisma, 'SysRoleDept', 'roleId', roleId, 'deptId', deptIds);
 
     return { success: true };
   }
