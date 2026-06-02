@@ -468,11 +468,15 @@
     "menu": "Menus",
     "message": "Messages",
     "monitor": "Monitor",
+    "myTasks": "My Tasks",
     "notice": "Notices",
     "online": "Online Users",
     "operLog": "Operation Logs",
     "org": "Organization",
     "post": "Posts",
+    "project": "Project Management",
+    "projectDetail": "Project Detail",
+    "projectList": "Projects",
     "role": "Roles",
     "server": "Server Monitor",
     "system": "System",
@@ -939,6 +943,125 @@
     "phone": "Phone",
     "title": "Profile",
     "updateSuccess": "Profile updated successfully"
+  },
+  "project": {
+    "activity": {
+      "member": {
+        "add": "added a member",
+        "remove": "removed a member",
+        "setOwner": "set the project owner",
+        "update": "updated a member"
+      },
+      "project": {
+        "create": "created the project",
+        "statusChange": "changed the project status",
+        "update": "updated the project"
+      },
+      "stage": {
+        "create": "created a stage",
+        "remove": "removed a stage",
+        "update": "updated a stage"
+      },
+      "system": "System",
+      "task": {
+        "create": "created a task",
+        "remove": "removed a task",
+        "statusChange": "changed a task status",
+        "update": "updated a task"
+      }
+    },
+    "add": "New Project",
+    "deleteConfirm": "Are you sure you want to delete project \"{{name}}\"?",
+    "deleteTitle": "Delete Project",
+    "edit": "Edit Project",
+    "fields": {
+      "description": "Description",
+      "dueDate": "Due Date",
+      "name": "Project Name",
+      "owner": "Owner",
+      "planEnd": "Planned End",
+      "planStart": "Planned Start",
+      "priority": "Priority",
+      "progress": "Progress",
+      "projectName": "Project",
+      "projectNo": "Project No.",
+      "sort": "Sort",
+      "stageName": "Stage",
+      "status": "Status",
+      "taskStat": "Tasks (Done/Total)",
+      "taskStatus": "Task Status",
+      "taskTitle": "Task Title",
+      "type": "Type"
+    },
+    "formDesc": "Fill in the basic project information.",
+    "invalidId": "Invalid project ID",
+    "member": {
+      "add": "Add Member",
+      "addDesc": "Select a user and assign a project role.",
+      "joinedAt": "Joined At",
+      "role": "Role",
+      "setOwner": "Set as Owner",
+      "user": "User"
+    },
+    "msg": {
+      "createSuccess": "Created successfully",
+      "memberAdded": "Member added",
+      "ownerSet": "Owner set successfully",
+      "statusUpdated": "Status updated",
+      "taskStatusUpdated": "Task status updated",
+      "updateSuccess": "Updated successfully"
+    },
+    "placeholder": {
+      "description": "Enter project description",
+      "name": "Enter project name",
+      "projectNo": "Auto-generated if empty",
+      "select": "Please select",
+      "selectUser": "Please select a user"
+    },
+    "stage": {
+      "add": "New Stage",
+      "edit": "Edit Stage",
+      "formDesc": "Define the stage details.",
+      "name": "Stage Name",
+      "owner": "Stage Owner"
+    },
+    "stageStatus": {
+      "0": "Not Started",
+      "1": "In Progress",
+      "2": "Completed"
+    },
+    "statusAction": {
+      "close": "Close",
+      "complete": "Complete",
+      "start": "Start"
+    },
+    "tab": {
+      "activity": "Activity",
+      "members": "Members",
+      "stages": "Stages",
+      "tasks": "Tasks"
+    },
+    "task": {
+      "add": "New Task",
+      "assignee": "Assignee",
+      "edit": "Edit Task",
+      "formDesc": "Define the task details."
+    },
+    "taskAction": {
+      "done": "Done",
+      "start": "Start"
+    },
+    "taskStat": {
+      "doing": "In Progress",
+      "done": "Done",
+      "overdue": "Overdue",
+      "pending": "Pending"
+    },
+    "validation": {
+      "nameRequired": "Project name is required",
+      "stageNameRequired": "Stage name is required",
+      "taskTitleRequired": "Task title is required"
+    }
   },
   "system": {
     "chat": {

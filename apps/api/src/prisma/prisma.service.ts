@@ -6,7 +6,9 @@ import { RequestContext } from "../common/context/request-context";
 // 包含逻辑删除(deleted 字段)的业务模型
 const ModelsWithDeleted = [
   'SysUser', 'SysRole', 'SysMenu', 'SysDept', 'SysPost',
-  'SysDictType', 'SysDictData', 'SysJob', 'SysNotice', 'SysServer'
+  'SysDictType', 'SysDictData', 'SysJob', 'SysNotice', 'SysServer',
+  // 项目管理模块（ProjectActivity 为不可变动态流水，无 deleted 列，故不在此列）
+  'Project', 'ProjectMember', 'ProjectStage', 'ProjectTask'
 ];
 
 // 包含租户隔离(tenantId 字段)的业务模型。
@@ -20,7 +22,9 @@ const ModelsWithTenant = [
   'SysJob', 'SysJobLog', 'SysFileConfig', 'SysFileGroup', 'SysFile',
   'SysNotice', 'SysServer',
   'SysChatGroup', 'SysChatGroupMember', 'SysChatGroupMessage', 'SysChatMessage',
-  'SysConfigGroup'
+  'SysConfigGroup',
+  // 项目管理模块（均含 tenantId 列）
+  'Project', 'ProjectMember', 'ProjectStage', 'ProjectTask', 'ProjectActivity'
 ];
 
 @Injectable()
@@ -221,7 +225,9 @@ export class PrismaService
 // 辅助检测模型是否拥有 createBy 审计字段(数值类型)。
 // 注意：SysFile/SysFileGroup/SysFileConfig 的 createBy 为 String 类型，由各自 Service 显式写入，不在此自动注入。
 function modelHasCreateBy(modelName: string): boolean {
-  return ['SysUser', 'SysRole', 'SysMenu', 'SysDept', 'SysPost', 'SysDictType', 'SysDictData', 'SysJob', 'SysNotice', 'SysServer'].includes(modelName);
+  return ['SysUser', 'SysRole', 'SysMenu', 'SysDept', 'SysPost', 'SysDictType', 'SysDictData', 'SysJob', 'SysNotice', 'SysServer',
+    // 项目管理模块（ProjectActivity 用 operatorId 记录操作人，不走 createBy 自动注入）
+    'Project', 'ProjectMember', 'ProjectStage', 'ProjectTask'].includes(modelName);
 }
 
 // dataScope=5 时按 createBy 过滤的白名单模型。
@@ -236,5 +242,6 @@ function isCreateByScopedModel(modelName: string): boolean {
 // 辅助检测模型是否拥有 updateBy 审计字段。
 // 注意：SysNotice 无 updateBy 列，故不在此列表(仅有 createBy)。
 function modelHasUpdateBy(modelName: string): boolean {
-  return ['SysUser', 'SysRole', 'SysMenu', 'SysDept', 'SysPost', 'SysDictType', 'SysDictData', 'SysJob', 'SysServer'].includes(modelName);
+  return ['SysUser', 'SysRole', 'SysMenu', 'SysDept', 'SysPost', 'SysDictType', 'SysDictData', 'SysJob', 'SysServer',
+    'Project', 'ProjectMember', 'ProjectStage', 'ProjectTask'].includes(modelName);
 }
