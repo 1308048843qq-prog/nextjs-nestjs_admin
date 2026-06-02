@@ -183,8 +183,19 @@ async function main() {
     const textsToTranslate = {}
 
     for (const keyPath of batch) {
-      const enVal = flatSource[keyPath]
-      if (enVal && typeof enVal === 'string') {
+      let enVal = flatSource[keyPath]
+      if (!enVal || enVal.trim() === "") {
+        // 当源文案为空时，智能地将英文点路径的最后一段转为可读英文单词作为翻译源
+        const parts = keyPath.split(".")
+        const lastPart = parts[parts.length - 1]
+        enVal = lastPart
+          .replace(/([A-Z])/g, " $1") // 大小驼峰加空格
+          .replace(/_/g, " ")         // 下划线转空格
+          .replace(/-/g, " ")         // 中划线转空格
+          .trim()
+          .toLowerCase()
+      }
+      if (enVal && typeof enVal === "string") {
         textsToTranslate[keyPath] = enVal
       }
     }

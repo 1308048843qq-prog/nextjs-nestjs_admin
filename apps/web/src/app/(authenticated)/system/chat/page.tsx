@@ -246,17 +246,17 @@ export default function ChatPage() {
                 onClick={handleResetQuickReplies}
                 className="mr-auto"
               >
-                {t("恢复默认")}
+                {t("system.chat.actions.reset")}
               </Button>
               <div className="flex gap-2">
                 <Button
                   variant="outline"
                   onClick={() => setManageQuickReplyOpen(false)}
                 >
-                  {t("取消")}
+                  {t("system.chat.actions.cancel")}
                 </Button>
                 <Button onClick={handleSaveQuickReplies}>
-                  {t("保存")}
+                  {t("system.chat.actions.save")}
                 </Button>
               </div>
             </DialogFooter>

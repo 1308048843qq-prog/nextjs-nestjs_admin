@@ -255,7 +255,7 @@
     "actionFail": "操作失败",
     "actionSuccess": "操作成功",
     "actions": {
-      "action": "",
+      "action": "操作",
       "add": "添加",
       "assign": "分配",
       "back": "返回",
@@ -263,30 +263,30 @@
       "clean": "清空",
       "close": "关闭",
       "confirm": "确认",
-      "continue": "",
+      "continue": "继续",
       "delete": "删除",
       "detail": "详情",
       "edit": "编辑",
       "export": "导出",
-      "go_to_dashboard": "",
+      "go_to_dashboard": "前往控制面板",
       "import": "导入",
       "more": "更多",
-      "redirecting_to_signin": "",
+      "redirecting_to_signin": "正在跳转到登录",
       "refresh": "刷新",
       "reset": "重置",
-      "retry": "",
+      "retry": "重试",
       "run": "运行",
       "save": "保存",
       "search": "搜索",
-      "signin": "",
-      "signin_now": "",
-      "signin_prompt": "",
-      "signin_required": "",
+      "signin": "登录",
+      "signin_now": "立即登录",
+      "signin_prompt": "登录提示",
+      "signin_required": "需要登录",
       "submit": "提交",
-      "toggle_nav": "",
+      "toggle_nav": "切换导航栏",
       "view": "查看"
     },
-    "all": "",
+    "all": "全部",
     "cancel": "取消",
     "cannotUndo": "此操作无法撤销。",
     "confirmDelete": "您确定要删除吗？",
@@ -340,10 +340,10 @@
     "statusLabel": "状态",
     "systemSettings": "System Settings",
     "theme": {
-      "dark": "",
-      "light": "",
-      "system": "",
-      "toggle": ""
+      "dark": "深色",
+      "light": "浅色",
+      "system": "系统",
+      "toggle": "切换"
     },
     "to": "至",
     "total": "共{{total}}条",
@@ -351,7 +351,7 @@
     "updateFail": "更新失败",
     "updateSuccess": "更新成功",
     "updatedAt": "更新时间",
-    "yes": "",
+    "yes": "是",
     "yesNo": {
       "no": "否",
       "yes": "是"
@@ -475,8 +475,8 @@
       "methodDistribution": "请求方式分布",
       "placeholder": {
         "apiPath": "模糊搜索 API 路径",
-        "endTime": "",
-        "startTime": ""
+        "endTime": "结束时间",
+        "startTime": "开始时间"
       },
       "requestCount": "请求数",
       "statusFail": "失败",
@@ -488,68 +488,68 @@
     "cache": {
       "actions": {
         "clearKey": "清除指定缓存",
-        "flush": "",
-        "refresh": "",
-        "viewValue": ""
+        "flush": "清空",
+        "refresh": "刷新",
+        "viewValue": "查看值"
       },
       "confirm": {
-        "clearConfirm": "",
-        "clearDescPrefix": "",
-        "clearDescSuffix": "",
-        "clearTitle": "",
-        "flushConfirm": "",
-        "flushDesc": "",
-        "flushTitle": ""
+        "clearConfirm": "清除确认",
+        "clearDescPrefix": "清除说明前缀",
+        "clearDescSuffix": "清除说明后缀",
+        "clearTitle": "清除标题",
+        "flushConfirm": "清空确认",
+        "flushDesc": "清空说明",
+        "flushTitle": "清空标题"
       },
       "connectedClients": "已连接客户端",
       "dbSize": "数据库大小",
       "desc": "查看 Redis 缓存运行状态和命中率。",
       "details": {
-        "expired": "",
-        "fetchFail": "",
-        "permanent": "",
-        "title": "",
-        "type": "",
-        "valueContent": ""
+        "expired": "已过期",
+        "fetchFail": "获取失败",
+        "permanent": "永久",
+        "title": "标题",
+        "type": "类型",
+        "valueContent": "值内容"
       },
       "fields": {
-        "keyName": "",
-        "pattern": ""
+        "keyName": "键名",
+        "pattern": "模式"
       },
       "fragmentation": "内存碎片率",
       "hitRate": "命中率",
       "info": {
-        "deleteDesc": "",
-        "filteredKeys_one": "",
-        "filteredKeys_other": "",
-        "totalKeys_one": "",
-        "totalKeys_other": ""
+        "deleteDesc": "删除说明",
+        "filteredKeys_one": "1 个已筛选键",
+        "filteredKeys_other": "已筛选键",
+        "totalKeys_one": "共 1 个键",
+        "totalKeys_other": "总键数"
       },
       "keyspaceHits": "键空间命中",
       "keyspaceMisses": "键空间未命中",
       "memoryPeak": "内存峰值",
       "memoryUsed": "已用内存",
       "msg": {
-        "clearFail": "",
-        "clearSuccess": "",
-        "fetchingKeys": "",
-        "flushFail": "",
-        "flushSuccess": "",
-        "noKeys": "",
-        "noMatchKeys": ""
+        "clearFail": "清除失败",
+        "clearSuccess": "清除成功",
+        "fetchingKeys": "正在获取键列表",
+        "flushFail": "清空失败",
+        "flushSuccess": "清空成功",
+        "noKeys": "无键",
+        "noMatchKeys": "未找到匹配的键"
       },
       "noData": "暂无缓存统计",
       "opsPerSec": "每秒操作数",
       "placeholder": {
-        "localSearch": ""
+        "localSearch": "本地搜索"
       },
       "prefix": {
-        "auth": "",
-        "config": "",
-        "default": "",
-        "dict": "",
-        "tenant": "",
-        "user": ""
+        "auth": "认证",
+        "config": "配置",
+        "default": "默认",
+        "dict": "字典",
+        "tenant": "租户",
+        "user": "用户"
       },
       "redisVersion": "Redis 版本",
       "title": "缓存监控",
@@ -754,14 +754,14 @@
     },
     "server": {
       "actions": {
-        "saveConfig": "",
+        "saveConfig": "保存配置",
         "test": "测试连接"
       },
       "arch": "架构",
       "cacheKeysTitle": "缓存 Keys 清查与深度分析",
       "confirm": {
-        "deleteDesc": "",
-        "deleteTitle": ""
+        "deleteDesc": "删除说明",
+        "deleteTitle": "确认删除"
       },
       "cores": "核心数",
       "cpu": "CPU",
@@ -779,11 +779,11 @@
       "memoryTotal": "内存总量",
       "memoryUsed": "内存使用",
       "msg": {
-        "connectFail": "",
-        "connectSuccess": "",
-        "deleteFail": "",
-        "deleteSuccess": "",
-        "updateFail": ""
+        "connectFail": "连接失败",
+        "connectSuccess": "连接成功",
+        "deleteFail": "删除失败",
+        "deleteSuccess": "删除成功",
+        "updateFail": "更新失败"
       },
       "noData": "暂无性能数据",
       "nodeVersion": "Node.js 版本",
@@ -867,6 +867,11 @@
   "sources": "来源",
   "system": {
     "chat": {
+      "actions": {
+        "cancel": "取消",
+        "reset": "重置",
+        "save": "保存"
+      },
       "announcement": "公告",
       "block_friend": "屏蔽好友",
       "blocked_friend": "好友已成功屏蔽",
@@ -1203,8 +1208,8 @@
       },
       "storage": {
         "configCount": "{{count}} 个存储配置",
-        "configCount_one": "",
-        "configCount_other": "",
+        "configCount_one": "配置数量",
+        "configCount_other": "配置数量",
         "desc": "在文件配置模块管理 S3 / 阿里云 OSS / MinIO 等存储。",
         "goto": "前往文件配置",
         "title": "对象存储配置",
@@ -1324,7 +1329,7 @@
         "validation": {
           "required": "请填写名称和类型"
         },
-        "viewData": ""
+        "viewData": "查看数据"
       },
       "viewData": "查看数据"
     },
@@ -1463,68 +1468,68 @@
     },
     "notice": {
       "actions": {
-        "create": "",
-        "desc": "",
-        "edit": ""
+        "create": "创建",
+        "desc": "描述",
+        "edit": "编辑"
       },
       "channels": {
-        "email": "",
-        "sms": "",
-        "station": ""
+        "email": "电子邮件",
+        "sms": "短信",
+        "station": "站内信"
       },
       "confirm": {
-        "delete": ""
+        "delete": "删除"
       },
       "fields": {
-        "channels": "",
-        "content": "",
-        "directPublish": "",
-        "selectDept": "",
-        "selectUser": "",
-        "status": "",
-        "target": "",
-        "title": "",
-        "type": ""
+        "channels": "渠道",
+        "content": "内容",
+        "directPublish": "直接发布",
+        "selectDept": "选择部门",
+        "selectUser": "选择用户",
+        "status": "状态",
+        "target": "目标",
+        "title": "标题",
+        "type": "类型"
       },
       "logs": {
-        "channel": "",
-        "desc": "",
-        "errorMsg": "",
-        "personCount_one": "",
-        "personCount_other": "",
-        "sendTime": "",
-        "status": "",
-        "successCount": "",
-        "targetCount": "",
-        "title": ""
+        "channel": "渠道",
+        "desc": "描述",
+        "errorMsg": "错误信息",
+        "personCount_one": "人员数量",
+        "personCount_other": "人员数量",
+        "sendTime": "发送时间",
+        "status": "状态",
+        "successCount": "成功数量",
+        "targetCount": "目标数量",
+        "title": "标题"
       },
       "msg": {
-        "createSuccess": "",
-        "publishSuccess": "",
-        "retryFail": "",
-        "retrySuccess": "",
-        "updateSuccess": ""
+        "createSuccess": "创建成功",
+        "publishSuccess": "发布成功",
+        "retryFail": "重试失败",
+        "retrySuccess": "重试成功",
+        "updateSuccess": "更新成功"
       },
       "placeholder": {
-        "content": "",
-        "title": "",
-        "titleSearch": ""
+        "content": "内容",
+        "title": "标题",
+        "titleSearch": "标题搜索"
       },
       "status": {
-        "draft": "",
-        "published": ""
+        "draft": "草稿",
+        "published": "已发布"
       },
       "target": {
-        "all": "",
-        "dept": "",
-        "user": ""
+        "all": "全部",
+        "dept": "部门",
+        "user": "用户"
       },
       "type": {
-        "announcement": "",
-        "notice": ""
+        "announcement": "公告",
+        "notice": "通知"
       },
       "validation": {
-        "titleRequired": ""
+        "titleRequired": "标题必填"
       }
     },
     "post": {
@@ -1625,13 +1630,13 @@
     },
     "user": {
       "actions": {
-        "batchDelete": ""
+        "batchDelete": "批量删除"
       },
       "add": "添加用户",
       "addDesc": "填写用户信息并分配角色",
       "confirm": {
-        "batchDelete_one": "",
-        "batchDelete_other": ""
+        "batchDelete_one": "批量删除一项",
+        "batchDelete_other": "批量删除多项"
       },
       "desc": "管理系统用户，分配角色和权限。",
       "edit": "编辑用户",
@@ -1652,24 +1657,24 @@
         "username": "用户名"
       },
       "import": {
-        "desc": "",
-        "downloadTemplate": "",
-        "selectFile": ""
+        "desc": "描述",
+        "downloadTemplate": "下载模板",
+        "selectFile": "选择文件"
       },
       "msg": {
-        "approveSuccess": "",
-        "batchDeleteSuccess": "",
+        "approveSuccess": "审批成功",
+        "batchDeleteSuccess": "批量删除成功",
         "createFail": "创建失败",
         "createSuccess": "用户创建成功",
         "deleteConfirm": "您确定要删除用户\"{{name}}\"吗？此操作无法撤销。",
         "deleteSuccess": "用户删除成功",
-        "exportFail": "",
-        "exportSuccess": "",
+        "exportFail": "导出失败",
+        "exportSuccess": "导出成功",
         "fetchDetailFail": "获取用户详情失败",
-        "importFail": "",
-        "importSuccess": "",
-        "quitStatusSuccess": "",
-        "rejectSuccess": "",
+        "importFail": "导入失败",
+        "importSuccess": "导入成功",
+        "quitStatusSuccess": "退出状态更新成功",
+        "rejectSuccess": "驳回成功",
         "resetPwdConfirm": "确定将用户\"{{name}}\"的密码重置为123456吗？",
         "resetPwdSuccess": "密码已重置为123456",
         "statusSuccess": "状态更新成功",
@@ -1710,120 +1715,42 @@
   "{{count}} weeks ago_one": "{{count}} 周前",
   "{{count}} weeks ago_other": "{{count}} 周前",
   "上级岗位": "上级岗位",
-  "下载导入模板": "下载导入模板",
   "下载模板失败": "下载模板失败",
-  "保存": "保存",
-  "关闭": "关闭",
   "办理入职": "办理入职",
   "办理离职": "办理离职",
-  "发送图片": "",
-  "取消": "取消",
-  "在此查看和管理群组信息及成员。": "在此查看和管理群组信息及成员。",
-  "在离职状态已更新": "在离职状态已更新",
   "在线文本预览": "在线文本预览",
   "在线预览": "在线预览",
   "复制链接": "复制链接",
-  "审核已拒绝": "审核已拒绝",
-  "审核已通过": "审核已通过",
   "审核拒绝": "审核拒绝",
   "审核通过": "审核通过",
   "导入": "导入",
-  "导入失败": "导入失败",
   "导出": "导出",
-  "导出失败": "导出失败",
-  "导出成功": "导出成功",
   "岗位层级移动成功": "岗位层级移动成功",
-  "已拉黑好友": "已拉黑好友",
   "已拒绝": "已拒绝",
-  "已清空聊天记录": "已清空聊天记录",
   "已离职": "已离职",
-  "已移出黑名单": "已移出黑名单",
-  "已退出群聊": "已退出群聊",
   "归档失败": "归档失败",
   "归档成功": "归档成功",
   "待审核": "待审核",
-  "快捷语": "",
-  "恢复默认": "",
-  "成员已移除": "成员已移除",
   "打开直链": "打开直链",
-  "批量删除": "批量删除",
-  "批量删除成功": "批量删除成功",
   "批量移动": "批量移动",
-  "拉黑好友": "拉黑好友",
-  "操作失败": "操作失败",
-  "数据导入成功": "数据导入成功",
   "文件内容为空": "文件内容为空",
   "无（顶级岗位）": "无（顶级岗位）",
-  "暂无公告": "暂无公告",
-  "更新失败": "更新失败",
-  "每行输入一条快捷语，最多支持20条": "",
-  "清空失败": "清空失败",
-  "清空聊天记录": "清空聊天记录",
-  "点击选择文件": "点击选择文件",
   "目标分组": "目标分组",
-  "确定要将群主转移给该成员吗？之后您将变为普通群员。": "确定要将群主转移给该成员吗？之后您将变为普通群员。",
-  "确定要批量删除选中的 {{count}} 个用户吗？此操作无法撤销并会失去相应角色的关联。_one": "确定要批量删除选中的 {{count}} 个用户吗？此操作无法撤销并会失去相应角色的关联。_one",
-  "确定要批量删除选中的 {{count}} 个用户吗？此操作无法撤销并会失去相应角色的关联。_other": "确定要批量删除选中的 {{count}} 个用户吗？此操作无法撤销并会失去相应角色的关联。_other",
-  "确定要清空与该好友的聊天记录吗？": "确定要清空与该好友的聊天记录吗？",
-  "确定要解散该群聊吗？所有消息及成员都将被物理清除。": "确定要解散该群聊吗？所有消息及成员都将被物理清除。",
-  "确定退出该群聊吗？": "确定退出该群聊吗？",
-  "确认要将该成员移除出群聊吗？": "确认要将该成员移除出群聊吗？",
-  "确认邀请": "确认邀请",
-  "禁言设置已更新": "禁言设置已更新",
-  "私聊": "私聊",
-  "移出黑名单": "移出黑名单",
   "移动失败": "移动失败",
   "移动层级": "移动层级",
   "移动岗位层级": "移动岗位层级",
   "移动文件分组": "移动文件分组",
-  "移除失败": "移除失败",
-  "管理": "",
-  "管理员角色已更新": "管理员角色已更新",
-  "管理快捷语": "",
-  "系统暂无可邀请的其它正常用户": "系统暂无可邀请的其它正常用户",
-  "群主身份已转移": "群主身份已转移",
-  "群信息更新成功": "群信息更新成功",
-  "群公告": "群公告",
-  "群成员": "群成员",
-  "群聊": "群聊",
-  "群聊名称": "群聊名称",
-  "群聊已解散": "群聊已解散",
-  "群聊设置": "群聊设置",
-  "解散失败": "解散失败",
-  "解散群聊": "解散群聊",
-  "请输入快捷语，每行一条": {
-    "": {
-      "": {
-        "": ""
-      }
-    }
-  },
   "请输入新名称": "请输入新名称",
   "请选择将岗位“{{name}}”移动到哪个父岗位下：": "请选择将岗位“{{name}}”移动到哪个父岗位下：",
   "请选择目标分组": "请选择目标分组",
-  "请选择目标分组，将选中的 {{count}} 个文件进行归档：_one": "请选择目标分组，将选中的 {{count}} 个文件进行归档：_one",
-  "请选择目标分组，将选中的 {{count}} 个文件进行归档：_other": "请选择目标分组，将选中的 {{count}} 个文件进行归档：_other",
-  "请选择要导入的 CSV 用户数据文件。": "请选择要导入的 CSV 用户数据文件。",
+  "请选择目标分组，将选中的 {{count}} 个文件进行归档：_other": "请选择目标分组，将选中的 {{count}} 个文件进行归档：",
   "读取文本失败": "读取文本失败",
-  "转移群主失败": "转移群主失败",
-  "输入消息": {
-    "": {
-      "": {
-        "": ""
-      }
-    }
-  },
   "远程 SSH 终端": "远程 SSH 终端",
   "连接终端": "连接终端",
-  "退出失败": "退出失败",
-  "退出群聊": "退出群聊",
   "选择目标归档分组": "选择目标归档分组",
-  "邀请发送成功": "邀请发送成功",
-  "邀请失败": "邀请失败",
-  "邀请成员": "邀请成员",
-  "邀请新成员入群": "邀请新成员入群",
   "重命名": "重命名",
   "重命名失败": "重命名失败",
   "重命名成功": "重命名成功",
-  "重命名文件": ""
+  "重命名文件": "重命名文件",
+  "请选择目标分组，将选中的 {{count}} 个文件进行归档：_one": "请选择目标分组，将选中的 {{count}} 个文件进行归档："
 }
