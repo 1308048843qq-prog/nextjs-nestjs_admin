@@ -1,8 +1,9 @@
-﻿import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 
 const STORAGE_KEY = 'table_compact_modes'
 
 function getCompactMode(tableKey: string): boolean {
+  if (typeof window === 'undefined') return false
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return false
@@ -14,6 +15,7 @@ function getCompactMode(tableKey: string): boolean {
 }
 
 function setCompactMode(value: boolean, tableKey: string) {
+  if (typeof window === 'undefined') return
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     const modes = raw ? (JSON.parse(raw) as Record<string, boolean>) : {}
