@@ -4,6 +4,7 @@ import {
 } from "@nestjs/common";
 import { PrismaService } from "../../prisma/prisma.service";
 import { BaseCrudService } from "../../common/services/base-crud.service";
+import { buildTree } from "../../common/utils/build-tree";
 import { CreatePostDto } from "./dto/create-post.dto";
 import { UpdatePostDto } from "./dto/update-post.dto";
 import { QueryPostDto } from "./dto/query-post.dto";
@@ -83,19 +84,7 @@ export class PostService extends BaseCrudService {
     const posts = await this.prisma.sysPost.findMany({
       orderBy: [{ sort: "asc" }, { id: "asc" }],
     });
-    return this.buildTree(posts);
-  }
-
-  private buildTree(
-    posts: Array<{ id: number; parentId: number | null; [key: string]: any }>,
-    parentId: number | null = null,
-  ): any[] {
-    return posts
-      .filter((p) => (p.parentId ?? null) === parentId)
-      .map((p) => ({
-        ...p,
-        children: this.buildTree(posts, p.id),
-      }));
+    return buildTree(posts);
   }
 
   // 删除岗位，检查是否有关联用户

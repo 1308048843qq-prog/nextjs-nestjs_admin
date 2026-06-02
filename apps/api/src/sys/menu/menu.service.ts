@@ -4,6 +4,7 @@ import {
   BadRequestException,
 } from "@nestjs/common";
 import { PrismaService } from "../../prisma/prisma.service";
+import { buildTree } from "../../common/utils/build-tree";
 import { CreateMenuDto } from "./dto/create-menu.dto";
 import { UpdateMenuDto } from "./dto/update-menu.dto";
 
@@ -39,7 +40,7 @@ export class MenuService {
       where,
       orderBy: [{ sort: "asc" }, { id: "asc" }],
     });
-    return this.buildTree(menus);
+    return buildTree(menus);
   }
 
   async findOne(id: number) {
@@ -77,22 +78,6 @@ export class MenuService {
     await this.prisma.sysRoleMenu.deleteMany({ where: { menuId: id } });
 
     return this.prisma.sysMenu.delete({ where: { id } });
-  }
-
-  private buildTree(
-    menus: Array<{
-      id: number;
-      parentId: number | null;
-      [key: string]: any;
-    }>,
-    parentId: number | null = null,
-  ): any[] {
-    return menus
-      .filter((m) => m.parentId === parentId)
-      .map((m) => ({
-        ...m,
-        children: this.buildTree(menus, m.id),
-      }));
   }
 
   async getUserMenuTree(roleIds: number[], isSuperAdmin: boolean): Promise<any[]> {

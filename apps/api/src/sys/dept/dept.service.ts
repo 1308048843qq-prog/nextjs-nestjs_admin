@@ -4,6 +4,7 @@ import {
   BadRequestException,
 } from "@nestjs/common";
 import { PrismaService } from "../../prisma/prisma.service";
+import { buildTree } from "../../common/utils/build-tree";
 import { CreateDeptDto } from "./dto/create-dept.dto";
 import { UpdateDeptDto } from "./dto/update-dept.dto";
 
@@ -43,7 +44,7 @@ export class DeptService {
     if (filters?.deptName) {
       return depts;
     }
-    return this.buildTree(depts);
+    return buildTree(depts);
   }
 
   // 查询部门详情
@@ -145,20 +146,4 @@ export class DeptService {
     return ids;
   }
 
-  // 构建树形结构
-  private buildTree(
-    depts: Array<{
-      id: number;
-      parentId: number | null;
-      [key: string]: any;
-    }>,
-    parentId: number | null = null,
-  ): any[] {
-    return depts
-      .filter((d) => d.parentId === parentId)
-      .map((d) => ({
-        ...d,
-        children: this.buildTree(depts, d.id),
-      }));
-  }
 }
