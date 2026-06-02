@@ -605,6 +605,7 @@ model Project {
   planStart   DateTime? // 计划开始
   planEnd     DateTime? // 计划结束
   actualEnd   DateTime? // 实际完成 / 关闭时间
+  archivedAt  DateTime? // 归档时间（非空表示已归档）
   sort        Int       @default(0)
   remark      String?
   createBy    Int?
@@ -770,6 +771,138 @@ model ProjectAttachment {
 
   @@index([projectId])
   @@index([taskId])
+  @@index([tenantId])
+  @@index([deleted])
+  @@schema("project")
+}
+
+// ===== Phase 3 过程管控层 =====
+
+/// 风险管理表
+model ProjectRisk {
+  id          Int       @id @default(autoincrement())
+  projectId   Int
+  title       String // 风险描述
+  category    String? // 风险类别（字典 project_risk_category）
+  probability Int       @default(2) // 发生概率：1低 2中 3高
+  impact      Int       @default(2) // 影响程度：1低 2中 3高
+  level       Int       @default(2) // 风险等级：1低 2中 3高 4严重（由概率×影响计算或手填）
+  status      Int       @default(0) // 0已识别 1应对中 2已关闭
+  strategy    String? // 应对策略
+  ownerId     Int? // 风险负责人
+  dueDate     DateTime? // 应对截止
+  createBy    Int?
+  updateBy    Int?
+  deleted     Int       @default(0)
+  tenantId    Int?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([projectId])
+  @@index([status])
+  @@index([tenantId])
+  @@index([deleted])
+  @@schema("project")
+}
+
+/// 问题管理表
+model ProjectIssue {
+  id          Int       @id @default(autoincrement())
+  projectId   Int
+  taskId      Int? // 可关联具体任务
+  title       String
+  description String?
+  priority    Int       @default(2) // 1低 2中 3高 4紧急
+  status      Int       @default(0) // 0待处理 1处理中 2已解决 3已关闭
+  assigneeId  Int? // 处理人
+  dueDate     DateTime?
+  resolution  String? // 解决方案
+  resolvedAt  DateTime?
+  createBy    Int?
+  updateBy    Int?
+  deleted     Int       @default(0)
+  tenantId    Int?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([projectId])
+  @@index([status])
+  @@index([assigneeId])
+  @@index([tenantId])
+  @@index([deleted])
+  @@schema("project")
+}
+
+/// 变更管理表
+model ProjectChange {
+  id         Int       @id @default(autoincrement())
+  projectId  Int
+  title      String
+  changeType String? // 变更类型（范围/进度/成本/资源 等）
+  reason     String? // 变更原因
+  content    String? // 变更内容
+  impact     String? // 影响分析
+  status     Int       @default(0) // 0待审批 1已批准 2已驳回
+  approvalId Int? // 关联 ProjectApproval.id
+  createBy   Int?
+  updateBy   Int?
+  deleted    Int       @default(0)
+  tenantId   Int?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([projectId])
+  @@index([status])
+  @@index([tenantId])
+  @@index([deleted])
+  @@schema("project")
+}
+
+/// 审批表（通用：可关联变更 / 验收 / 立项）
+model ProjectApproval {
+  id          Int       @id @default(autoincrement())
+  projectId   Int
+  bizType     String // 业务类型：change / acceptance / project
+  bizId       Int? // 关联业务 ID
+  title       String
+  applicantId Int? // 申请人
+  approverId  Int? // 审批人
+  status      Int       @default(0) // 0待审批 1通过 2驳回
+  comment     String? // 审批意见
+  approvedAt  DateTime?
+  createBy    Int?
+  updateBy    Int?
+  deleted     Int       @default(0)
+  tenantId    Int?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([projectId])
+  @@index([approverId])
+  @@index([status])
+  @@index([bizType])
+  @@index([tenantId])
+  @@index([deleted])
+  @@schema("project")
+}
+
+/// 项目验收表
+model ProjectAcceptance {
+  id         Int       @id @default(autoincrement())
+  projectId  Int
+  title      String
+  content    String? // 验收内容 / 标准
+  conclusion Int       @default(0) // 0未验收 1通过 2不通过
+  acceptorId Int? // 验收人
+  acceptedAt DateTime?
+  createBy   Int?
+  updateBy   Int?
+  deleted    Int       @default(0)
+  tenantId   Int?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([projectId])
   @@index([tenantId])
   @@index([deleted])
   @@schema("project")

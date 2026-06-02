@@ -479,6 +479,37 @@ async function main() {
 
     // 二期（协同版）：到期/延期提醒手动触发
     { id: 270, parentId: 203, name: "ReminderRun", title: "permissions.run", type: 3, permission: "project:reminder:run" },
+
+    // ── 三期（管控版）菜单页面 ────────────────────────────────
+    { id: 205, parentId: 200, name: "ProjectRiskList", title: "menuTitles.riskManagement", type: 2, path: "/project/risk", component: "project/risk", icon: "ShieldAlert", permission: "project:risk:list", sort: 5 },
+    { id: 206, parentId: 200, name: "ProjectIssueList", title: "menuTitles.issueManagement", type: 2, path: "/project/issue", component: "project/issue", icon: "Bug", permission: "project:issue:list", sort: 6 },
+    { id: 207, parentId: 200, name: "ProjectChangeList", title: "menuTitles.changeManagement", type: 2, path: "/project/change", component: "project/change", icon: "GitPullRequest", permission: "project:change:list", sort: 7 },
+    { id: 208, parentId: 200, name: "ProjectApprovalList", title: "menuTitles.approvalManagement", type: 2, path: "/project/approval", component: "project/approval", icon: "ClipboardCheck", permission: "project:approval:list", sort: 8 },
+    { id: 209, parentId: 200, name: "ProjectAcceptanceList", title: "menuTitles.acceptanceManagement", type: 2, path: "/project/acceptance", component: "project/acceptance", icon: "CheckCircle", permission: "project:acceptance:list", sort: 9 },
+
+    // 三期（管控版）按钮级权限 — 风险
+    { id: 280, parentId: 205, name: "RiskList", title: "permissions.query", type: 3, permission: "project:risk:list" },
+    { id: 281, parentId: 205, name: "RiskAdd", title: "permissions.add", type: 3, permission: "project:risk:add" },
+    { id: 282, parentId: 205, name: "RiskEdit", title: "permissions.edit", type: 3, permission: "project:risk:edit" },
+    { id: 283, parentId: 205, name: "RiskDelete", title: "permissions.delete", type: 3, permission: "project:risk:remove" },
+    // 三期（管控版）按钮级权限 — 问题
+    { id: 290, parentId: 206, name: "IssueList", title: "permissions.query", type: 3, permission: "project:issue:list" },
+    { id: 291, parentId: 206, name: "IssueAdd", title: "permissions.add", type: 3, permission: "project:issue:add" },
+    { id: 292, parentId: 206, name: "IssueEdit", title: "permissions.edit", type: 3, permission: "project:issue:edit" },
+    { id: 293, parentId: 206, name: "IssueDelete", title: "permissions.delete", type: 3, permission: "project:issue:remove" },
+    // 三期（管控版）按钮级权限 — 变更
+    { id: 300, parentId: 207, name: "ChangeList", title: "permissions.query", type: 3, permission: "project:change:list" },
+    { id: 301, parentId: 207, name: "ChangeAdd", title: "permissions.add", type: 3, permission: "project:change:add" },
+    { id: 302, parentId: 207, name: "ChangeEdit", title: "permissions.edit", type: 3, permission: "project:change:edit" },
+    { id: 303, parentId: 207, name: "ChangeDelete", title: "permissions.delete", type: 3, permission: "project:change:remove" },
+    // 三期（管控版）按钮级权限 — 审批
+    { id: 310, parentId: 208, name: "ApprovalList", title: "permissions.query", type: 3, permission: "project:approval:list" },
+    { id: 311, parentId: 208, name: "ApprovalDecide", title: "permissions.edit", type: 3, permission: "project:approval:decide" },
+    // 三期（管控版）按钮级权限 — 验收
+    { id: 320, parentId: 209, name: "AcceptanceList", title: "permissions.query", type: 3, permission: "project:acceptance:list" },
+    { id: 321, parentId: 209, name: "AcceptanceAdd", title: "permissions.add", type: 3, permission: "project:acceptance:add" },
+    { id: 322, parentId: 209, name: "AcceptanceEdit", title: "permissions.edit", type: 3, permission: "project:acceptance:edit" },
+    { id: 323, parentId: 209, name: "AcceptanceDelete", title: "permissions.delete", type: 3, permission: "project:acceptance:remove" },
   ];
 
   for (const menu of menuData) {

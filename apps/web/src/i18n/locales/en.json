@@ -451,7 +451,10 @@
     "defaultCopyright": "Copyright © {{year}} All Rights Reserved."
   },
   "menuTitles": {
+    "acceptanceManagement": "Acceptance Management",
     "accessLog": "API Access Stats",
+    "approvalManagement": "Approval Management",
+    "changeManagement": "Change Management",
     "chat": "Chat",
     "config": "Settings",
     "dashboard": "Dashboard",
@@ -462,6 +465,7 @@
     "file": "Files",
     "fileConfig": "Storage Config",
     "fileMgmt": "Files",
+    "issueManagement": "Issue Management",
     "job": "Scheduled Jobs",
     "log": "Logs",
     "loginLog": "Login Logs",
@@ -476,13 +480,14 @@
     "post": "Posts",
     "project": "Project Management",
     "projectDetail": "Project Detail",
+    "projectKanban": "Task Board",
     "projectList": "Projects",
+    "riskManagement": "Risk Management",
     "role": "Roles",
     "server": "Server Monitor",
     "system": "System",
     "tenant": "Tenants",
-    "user": "Users",
-    "projectKanban": "Task Board"
+    "user": "Users"
   },
   "monitor": {
     "accessLog": {
@@ -946,6 +951,24 @@
     "updateSuccess": "Profile updated successfully"
   },
   "project": {
+    "acceptance": {
+      "add": "Add Acceptance",
+      "conclusion": {
+        "0": "Not Accepted",
+        "1": "Passed",
+        "2": "Failed"
+      },
+      "decide": "Submit Conclusion",
+      "decided": "Conclusion submitted",
+      "edit": "Edit Acceptance",
+      "fields": {
+        "acceptedAt": "Accepted At",
+        "acceptor": "Acceptor",
+        "conclusion": "Conclusion",
+        "content": "Content / Criteria",
+        "title": "Acceptance Title"
+      }
+    },
     "activity": {
       "member": {
         "add": "added a member",
@@ -972,6 +995,34 @@
       }
     },
     "add": "New Project",
+    "approval": {
+      "approve": "Approve",
+      "bizType": {
+        "acceptance": "Acceptance",
+        "change": "Change",
+        "project": "Project"
+      },
+      "decided": "Approval submitted",
+      "fields": {
+        "applicant": "Applicant",
+        "approver": "Approver",
+        "bizType": "Business Type",
+        "comment": "Comment",
+        "scope": "Scope",
+        "status": "Status",
+        "title": "Title"
+      },
+      "reject": "Reject",
+      "scope": {
+        "all": "All",
+        "mine": "My Pending"
+      },
+      "status": {
+        "0": "Pending",
+        "1": "Approved",
+        "2": "Rejected"
+      }
+    },
     "attachment": {
       "empty": "No attachments yet",
       "fileName": "File Name",
@@ -982,6 +1033,27 @@
       "uploaded": "File uploaded",
       "uploader": "Uploader",
       "uploading": "Uploading..."
+    },
+    "change": {
+      "add": "Add Change",
+      "edit": "Edit Change",
+      "fields": {
+        "applicant": "Applicant",
+        "approver": "Approver",
+        "changeType": "Change Type",
+        "content": "Content",
+        "impact": "Impact Analysis",
+        "reason": "Reason",
+        "status": "Status",
+        "title": "Change Title"
+      },
+      "status": {
+        "0": "Pending Approval",
+        "1": "Approved",
+        "2": "Rejected"
+      },
+      "submit": "Submit for Approval",
+      "submitted": "Submitted for approval"
     },
     "comment": {
       "added": "Comment added",
@@ -1017,6 +1089,31 @@
     },
     "formDesc": "Fill in the basic project information.",
     "invalidId": "Invalid project ID",
+    "issue": {
+      "add": "Add Issue",
+      "edit": "Edit Issue",
+      "fields": {
+        "assignee": "Assignee",
+        "description": "Description",
+        "dueDate": "Due Date",
+        "priority": "Priority",
+        "resolution": "Resolution",
+        "status": "Status",
+        "title": "Issue Title"
+      },
+      "priority": {
+        "1": "Low",
+        "2": "Medium",
+        "3": "High",
+        "4": "Urgent"
+      },
+      "status": {
+        "0": "Open",
+        "1": "In Progress",
+        "2": "Resolved",
+        "3": "Closed"
+      }
+    },
     "kanban": {
       "selectProject": "Select a project",
       "selectProjectHint": "Please select a project to view its task board"
@@ -1043,6 +1140,36 @@
       "projectNo": "Auto-generated if empty",
       "select": "Please select",
       "selectUser": "Please select a user"
+    },
+    "risk": {
+      "add": "Add Risk",
+      "edit": "Edit Risk",
+      "fields": {
+        "dueDate": "Due Date",
+        "impact": "Impact",
+        "level": "Risk Level",
+        "owner": "Owner",
+        "probability": "Probability",
+        "status": "Status",
+        "strategy": "Response Strategy",
+        "title": "Risk Description"
+      },
+      "level": {
+        "1": "Low",
+        "2": "Medium",
+        "3": "High",
+        "4": "Critical"
+      },
+      "rate": {
+        "1": "Low",
+        "2": "Medium",
+        "3": "High"
+      },
+      "status": {
+        "0": "Identified",
+        "1": "Mitigating",
+        "2": "Closed"
+      }
     },
     "stage": {
       "add": "New Stage",

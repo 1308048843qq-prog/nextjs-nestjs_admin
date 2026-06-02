@@ -9,7 +9,9 @@ const ModelsWithDeleted = [
   'SysDictType', 'SysDictData', 'SysJob', 'SysNotice', 'SysServer',
   // 项目管理模块（ProjectActivity 为不可变动态流水，无 deleted 列，故不在此列）
   'Project', 'ProjectMember', 'ProjectStage', 'ProjectTask',
-  'ProjectTaskComment', 'ProjectAttachment'
+  'ProjectTaskComment', 'ProjectAttachment',
+  // Phase 3 过程管控
+  'ProjectRisk', 'ProjectIssue', 'ProjectChange', 'ProjectApproval', 'ProjectAcceptance'
 ];
 
 // 包含租户隔离(tenantId 字段)的业务模型。
@@ -26,7 +28,9 @@ const ModelsWithTenant = [
   'SysConfigGroup',
   // 项目管理模块（均含 tenantId 列）
   'Project', 'ProjectMember', 'ProjectStage', 'ProjectTask', 'ProjectActivity',
-  'ProjectTaskComment', 'ProjectAttachment'
+  'ProjectTaskComment', 'ProjectAttachment',
+  // Phase 3 过程管控
+  'ProjectRisk', 'ProjectIssue', 'ProjectChange', 'ProjectApproval', 'ProjectAcceptance'
 ];
 
 @Injectable()
@@ -230,7 +234,9 @@ function modelHasCreateBy(modelName: string): boolean {
   return ['SysUser', 'SysRole', 'SysMenu', 'SysDept', 'SysPost', 'SysDictType', 'SysDictData', 'SysJob', 'SysNotice', 'SysServer',
     // 项目管理模块（ProjectActivity 用 operatorId 记录操作人，不走 createBy 自动注入）
     'Project', 'ProjectMember', 'ProjectStage', 'ProjectTask',
-    'ProjectTaskComment', 'ProjectAttachment'].includes(modelName);
+    'ProjectTaskComment', 'ProjectAttachment',
+    // Phase 3 过程管控
+    'ProjectRisk', 'ProjectIssue', 'ProjectChange', 'ProjectApproval', 'ProjectAcceptance'].includes(modelName);
 }
 
 // dataScope=5 时按 createBy 过滤的白名单模型。
@@ -248,5 +254,7 @@ function modelHasUpdateBy(modelName: string): boolean {
   return ['SysUser', 'SysRole', 'SysMenu', 'SysDept', 'SysPost', 'SysDictType', 'SysDictData', 'SysJob', 'SysServer',
     'Project', 'ProjectMember', 'ProjectStage', 'ProjectTask',
     // ProjectAttachment 无 updateBy 列，故不在此列
-    'ProjectTaskComment'].includes(modelName);
+    'ProjectTaskComment',
+    // Phase 3 过程管控（均含 updateBy 列）
+    'ProjectRisk', 'ProjectIssue', 'ProjectChange', 'ProjectApproval', 'ProjectAcceptance'].includes(modelName);
 }

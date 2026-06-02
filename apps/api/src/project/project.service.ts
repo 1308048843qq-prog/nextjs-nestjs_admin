@@ -162,6 +162,23 @@ export class ProjectService extends BaseCrudService {
     return updated;
   }
 
+  // 归档 / 取消归档项目：archivedAt 非空表示已归档
+  async setArchived(id: number, archived: boolean) {
+    const project = await this.findOneOrThrow<{ name: string }>(id);
+    const updated = await this.prisma.project.update({
+      where: { id },
+      data: { archivedAt: archived ? new Date() : null },
+    });
+    await this.activity.record({
+      projectId: id,
+      action: archived ? "project.archive" : "project.unarchive",
+      targetType: "project",
+      targetId: id,
+      detail: { name: project.name },
+    });
+    return updated;
+  }
+
   // 删除项目：连同成员/阶段/任务一并逻辑删除
   async remove(id: number) {
     await this.findOneOrThrow(id);

@@ -84,6 +84,20 @@ export class ProjectController {
     return this.projectService.changeStatus(id, dto.status);
   }
 
+  @Put(":id/archive")
+  @RequirePermissions("project:project:edit")
+  @ApiOperation({ summary: "归档项目" })
+  archive(@Param("id", ParseIntPipe) id: number) {
+    return this.projectService.setArchived(id, true);
+  }
+
+  @Put(":id/unarchive")
+  @RequirePermissions("project:project:edit")
+  @ApiOperation({ summary: "取消归档项目" })
+  unarchive(@Param("id", ParseIntPipe) id: number) {
+    return this.projectService.setArchived(id, false);
+  }
+
   @Delete(":id")
   @RequirePermissions("project:project:remove")
   @ApiOperation({ summary: "删除项目" })

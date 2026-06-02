@@ -11,6 +11,11 @@ export type {
   ProjectActivity,
   ProjectTaskComment,
   ProjectAttachment,
+  ProjectRisk,
+  ProjectIssue,
+  ProjectChange,
+  ProjectApproval,
+  ProjectAcceptance,
   MyTaskStats,
   PageResult,
 } from "@repo/shared"
