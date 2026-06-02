@@ -37,3 +37,7 @@ coverage/
 scratch/
 **/scratch/
 
+# Temporary scratch scripts starting with underbar
+/_*
+
+
