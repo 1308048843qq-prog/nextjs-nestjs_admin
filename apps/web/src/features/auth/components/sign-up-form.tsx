@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,6 +23,7 @@ import {
 export function SignUpForm() {
   const { t } = useTranslation();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const registerCfg = useSystemConfigStore((s) => s.config.register);
   const [loading, setLoading] = useState(false);
   const [captcha, setCaptcha] = useState<{ key: string; svg: string } | null>(
@@ -37,6 +38,14 @@ export function SignUpForm() {
   const [smsCode, setSmsCode] = useState("");
   const [sendingSms, setSendingSms] = useState(false);
   const [smsCooldown, setSmsCooldown] = useState(0);
+  const [tenantCode, setTenantCode] = useState("");
+
+  useEffect(() => {
+    const code = searchParams.get("tenantCode");
+    if (code) {
+      setTenantCode(code);
+    }
+  }, [searchParams]);
 
   const enabled = !!registerCfg?.enabled;
   const showEmail = !!registerCfg?.verifyEmail;
@@ -192,12 +201,14 @@ export function SignUpForm() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="tenantCode">{t("auth.tenantCode", "租户编码")}</Label>
+            <div className={`space-y-2${tenantCode ? " hidden" : ""}`}>
+              <Label htmlFor="tenantCode">{t("auth.tenantCode")}</Label>
               <Input
                 id="tenantCode"
                 name="tenantCode"
-                placeholder={t("auth.enterTenantCode", "请输入租户编码（系统默认可不填）")}
+                value={tenantCode}
+                onChange={(e) => setTenantCode(e.target.value)}
+                placeholder={t("auth.enterTenantCode")}
               />
             </div>
             <div className="space-y-2">

@@ -46,6 +46,14 @@ export function SignInForm() {
   const [captchaCode, setCaptchaCode] = useState("");
   const [smsPhone, setSmsPhone] = useState("");
   const [countdown, setCountdown] = useState(0);
+  const [tenantCode, setTenantCode] = useState("");
+
+  useEffect(() => {
+    const code = searchParams.get("tenantCode");
+    if (code) {
+      setTenantCode(code);
+    }
+  }, [searchParams]);
 
   const captchaEnabled = !!loginCfg?.captchaEnabled;
   const rememberMeAllowed = !!loginCfg?.rememberMe;
@@ -184,11 +192,13 @@ export function SignInForm() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
+            <div className={`space-y-2${tenantCode ? " hidden" : ""}`}>
               <Label htmlFor="tenantCode">{t("auth.tenantCode")}</Label>
               <Input
                 id="tenantCode"
                 name="tenantCode"
+                value={tenantCode}
+                onChange={(e) => setTenantCode(e.target.value)}
                 placeholder={t("auth.enterTenantCode")}
               />
             </div>
