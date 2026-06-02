@@ -5,6 +5,13 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: "../../",
   },
+  allowedDevOrigins: [
+    "localhost:3000",
+    "admin.lvh.me:3000",
+    "tenant1.lvh.me:3000",
+    "admin.lvh.me",
+    "tenant1.lvh.me"
+  ],
   async rewrites() {
     return [
       {
