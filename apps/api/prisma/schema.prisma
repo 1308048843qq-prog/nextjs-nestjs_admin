@@ -37,6 +37,10 @@ model SysUser {
 
   @@index([openId])
   @@index([userType])
+  @@index([deptId])
+  @@index([tenantId])
+  @@index([status])
+  @@index([deleted])
   @@schema("sys")
 }
 
@@ -59,6 +63,8 @@ model SysRole {
   roleDepts SysRoleDept[]
   userRoles SysUserRole[]
 
+  @@index([tenantId])
+  @@index([deleted])
   @@schema("sys")
 }
 
@@ -97,6 +103,8 @@ model SysUserRole {
   role SysRole @relation(fields: [roleId], references: [id], onDelete: Cascade)
 
   @@id([userId, roleId])
+  @@index([userId])
+  @@index([roleId])
   @@schema("sys")
 }
 
@@ -108,6 +116,8 @@ model SysRoleMenu {
   menu SysMenu @relation(fields: [menuId], references: [id], onDelete: Cascade)
 
   @@id([roleId, menuId])
+  @@index([roleId])
+  @@index([menuId])
   @@schema("sys")
 }
 
@@ -133,6 +143,9 @@ model SysDept {
   users     SysUser[]
   roleDepts SysRoleDept[]
 
+  @@index([parentId])
+  @@index([tenantId])
+  @@index([deleted])
   @@schema("sys")
 }
 
@@ -203,6 +216,8 @@ model SysDictData {
 
   type SysDictType @relation(fields: [dictTypeId], references: [id], onDelete: Cascade)
 
+  @@index([dictTypeId])
+  @@index([deleted])
   @@schema("sys")
 }
 
@@ -234,6 +249,8 @@ model SysLoginLog {
   tenantId      Int?
   loginTime     DateTime @default(now())
 
+  @@index([tenantId])
+  @@index([loginTime])
   @@schema("monitor")
 }
 
@@ -255,6 +272,8 @@ model SysOperLog {
   tenantId      Int?
   operTime      DateTime @default(now())
 
+  @@index([tenantId])
+  @@index([operTime])
   @@schema("monitor")
 }
 
@@ -399,6 +418,8 @@ model SysNotice {
   @@index([noticeType])
   @@index([status])
   @@index([createdAt])
+  @@index([tenantId])
+  @@index([deleted])
   @@schema("message")
 }
 
@@ -459,6 +480,7 @@ model SysChatGroupMember {
   joinTime DateTime @default(now())
 
   @@unique([groupId, userId])
+  @@index([userId])
   @@schema("chat")
 }
 
@@ -473,6 +495,7 @@ model SysChatGroupMessage {
   tenantId     Int?
   sendTime     DateTime @default(now())
 
+  @@index([groupId])
   @@schema("chat")
 }
 
@@ -488,6 +511,8 @@ model SysChatMessage {
   tenantId     Int?
   sendTime     DateTime @default(now())
 
+  @@index([senderId])
+  @@index([receiverId])
   @@schema("chat")
 }
 
@@ -535,7 +560,9 @@ model SysServer {
   updateBy        Int?
   updatedAt       DateTime  @updatedAt
   deleted         Int       @default(0)
+  tenantId        Int?
 
+  @@index([tenantId])
   @@schema("monitor")
 }
 

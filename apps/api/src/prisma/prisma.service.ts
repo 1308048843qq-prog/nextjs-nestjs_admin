@@ -18,7 +18,7 @@ const ModelsWithTenant = [
   'SysUser', 'SysRole', 'SysDept', 'SysPost', 'SysDictType',
   'SysLoginLog', 'SysOperLog',
   'SysJob', 'SysJobLog', 'SysFileConfig', 'SysFileGroup', 'SysFile',
-  'SysNotice',
+  'SysNotice', 'SysServer',
   'SysChatGroup', 'SysChatGroupMember', 'SysChatGroupMessage', 'SysChatMessage',
   'SysConfigGroup'
 ];
