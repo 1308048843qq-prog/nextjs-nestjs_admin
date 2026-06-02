@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, BadRequestException } from "@nestjs/common";
+import { Injectable, BadRequestException } from "@nestjs/common";
 import { PrismaService } from "../../prisma/prisma.service";
 import { CreateDictTypeDto } from "./dto/create-dict-type.dto";
 import { UpdateDictTypeDto } from "./dto/update-dict-type.dto";

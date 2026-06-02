@@ -1,7 +1,6 @@
 import {
   Injectable,
   OnModuleInit,
-  NotFoundException,
   BadRequestException,
   Logger,
 } from "@nestjs/common";

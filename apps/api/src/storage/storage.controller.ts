@@ -9,7 +9,7 @@ import {
   UseInterceptors,
 } from "@nestjs/common";
 import { FastifyFileInterceptor } from "../common/interceptors/fastify-file.interceptor";
-import { ApiBearerAuth, ApiBody, ApiConsumes, ApiTags } from "@nestjs/swagger";
+import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { JwtAuthGuard } from "../common/guards/jwt-auth.guard";
 import { StorageService, type MulterFile } from "./storage.service";
 
@@ -21,6 +21,7 @@ export class StorageController {
   constructor(private readonly storageService: StorageService) {}
 
   @Post("upload")
+  @ApiOperation({ summary: "上传文件" })
   @ApiConsumes("multipart/form-data")
   @ApiBody({
     schema: {
@@ -37,6 +38,7 @@ export class StorageController {
   }
 
   @Get("presign")
+  @ApiOperation({ summary: "获取预签名 URL" })
   async presign(@Query("key") key: string) {
     if (!key) {
       throw new BadRequestException("缺少 key 参数");
