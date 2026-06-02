@@ -49,9 +49,27 @@ export function SignInForm() {
   const [tenantCode, setTenantCode] = useState("");
 
   useEffect(() => {
-    const code = searchParams.get("tenantCode");
-    if (code) {
-      setTenantCode(code);
+    if (typeof window === "undefined") return;
+
+    // 1. 优先从域名 hostname 提取泛解析二级域名 (如 tenant-a.lvh.me)
+    const host = window.location.hostname;
+    const parts = host.split(".");
+    const reservedSubdomains = ["www", "admin", "platform", "api", "localhost", "127.0.0.1"];
+    let codeFromDomain = "";
+
+    if (parts.length >= 3) {
+      const sub = parts[0].toLowerCase();
+      if (!reservedSubdomains.includes(sub)) {
+        codeFromDomain = sub;
+      }
+    }
+
+    // 2. 兜底从 URL 参数获取 tenantCode (如 localhost 本地参数测试)
+    const codeFromQuery = searchParams.get("tenantCode");
+
+    const finalCode = codeFromDomain || codeFromQuery || "";
+    if (finalCode) {
+      setTenantCode(finalCode);
     }
   }, [searchParams]);
 
