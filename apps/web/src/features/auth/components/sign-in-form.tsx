@@ -64,8 +64,11 @@ export function SignInForm() {
       }
     }
 
-    // 2. 兜底从 URL 参数获取 tenantCode (如 localhost 本地参数测试)
-    const codeFromQuery = searchParams.get("tenantCode");
+    // 2. 仅在开发环境 (development) 下允许从 URL 参数获取 tenantCode 进行本地调试模拟
+    let codeFromQuery = "";
+    if (process.env.NODE_ENV === "development") {
+      codeFromQuery = searchParams.get("tenantCode") || "";
+    }
 
     const finalCode = codeFromDomain || codeFromQuery || "";
     if (finalCode) {
