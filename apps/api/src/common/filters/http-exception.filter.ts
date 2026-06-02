@@ -5,14 +5,14 @@ import {
   HttpException,
   HttpStatus,
 } from "@nestjs/common";
-import { Request, Response } from "express";
+import { FastifyReply, FastifyRequest } from "fastify";
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
-    const response = ctx.getResponse<Response>();
-    const request = ctx.getRequest<Request>();
+    const response = ctx.getResponse<FastifyReply>();
+    const request = ctx.getRequest<FastifyRequest>();
 
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
     let message: string | string[] = "服务器内部错误";
@@ -38,7 +38,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
     }
 
     // 统一响应格式，与 TransformInterceptor 对齐
-    response.status(status).json({
+    response.status(status).send({
       success: false,
       data: null,
       message: Array.isArray(message) ? message.join("; ") : message,
@@ -48,3 +48,4 @@ export class AllExceptionsFilter implements ExceptionFilter {
     });
   }
 }
+

@@ -13,7 +13,7 @@ import {
   UseInterceptors,
   UploadedFile,
 } from "@nestjs/common";
-import { FileInterceptor } from "@nestjs/platform-express";
+import { FastifyFileInterceptor } from "../../common/interceptors/fastify-file.interceptor";
 import { FileService } from "./file.service";
 import { JwtAuthGuard } from "../../common/guards/jwt-auth.guard";
 import { PermissionsGuard } from "../../common/guards/permissions.guard";
@@ -40,7 +40,7 @@ export class FileController {
       },
     },
   })
-  @UseInterceptors(FileInterceptor("file"))
+  @UseInterceptors(FastifyFileInterceptor("file"))
   async upload(
     @UploadedFile() file: MulterFile,
     @Query("groupId") groupId?: string,
@@ -129,7 +129,7 @@ export class FileController {
       },
     },
   })
-  @UseInterceptors(FileInterceptor("file"))
+  @UseInterceptors(FastifyFileInterceptor("file"))
   async uploadImage(
     @UploadedFile() file: MulterFile,
     @Query("groupId") groupId?: string,

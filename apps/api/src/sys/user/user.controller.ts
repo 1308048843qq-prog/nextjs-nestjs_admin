@@ -14,8 +14,8 @@ import {
   UploadedFile,
   BadRequestException,
 } from "@nestjs/common";
-import { Response } from "express";
-import { FileInterceptor } from "@nestjs/platform-express";
+import { FastifyReply } from "fastify";
+import { FastifyFileInterceptor } from "../../common/interceptors/fastify-file.interceptor";
 import { UserService } from "./user.service";
 import { CreateUserDto } from "./dto/create-user.dto";
 import { UpdateUserDto } from "./dto/update-user.dto";
@@ -82,7 +82,7 @@ export class UserController {
   @RequirePermissions("sys:user:export")
   @ApiOperation({ summary: "Export users data to Excel (CSV)" })
   async exportUsers(
-    @Res() res: Response,
+    @Res() res: FastifyReply,
     @Query("username") username?: string,
     @Query("status") status?: string,
     @Query("userType") userType?: string,
@@ -97,25 +97,25 @@ export class UserController {
       deptId: deptId ? Number(deptId) : undefined,
       ids: idList,
     });
-    res.setHeader("Content-Type", "text/csv; charset=utf-8");
-    res.setHeader("Content-Disposition", "attachment; filename=users.csv");
+    res.header("Content-Type", "text/csv; charset=utf-8");
+    res.header("Content-Disposition", "attachment; filename=users.csv");
     res.send(buffer);
   }
 
   // 下载导入模板
   @Get("template")
   @ApiOperation({ summary: "Download user import CSV template" })
-  downloadTemplate(@Res() res: Response) {
+  downloadTemplate(@Res() res: FastifyReply) {
     const buffer = this.userService.getImportTemplate();
-    res.setHeader("Content-Type", "text/csv; charset=utf-8");
-    res.setHeader("Content-Disposition", "attachment; filename=user_template.csv");
+    res.header("Content-Type", "text/csv; charset=utf-8");
+    res.header("Content-Disposition", "attachment; filename=user_template.csv");
     res.send(buffer);
   }
 
   // 导入用户
   @Post("import")
   @RequirePermissions("sys:user:import")
-  @UseInterceptors(FileInterceptor("file"))
+  @UseInterceptors(FastifyFileInterceptor("file"))
   @ApiOperation({ summary: "Import users from CSV file" })
   importUsers(@UploadedFile() file: MulterFile) {
     if (!file) {

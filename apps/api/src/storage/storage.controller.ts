@@ -8,7 +8,7 @@ import {
   UseGuards,
   UseInterceptors,
 } from "@nestjs/common";
-import { FileInterceptor } from "@nestjs/platform-express";
+import { FastifyFileInterceptor } from "../common/interceptors/fastify-file.interceptor";
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiTags } from "@nestjs/swagger";
 import { JwtAuthGuard } from "../common/guards/jwt-auth.guard";
 import { StorageService, type MulterFile } from "./storage.service";
@@ -28,7 +28,7 @@ export class StorageController {
       properties: { file: { type: "string", format: "binary" } },
     },
   })
-  @UseInterceptors(FileInterceptor("file"))
+  @UseInterceptors(FastifyFileInterceptor("file"))
   async upload(@UploadedFile() file: MulterFile) {
     if (!file) {
       throw new BadRequestException("未检测到上传文件（字段名应为 file）");
