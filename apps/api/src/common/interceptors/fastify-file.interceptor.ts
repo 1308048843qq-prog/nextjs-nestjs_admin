@@ -31,6 +31,7 @@ export function FastifyFileInterceptor(fieldName: string = "file"): Type<NestInt
           originalname: part.filename,
           mimetype: part.mimetype,
           buffer: buffer,
+          size: buffer.length,
         };
 
         // 挂载到 req.file 下，供 @UploadedFile() 消费
