@@ -5,7 +5,7 @@ import { toast } from 'sonner'
 export function handleServerError(error: unknown) {
   console.error(error)
 
-  let errMsg = i18next.t('Something went wrong!')
+  let errMsg = i18next.t('common.status.somethingWentWrong')
 
   if (
     error &&
@@ -13,7 +13,7 @@ export function handleServerError(error: unknown) {
     'status' in error &&
     Number(error.status) === 204
   ) {
-    errMsg = i18next.t('Content not found')
+    errMsg = i18next.t('common.status.contentNotFound')
   }
 
   if (error instanceof AxiosError) {

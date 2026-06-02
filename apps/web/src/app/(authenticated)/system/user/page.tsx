@@ -351,7 +351,7 @@ export default function UserManagementPage() {
       link.click()
       link.remove()
     } catch (err: any) {
-      toast.error(err?.message || t("下载模板失败"))
+      toast.error(err?.message || t("system.user.import.downloadFail"))
     }
   }, [t])
 
@@ -374,11 +374,11 @@ export default function UserManagementPage() {
           )}
           <Button onClick={() => setImportOpen(true)} variant="outline" size="sm">
             <UploadIcon className="mr-1.5 h-4 w-4" />
-            {t("导入")}
+            {t("common.actions.import")}
           </Button>
           <Button onClick={handleExport} variant="outline" size="sm">
             <Download className="mr-1.5 h-4 w-4" />
-            {t("导出")}
+            {t("common.actions.export")}
           </Button>
           <Button onClick={handleAdd} size="sm">
             <Plus className="mr-1.5 h-4 w-4" />

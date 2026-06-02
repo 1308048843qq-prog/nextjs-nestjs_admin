@@ -22,10 +22,10 @@ const DEFAULTS = {
 }
 
 type Channel = "dingtalk" | "feishu" | "wechatWork"
-const CHANNELS: { key: Channel; label: string; hasSecret: boolean }[] = [
-  { key: "dingtalk", label: "钉钉", hasSecret: true },
-  { key: "feishu", label: "飞书", hasSecret: true },
-  { key: "wechatWork", label: "企业微信", hasSecret: false },
+const CHANNELS: { key: Channel; labelKey: string; hasSecret: boolean }[] = [
+  { key: "dingtalk", labelKey: "dingtalk", hasSecret: true },
+  { key: "feishu", labelKey: "feishu", hasSecret: true },
+  { key: "wechatWork", labelKey: "wechatWork", hasSecret: false },
 ]
 
 export function PushForm({ group }: { group: SysConfigGroup }) {
@@ -42,7 +42,7 @@ export function PushForm({ group }: { group: SysConfigGroup }) {
       const failed = res.filter((r) => !r.success)
       if (failed.length > 0) {
         toast.error(
-          failed.map((r) => `${r.channel}: ${r.message || "失败"}`).join("; "),
+          failed.map((r) => `${r.channel}: ${r.message || t("common.fail")}`).join("; "),
         )
       } else {
         toast.success(
@@ -70,8 +70,8 @@ export function PushForm({ group }: { group: SysConfigGroup }) {
         />
       }
     >
-      {CHANNELS.map(({ key, label, hasSecret }) => (
-        <FormSection key={key} title={label}>
+      {CHANNELS.map(({ key, labelKey, hasSecret }) => (
+        <FormSection key={key} title={t(`system.config.push.channels.${labelKey}`)}>
           <FieldSwitch
             id={`${key}-enabled`}
             label={f("pushEnabled")}

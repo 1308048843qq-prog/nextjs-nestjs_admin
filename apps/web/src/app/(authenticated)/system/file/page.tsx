@@ -233,7 +233,7 @@ export default function FileManagementPage() {
   // 分组提交
   const handleGroupSubmit = () => {
     if (!groupName) {
-      toast.error("请输入分组名称")
+      toast.error(t("system.file.msg.groupNameRequired"))
       return
     }
     const data = { name: groupName, sort: groupSort }
@@ -246,7 +246,7 @@ export default function FileManagementPage() {
 
   const handleCopyLink = (url: string) => {
     navigator.clipboard.writeText(url)
-    toast.success("链接已成功复制到剪贴板")
+    toast.success(t("system.file.msg.copyLinkSuccess"))
   }
 
   // 触发重命名
@@ -331,7 +331,7 @@ export default function FileManagementPage() {
             <div className="flex items-center justify-between mb-4">
               <span className="text-sm font-semibold flex items-center gap-1.5">
                 <FolderOpen className="h-4 w-4 text-primary" />
-                文件分组
+                {t("system.file.fileGroup")}
               </span>
               <Button
                 variant="ghost"
@@ -425,7 +425,7 @@ export default function FileManagementPage() {
               <div className="flex flex-1 items-center gap-2">
                 <span className="text-sm font-medium shrink-0">{t("system.file.fields.originalName")}:</span>
                 <Input
-                  placeholder="请输入文件原名模糊搜索"
+                  placeholder={t("system.file.placeholder.searchOriginalName")}
                   value={searchName}
                   onChange={(e) => setSearchName(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && handleSearch()}
@@ -447,12 +447,12 @@ export default function FileManagementPage() {
             {/* 大类检索 Tabs 选项卡 */}
             <div className="flex border-b border-muted">
               {[
-                { label: "全部", value: "all" },
-                { label: "图片", value: "image" },
-                { label: "视频", value: "video" },
-                { label: "音频", value: "audio" },
-                { label: "文档", value: "document" },
-                { label: "压缩包", value: "archive" },
+                { label: t("system.file.mediaType.all"), value: "all" },
+                { label: t("system.file.mediaType.image"), value: "image" },
+                { label: t("system.file.mediaType.video"), value: "video" },
+                { label: t("system.file.mediaType.audio"), value: "audio" },
+                { label: t("system.file.mediaType.document"), value: "document" },
+                { label: t("system.file.mediaType.archive"), value: "archive" },
               ].map((tab) => (
                 <button
                   key={tab.value}
@@ -501,16 +501,16 @@ export default function FileManagementPage() {
             </DialogHeader>
             <div className="grid gap-4 py-4">
               <div className="space-y-1.5">
-                <Label htmlFor="group-name">分组名称 <span className="text-destructive">*</span></Label>
+                <Label htmlFor="group-name">{t("system.file.fields.groupName")} <span className="text-destructive">*</span></Label>
                 <Input
                   id="group-name"
                   value={groupName}
                   onChange={(e) => setGroupName(e.target.value)}
-                  placeholder="如：设计图、头像、用户凭证"
+                  placeholder={t("system.file.placeholder.groupNameExample")}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="group-sort">排序</Label>
+                <Label htmlFor="group-sort">{t("system.file.fields.sort")}</Label>
                 <Input
                   id="group-sort"
                   type="number"
@@ -543,7 +543,7 @@ export default function FileManagementPage() {
             </DialogHeader>
             <div className="grid gap-4 py-4">
               <div className="space-y-1.5">
-                <Label htmlFor="file-rename">文件名 <span className="text-destructive">*</span></Label>
+                <Label htmlFor="file-rename">{t("system.file.fields.fileName")} <span className="text-destructive">*</span></Label>
                 <Input
                   id="file-rename"
                   value={newName}
@@ -628,7 +628,7 @@ export default function FileManagementPage() {
             <AlertDialogHeader>
               <AlertDialogTitle>{t("common.confirmDeleteTitle")}</AlertDialogTitle>
               <AlertDialogDescription>
-                是否确定要删除分组「{deletingGroup?.name}」？注意：删除分组并不会删除该分组下的文件，文件将被归类到“全部文件”中。
+                {t("system.file.msg.deleteGroupConfirm", { name: deletingGroup?.name })}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
@@ -650,7 +650,7 @@ export default function FileManagementPage() {
             <AlertDialogHeader>
               <AlertDialogTitle>{t("common.confirmDeleteTitle")}</AlertDialogTitle>
               <AlertDialogDescription>
-                是否确定要删除文件「{deletingFile?.originalName || deletingFile?.fileName}」吗？物理对象存储文件也将会被同步彻底清除！
+                {t("system.file.msg.deleteFileConfirm", { name: deletingFile?.originalName || deletingFile?.fileName })}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

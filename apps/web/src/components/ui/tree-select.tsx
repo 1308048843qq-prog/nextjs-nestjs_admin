@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useMemo, useCallback } from "react"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -46,10 +47,12 @@ export function TreeSelect({
   value,
   onChange,
   multiple = false,
-  placeholder = "请选择...",
+  placeholder,
   disabled = false,
   className,
 }: TreeSelectProps) {
+  const { t } = useTranslation()
+  const fallbackPlaceholder = placeholder ?? t("common.select")
   const [open, setOpen] = useState(false)
   const [expanded, setExpanded] = useState<Set<number | string>>(new Set())
 
@@ -102,15 +105,15 @@ export function TreeSelect({
   // 显示文本
   const displayText = useMemo(() => {
     if (Array.isArray(value)) {
-      if (value.length === 0) return placeholder
-      if (value.length === 1) return findLabel(data, value[0]) || placeholder
-      return `已选 ${value.length} 项`
+      if (value.length === 0) return fallbackPlaceholder
+      if (value.length === 1) return findLabel(data, value[0]) || fallbackPlaceholder
+      return t("common.selectedCount", { count: value.length })
     }
     if (value !== undefined && value !== null) {
-      return findLabel(data, value) || placeholder
+      return findLabel(data, value) || fallbackPlaceholder
     }
-    return placeholder
-  }, [value, data, placeholder, findLabel])
+    return fallbackPlaceholder
+  }, [value, data, fallbackPlaceholder, findLabel, t])
 
   const renderNode = (node: TreeNode, depth: number) => {
     const hasChildren = node.children && node.children.length > 0

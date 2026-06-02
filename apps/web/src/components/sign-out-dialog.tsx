@@ -29,7 +29,7 @@ export function SignOutDialog({ open, onOpenChange }: SignOutDialogProps) {
     } catch {
       /* empty */
     }
-    toast.success(t('Signed out'))
+    toast.success(t('common.feedback.signedOut'))
     // Refresh the page to clear all state and update UI
     if (typeof window !== 'undefined') {
       window.location.reload()
@@ -40,9 +40,9 @@ export function SignOutDialog({ open, onOpenChange }: SignOutDialogProps) {
     <ConfirmDialog
       open={open}
       onOpenChange={onOpenChange}
-      title={t('Sign out')}
+      title={t('common.auth.signOut')}
       desc={t('auth.signOutConfirm')}
-      confirmText={t('Sign out')}
+      confirmText={t('common.auth.signOut')}
       handleConfirm={handleSignOut}
       className='sm:max-w-sm'
     />

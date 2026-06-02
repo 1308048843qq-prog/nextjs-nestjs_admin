@@ -51,19 +51,19 @@ export function EmojiPicker({ onSelect }: EmojiPickerProps) {
     },
     {
       category: Categories.SMILEYS_PEOPLE,
-      name: t("system.chat.categories.smileys_people"),
+      name: t("system.chat.categories.smileysPeople"),
     },
     {
       category: Categories.ANIMALS_NATURE,
-      name: t("system.chat.categories.animals_nature"),
+      name: t("system.chat.categories.animalsNature"),
     },
     {
       category: Categories.FOOD_DRINK,
-      name: t("system.chat.categories.food_drink"),
+      name: t("system.chat.categories.foodDrink"),
     },
     {
       category: Categories.TRAVEL_PLACES,
-      name: t("system.chat.categories.travel_places"),
+      name: t("system.chat.categories.travelPlaces"),
     },
     {
       category: Categories.ACTIVITIES,
@@ -125,7 +125,7 @@ export function EmojiPicker({ onSelect }: EmojiPickerProps) {
             lazyLoadEmojis={true}
             previewConfig={{ showPreview: false }}
             skinTonesDisabled={true}
-            searchPlaceholder={t("system.chat.search_emoji_placeholder")}
+            searchPlaceholder={t("system.chat.searchEmojiPlaceholder")}
             height={320}
             width={320}
             theme={pickerTheme}

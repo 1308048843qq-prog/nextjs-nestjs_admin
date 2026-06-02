@@ -45,9 +45,9 @@ export const ConversationEmptyState = ({
   ...props
 }: ConversationEmptyStateProps) => {
   const { t } = useTranslation()
-  const resolvedTitle = title ?? t('No messages yet')
+  const resolvedTitle = title ?? t('common.status.noMessagesYet')
   const resolvedDescription =
-    description ?? t('Start a conversation to see messages here')
+    description ?? t('common.status.startConversation')
 
   return (
     <div

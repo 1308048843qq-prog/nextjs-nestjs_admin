@@ -106,7 +106,7 @@ api.interceptors.response.use(
       typeof response.data.success === 'boolean'
     ) {
       if (!response.data.success) {
-        const msg = response.data.message || t('Request failed')
+        const msg = response.data.message || t('common.status.requestFailed')
         toast.error(msg)
       }
     }
@@ -128,10 +128,10 @@ api.interceptors.response.use(
       }
 
       if (!skip) {
-        toast.error(t('Session expired!'))
+        toast.error(t('common.status.sessionExpired'))
       }
     } else if (!skip) {
-      const rawMsg = error?.response?.data?.message || error?.message || t('Request failed')
+      const rawMsg = error?.response?.data?.message || error?.message || t('common.status.requestFailed')
       const msg = Array.isArray(rawMsg) ? rawMsg.join('; ') : rawMsg
       toast.error(msg)
     }

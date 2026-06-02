@@ -118,7 +118,7 @@ export const ToolInput = ({ className, input, ...props }: ToolInputProps) => {
   return (
     <div className={cn('space-y-2 overflow-hidden p-4', className)} {...props}>
       <h4 className='text-muted-foreground text-xs font-medium tracking-wide uppercase'>
-        {t('Parameters')}
+        {t('common.labels.parameters')}
       </h4>
       <div className='bg-muted/50 rounded-md'>
         <CodeBlock code={JSON.stringify(input, null, 2)} language='json' />

@@ -113,7 +113,7 @@ export function ProfileDropdown() {
 
           <DropdownMenuItem onClick={() => router.push('/profile')}>
             <User className='size-4' />
-            {t('Profile')}
+            {t('common.labels.profile')}
           </DropdownMenuItem>
 
           {systemConfigPath && (
@@ -121,7 +121,7 @@ export function ProfileDropdown() {
               onClick={() => router.push(systemConfigPath)}
             >
               <Settings className='size-4' />
-              {t('System Settings')}
+              {t('common.settings.systemSettings')}
             </DropdownMenuItem>
           )}
 
@@ -129,7 +129,7 @@ export function ProfileDropdown() {
 
           <DropdownMenuItem variant='destructive' onClick={() => setOpen(true)}>
             <LogOut className='size-4' />
-            {t('Sign out')}
+            {t('common.auth.signOut')}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

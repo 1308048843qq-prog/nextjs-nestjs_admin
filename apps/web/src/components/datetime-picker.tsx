@@ -1,4 +1,4 @@
-﻿import * as React from 'react'
+import * as React from 'react'
 import { ChevronDownIcon } from 'lucide-react'
 import { enUS, fr, ja, ru, vi, zhCN } from 'react-day-picker/locale'
 import { useTranslation } from 'react-i18next'
@@ -36,7 +36,7 @@ export function DateTimePicker({
   className,
 }: DateTimePickerProps) {
   const { t, i18n } = useTranslation()
-  const placeholderText = placeholder ?? t('Select date')
+  const placeholderText = placeholder ?? t('common.inputs.selectDate')
   const calendarLocale =
     calendarLocales[i18n.language as keyof typeof calendarLocales] ?? enUS
   const [open, setOpen] = React.useState(false)
@@ -135,7 +135,7 @@ export function DateTimePicker({
           className='shrink-0'
           aria-label='Clear'
         >
-          <span aria-hidden='true'>✕</span>
+          <X className="h-4 w-4" aria-hidden='true' />
         </Button>
       )}
     </div>

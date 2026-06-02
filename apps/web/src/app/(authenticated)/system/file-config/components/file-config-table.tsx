@@ -173,7 +173,7 @@ export function FileConfigTable({
                   size="icon"
                   className="h-7 w-7 text-emerald-600"
                   onClick={() => onSetMaster(config.id)}
-                  tooltip="设为主配置"
+                  tooltip={t("system.fileConfig.setAsMaster")}
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
                 </ActionTooltipButton>

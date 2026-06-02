@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslation } from "react-i18next"
 import {
   Dialog,
   DialogContent,
@@ -37,16 +38,13 @@ function formatFileSize(bytes?: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
-/**
- * 统一文件预览弹窗。
- * 按文件类型分发：图片/视频/音频/PDF/文本/其他。
- * 复用: 文件管理页面。
- */
 export function FilePreviewDialog({
   open,
   onOpenChange,
   file,
 }: FilePreviewDialogProps) {
+  const { t } = useTranslation()
+
   if (!file) return null
 
   const category = getFileCategory(file.name, file.type)
@@ -71,7 +69,7 @@ export function FilePreviewDialog({
               controls
               className="w-full max-h-[70vh] rounded-lg"
             >
-              您的浏览器不支持视频播放
+              {t("filePreview.videoNotSupported")}
             </video>
           </div>
         )
@@ -80,7 +78,7 @@ export function FilePreviewDialog({
           <div className="flex flex-col items-center justify-center gap-4 p-8">
             <Music className="h-16 w-16 text-muted-foreground" />
             <audio src={file.url} controls className="w-full max-w-md">
-              您的浏览器不支持音频播放
+              {t("filePreview.audioNotSupported")}
             </audio>
           </div>
         )
@@ -96,8 +94,7 @@ export function FilePreviewDialog({
         return (
           <div className="p-4">
             <pre className="bg-muted rounded-lg p-4 text-xs overflow-auto max-h-[70vh] whitespace-pre-wrap break-all font-mono">
-              {/* 简单文本预览，复杂场景可用 shiki 高亮 */}
-              加载中...
+              {t("filePreview.loading")}
             </pre>
           </div>
         )
@@ -105,7 +102,7 @@ export function FilePreviewDialog({
         return (
           <div className="flex flex-col items-center justify-center gap-4 p-8 text-muted-foreground">
             <FileText className="h-16 w-16" />
-            <p>该文件类型暂不支持在线预览</p>
+            <p>{t("filePreview.unsupportedType")}</p>
           </div>
         )
     }
@@ -138,7 +135,7 @@ export function FilePreviewDialog({
             onClick={() => window.open(file.url, "_blank")}
           >
             <Download className="mr-1.5 h-3.5 w-3.5" />
-            下载
+            {t("filePreview.download")}
           </Button>
           <Button
             variant="outline"
@@ -146,7 +143,7 @@ export function FilePreviewDialog({
             onClick={() => window.open(file.url, "_blank", "noopener,noreferrer")}
           >
             <ExternalLink className="mr-1.5 h-3.5 w-3.5" />
-            新窗口打开
+            {t("filePreview.openInNewWindow")}
           </Button>
         </div>
       </DialogContent>

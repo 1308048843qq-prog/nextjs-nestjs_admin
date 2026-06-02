@@ -155,7 +155,7 @@ export function ChatPresetsItem({ item }: { item: NavChatPresets }) {
       let activeKey: string | undefined
 
       if (needsKey && loadingPresetIdRef.current) {
-        toast.info(t('Preparing your chat link, please try again in a moment'))
+        toast.info(t('common.chat.preparingChatLink'))
         return
       }
 
@@ -168,7 +168,7 @@ export function ChatPresetsItem({ item }: { item: NavChatPresets }) {
           const message =
             error instanceof Error
               ? error.message
-              : t('Unable to prepare chat link')
+              : t('common.chat.unableToPrepareChatLink')
           toast.error(message)
           return
         } finally {
@@ -184,7 +184,7 @@ export function ChatPresetsItem({ item }: { item: NavChatPresets }) {
       })
 
       if (!url) {
-        toast.error(t('Invalid chat link'))
+        toast.error(t('common.status.invalidChatLink'))
         return
       }
 

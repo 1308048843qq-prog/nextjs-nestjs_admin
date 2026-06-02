@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useCallback } from "react"
+import { useState, useCallback, useMemo } from "react"
 import { useTranslation } from "react-i18next"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { sysServerManagerApi } from "@/lib/api"
@@ -112,8 +112,16 @@ const defaultFormData: ServerFormData = {
 }
 
 export function SshServerManager() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const queryClient = useQueryClient()
+
+  // 根据当前语言动态选择时间本地化区域
+  const dateLocale = useMemo(() => {
+    const lang = i18n.language || "en"
+    if (lang.toLowerCase().startsWith("zh")) return "zh-CN"
+    if (lang.toLowerCase().startsWith("en")) return "en-US"
+    return lang
+  }, [i18n.language])
 
   // 状态
   const [queryParams, setQueryParams] = useState({
@@ -128,10 +136,10 @@ export function SshServerManager() {
   const [formOpen, setFormOpen] = useState(false)
   const [editingServer, setEditingServer] = useState<any | null>(null)
   const [formData, setFormData] = useState<ServerFormData>(defaultFormData)
-  
+
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [deletingServer, setDeletingServer] = useState<any | null>(null)
-  
+
   // 正在测试连接的服务器 ID 映射
   const [testingIds, setTestingIds] = useState<Record<number, boolean>>({})
   // 临时连接测试加载状态
@@ -164,19 +172,19 @@ export function SshServerManager() {
   const createMutation = useMutation({
     mutationFn: (data: Record<string, unknown>) => sysServerManagerApi.create(data),
     onSuccess: () => {
-      toast.success("添加监控服务器成功")
+      toast.success(t("monitor.server.msg.createSuccess"))
       setFormOpen(false)
       queryClient.invalidateQueries({ queryKey: ["sys-servers"] })
     },
     onError: (err: any) =>
-      toast.error(err?.response?.data?.message || "添加服务器失败"),
+      toast.error(err?.response?.data?.message || t("monitor.server.msg.createFail")),
   })
 
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: number; data: Record<string, unknown> }) =>
       sysServerManagerApi.update({ id, ...data }),
     onSuccess: () => {
-      toast.success("修改服务器配置成功")
+      toast.success(t("monitor.server.msg.updateSuccess"))
       setFormOpen(false)
       setEditingServer(null)
       queryClient.invalidateQueries({ queryKey: ["sys-servers"] })
@@ -208,7 +216,7 @@ export function SshServerManager() {
       }
       refetch() // 自动刷新列表获取最新的最后连接时间
     } catch (e: any) {
-      toast.error(e?.response?.data?.message || "连接测试出现异常")
+      toast.error(e?.response?.data?.message || t("monitor.server.msg.testException"))
     } finally {
       setTestingIds((prev) => ({ ...prev, [id]: false }))
     }
@@ -217,7 +225,7 @@ export function SshServerManager() {
   // 4. 临时参数连通性测试
   const handleTestTemp = async () => {
     if (!formData.host || !formData.port) {
-      toast.error("请输入主机 IP 与端口号后再测试")
+      toast.error(t("monitor.server.msg.needHostAndPort"))
       return
     }
     setIsTestingTemp(true)
@@ -227,12 +235,12 @@ export function SshServerManager() {
         port: Number(formData.port),
       })
       if (res.success) {
-        toast.success("连通测试成功！TCP 握手已成功建立。")
+        toast.success(t("monitor.server.msg.tempTestSuccess"))
       } else {
-        toast.error(`连通测试失败: ${res.message || "目标主机未开启对应端口"}`)
+        toast.error(t("monitor.server.msg.tempTestFail", { message: res.message || t("monitor.server.msg.portNotOpen") }))
       }
     } catch (e: any) {
-      toast.error(e?.response?.data?.message || "测试临时连接出错")
+      toast.error(e?.response?.data?.message || t("monitor.server.msg.tempTestException"))
     } finally {
       setIsTestingTemp(false)
     }
@@ -274,7 +282,7 @@ export function SshServerManager() {
 
   const handleSubmit = useCallback(async () => {
     if (!formData.name || !formData.host || !formData.port || !formData.username) {
-      toast.error("请填完所有必填项")
+      toast.error(t("monitor.server.msg.fillRequired"))
       return
     }
 
@@ -301,7 +309,7 @@ export function SshServerManager() {
     } else {
       createMutation.mutate(data)
     }
-  }, [formData, editingServer, createMutation, updateMutation])
+  }, [formData, editingServer, createMutation, updateMutation, t])
 
   return (
     <TooltipProvider>
@@ -310,30 +318,30 @@ export function SshServerManager() {
       <div className="flex flex-wrap items-center justify-between gap-4 bg-card border rounded-xl p-4">
         <div className="flex flex-wrap items-center gap-3">
           <Input
-            placeholder="按服务器名称搜索"
+            placeholder={t("monitor.server.placeholder.searchByName")}
             value={searchForm.name}
             onChange={(e) => setSearchForm((p) => ({ ...p, name: e.target.value }))}
             className="h-9 w-44"
           />
           <Input
-            placeholder="按主机 IP 搜索"
+            placeholder={t("monitor.server.placeholder.searchByHost")}
             value={searchForm.host}
             onChange={(e) => setSearchForm((p) => ({ ...p, host: e.target.value }))}
             className="h-9 w-44"
           />
           <Button size="sm" onClick={handleSearch} className="h-9">
             <Search className="mr-1.5 h-3.5 w-3.5" />
-            搜索
+            {t("common.actions.search")}
           </Button>
           <Button size="sm" variant="outline" onClick={handleReset} className="h-9">
             <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
-            重置
+            {t("common.actions.reset")}
           </Button>
         </div>
 
         <Button onClick={handleAdd} size="sm" className="h-9">
           <Plus className="mr-1.5 h-4 w-4" />
-          新增 SSH 服务器
+          {t("monitor.server.actions.addServer")}
         </Button>
       </div>
 
@@ -343,26 +351,26 @@ export function SshServerManager() {
           <TableHeader>
             <TableRow>
               <TableHead className="w-12 text-center">ID</TableHead>
-              <TableHead>服务器名称</TableHead>
-              <TableHead>主机 IP/域名</TableHead>
-              <TableHead className="text-center">SSH 端口</TableHead>
-              <TableHead>SSH 账户</TableHead>
-              <TableHead className="text-center">状态</TableHead>
-              <TableHead className="text-center">上一次连通时间</TableHead>
-              <TableHead className="text-center">操作</TableHead>
+              <TableHead>{t("monitor.server.fields.name")}</TableHead>
+              <TableHead>{t("monitor.server.fields.host")}</TableHead>
+              <TableHead className="text-center">{t("monitor.server.fields.port")}</TableHead>
+              <TableHead>{t("monitor.server.fields.username")}</TableHead>
+              <TableHead className="text-center">{t("monitor.server.fields.status")}</TableHead>
+              <TableHead className="text-center">{t("monitor.server.fields.lastConnect")}</TableHead>
+              <TableHead className="text-center">{t("common.operation")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {isLoading ? (
               <TableRow>
                 <TableCell colSpan={8} className="text-center py-10 text-muted-foreground">
-                  数据加载中...
+                  {t("common.loading")}
                 </TableCell>
               </TableRow>
             ) : items.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={8} className="text-center py-10 text-muted-foreground">
-                  暂无远程服务器配置，请点击“新增 SSH 服务器”
+                  {t("monitor.server.empty")}
                 </TableCell>
               </TableRow>
             ) : (
@@ -388,14 +396,14 @@ export function SshServerManager() {
                           : "bg-slate-500/10 text-slate-600 border-slate-500/20"
                       }`}
                     >
-                      {server.status === 1 ? "监控中" : "已禁用"}
+                      {server.status === 1 ? t("monitor.server.status.monitoring") : t("monitor.server.status.disabled")}
                     </span>
                   </TableCell>
                   <TableCell className="text-center text-xs font-mono text-muted-foreground">
                     {server.lastConnectTime ? (
                       <span className="flex items-center justify-center gap-1 text-emerald-600">
                         <CheckCircle2 className="h-3 w-3" />
-                        {new Date(server.lastConnectTime).toLocaleString("zh-CN")}
+                        {new Date(server.lastConnectTime).toLocaleString(dateLocale)}
                       </span>
                     ) : (
                       <span className="text-muted-foreground/60">-</span>
@@ -466,34 +474,34 @@ export function SshServerManager() {
         <DialogContent className="sm:max-w-[550px]">
           <DialogHeader>
             <DialogTitle>
-              {editingServer ? "编辑 SSH 监控服务器" : "添加 SSH 监控服务器"}
+              {editingServer ? t("monitor.server.dialog.editTitle") : t("monitor.server.dialog.addTitle")}
             </DialogTitle>
-            <DialogDescription>配置一台需要监控主机 SSH 端口或后续用作自动化运维测试的远程服务器。</DialogDescription>
+            <DialogDescription>{t("monitor.server.dialog.description")}</DialogDescription>
           </DialogHeader>
-          
+
           <div className="grid gap-4 py-4 max-h-[480px] overflow-y-auto px-1">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label>服务器名称 <span className="text-destructive">*</span></Label>
+                <Label>{t("monitor.server.fields.name")} <span className="text-destructive">*</span></Label>
                 <Input
                   value={formData.name}
                   onChange={(e) => setFormData((p) => ({ ...p, name: e.target.value }))}
-                  placeholder="如：杭州二号业务机"
+                  placeholder={t("monitor.server.placeholder.name")}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>主机 IP/域名 <span className="text-destructive">*</span></Label>
+                <Label>{t("monitor.server.fields.host")} <span className="text-destructive">*</span></Label>
                 <Input
                   value={formData.host}
                   onChange={(e) => setFormData((p) => ({ ...p, host: e.target.value }))}
-                  placeholder="如：192.168.1.100"
+                  placeholder={t("monitor.server.placeholder.host")}
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label>SSH 端口 <span className="text-destructive">*</span></Label>
+                <Label>{t("monitor.server.fields.port")} <span className="text-destructive">*</span></Label>
                 <Input
                   type="number"
                   value={formData.port}
@@ -502,7 +510,7 @@ export function SshServerManager() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>SSH 账户名 <span className="text-destructive">*</span></Label>
+                <Label>{t("monitor.server.fields.username")} <span className="text-destructive">*</span></Label>
                 <Input
                   value={formData.username}
                   onChange={(e) => setFormData((p) => ({ ...p, username: e.target.value }))}
@@ -513,7 +521,7 @@ export function SshServerManager() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label>认证方式</Label>
+                <Label>{t("monitor.server.fields.authType")}</Label>
                 <Select
                   value={String(formData.authType)}
                   onValueChange={(v) => setFormData((p) => ({ ...p, authType: Number(v) }))}
@@ -522,37 +530,37 @@ export function SshServerManager() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="1">密码认证</SelectItem>
-                    <SelectItem value="2">RSA 密钥认证</SelectItem>
+                    <SelectItem value="1">{t("monitor.server.authType.password")}</SelectItem>
+                    <SelectItem value="2">{t("monitor.server.authType.rsaKey")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label>监控状态</Label>
+                <Label>{t("monitor.server.fields.status")}</Label>
                 <div className="flex items-center gap-3 pt-2">
                   <Switch
                     checked={formData.status === 1}
                     onCheckedChange={(c) => setFormData((p) => ({ ...p, status: c ? 1 : 0 }))}
                   />
-                  <span className="text-sm">{formData.status === 1 ? "启用监控" : "已禁用"}</span>
+                  <span className="text-sm">{formData.status === 1 ? t("monitor.server.status.enabled") : t("monitor.server.status.disabled")}</span>
                 </div>
               </div>
             </div>
 
             {formData.authType === 1 ? (
               <div className="space-y-1.5">
-                <Label>SSH 密码</Label>
+                <Label>{t("monitor.server.fields.password")}</Label>
                 <Input
                   type="password"
                   value={formData.password}
                   onChange={(e) => setFormData((p) => ({ ...p, password: e.target.value }))}
-                  placeholder="为空时表示不更新密码"
+                  placeholder={t("monitor.server.placeholder.passwordKeep")}
                 />
               </div>
             ) : (
               <>
                 <div className="space-y-1.5">
-                  <Label>私钥内容 (PEM)</Label>
+                  <Label>{t("monitor.server.fields.privateKey")}</Label>
                   <Textarea
                     value={formData.privateKey}
                     onChange={(e) => setFormData((p) => ({ ...p, privateKey: e.target.value }))}
@@ -562,12 +570,12 @@ export function SshServerManager() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>私钥密钥短语 (Passphrase)</Label>
+                  <Label>{t("monitor.server.fields.passphrase")}</Label>
                   <Input
                     type="password"
                     value={formData.passphrase}
                     onChange={(e) => setFormData((p) => ({ ...p, passphrase: e.target.value }))}
-                    placeholder="选填"
+                    placeholder={t("common.optional")}
                   />
                 </div>
               </>
@@ -575,7 +583,7 @@ export function SshServerManager() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label>排序号</Label>
+                <Label>{t("monitor.server.fields.sort")}</Label>
                 <Input
                   type="number"
                   value={formData.sort}
@@ -586,11 +594,11 @@ export function SshServerManager() {
             </div>
 
             <div className="space-y-1.5">
-              <Label>备注描述</Label>
+              <Label>{t("monitor.server.fields.description")}</Label>
               <Textarea
                 value={formData.description}
                 onChange={(e) => setFormData((p) => ({ ...p, description: e.target.value }))}
-                placeholder="对该台主机的说明（可选）"
+                placeholder={t("monitor.server.placeholder.description")}
                 rows={2}
               />
             </div>
@@ -605,9 +613,9 @@ export function SshServerManager() {
               className="text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50"
             >
               <Activity className={`mr-1.5 h-3.5 w-3.5 ${isTestingTemp ? "animate-pulse" : ""}`} />
-              测试临时连通性
+              {t("monitor.server.actions.testTempConnection")}
             </Button>
-            
+
             <div className="flex gap-2">
               <Button variant="outline" onClick={() => setFormOpen(false)}>
                 {t("common.actions.cancel")}

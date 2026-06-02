@@ -206,7 +206,7 @@ export const InlineCitationCarouselPrev = ({
     <Button
       variant='ghost'
       size='icon-sm'
-      aria-label={t('Previous')}
+      aria-label={t('common.actions.previous')}
       className={cn('shrink-0', className)}
       onClick={handleClick}
       type='button'
@@ -236,7 +236,7 @@ export const InlineCitationCarouselNext = ({
     <Button
       variant='ghost'
       size='icon-sm'
-      aria-label={t('Next')}
+      aria-label={t('common.actions.next')}
       className={cn('shrink-0', className)}
       onClick={handleClick}
       type='button'

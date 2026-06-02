@@ -110,12 +110,12 @@ export function SshTerminalDialog({
         }
 
         ws.onclose = (event) => {
-          terminal.write(`\r\n[WebSocket 连接关闭: ${event.reason || "未知原因"}]\r\n`)
+          terminal.write(`\r\n[${t("monitor.server.terminal.wsClosed")}: ${event.reason || t("monitor.server.terminal.unknownReason")}]\r\n`)
           setConnecting(false)
         }
 
         ws.onerror = () => {
-          terminal.write("\r\n[WebSocket 传输发生错误]\r\n")
+          terminal.write(`\r\n[${t("monitor.server.terminal.wsError")}]\r\n`)
           setConnecting(false)
         }
 
@@ -165,7 +165,7 @@ export function SshTerminalDialog({
         resizeObserver.disconnect()
       }
     }
-  }, [open, serverId])
+  }, [open, serverId, t])
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

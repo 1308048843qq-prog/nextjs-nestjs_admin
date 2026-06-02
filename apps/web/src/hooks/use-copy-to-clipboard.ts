@@ -38,9 +38,9 @@ export function useCopyToClipboard(options?: UseCopyToClipboardOptions) {
 
   const copyToClipboard = useCallback(
     async (text: string): Promise<boolean> => {
-      const resolvedSuccessMessage = successMessage ?? t('Copied to clipboard')
+      const resolvedSuccessMessage = successMessage ?? t('common.feedback.copiedToClipboard')
       const resolvedErrorMessage =
-        errorMessage ?? t('Failed to copy to clipboard')
+        errorMessage ?? t('common.status.copyFailed')
       const success = await copyToClipboardUtil(text)
 
       if (success) {

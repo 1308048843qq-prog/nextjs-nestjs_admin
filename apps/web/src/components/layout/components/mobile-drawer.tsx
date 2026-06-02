@@ -99,7 +99,7 @@ function MobileUserProfile({ user, onNavigate }: MobileUserProfileProps) {
           className='text-primary/60 hover:text-primary/80 border-border flex items-center gap-2.5 border-b p-2.5 transition-colors'
         >
           <User className='size-4' />
-          {t('Profile')}
+          {t('common.labels.profile')}
         </Link>
 
         <Link
@@ -108,7 +108,7 @@ function MobileUserProfile({ user, onNavigate }: MobileUserProfileProps) {
           className='text-primary/60 hover:text-primary/80 border-border flex items-center gap-2.5 border-b p-2.5 transition-colors'
         >
           <Wallet className='size-4' />
-          {t('Wallet')}
+          {t('common.labels.wallet')}
         </Link>
 
         {/* Sign out - consistent style */}
@@ -118,7 +118,7 @@ function MobileUserProfile({ user, onNavigate }: MobileUserProfileProps) {
           className='text-destructive hover:text-destructive/80 h-auto w-full justify-start gap-2.5 p-2.5 hover:bg-transparent'
         >
           <LogOut className='size-4' />
-          {t('Sign out')}
+          {t('common.auth.signOut')}
         </Button>
       </div>
 
@@ -143,7 +143,7 @@ function MobileSignInButton({ onNavigate }: MobileSignInButtonProps) {
       className='h-10 w-full'
       render={<Link href='/sign-in' onClick={onNavigate} />}
     >
-      {t('Sign in')}
+      {t('common.auth.signIn')}
     </Button>
   )
 }
@@ -222,7 +222,7 @@ export function MobileDrawer({
                   size='icon-sm'
                   onClick={onClose}
                   className='hover:text-primary cursor-pointer'
-                  aria-label={t('Close menu')}
+                  aria-label={t('common.actions.closeMenu')}
                 >
                   <X className='size-5' />
                 </Button>

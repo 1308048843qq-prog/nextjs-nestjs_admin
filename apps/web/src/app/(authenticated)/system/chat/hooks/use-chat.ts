@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { sysChatApi, sysFileApi } from "@/lib/api"
 import { toast } from "sonner"
-
 export interface ChatRoom {
   id: string
   type: "private" | "group"
@@ -30,7 +29,15 @@ export interface ChatMessage {
 }
 
 export function useChat() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  // 根据当前语言动态选择时间本地化区域
+  const dateLocale = useMemo(() => {
+    const lang = i18n.language || "en"
+    if (lang.toLowerCase().startsWith("zh")) return "zh-CN"
+    if (lang.toLowerCase().startsWith("en")) return "en-US"
+    return lang
+  }, [i18n.language])
+
   const queryClient = useQueryClient()
   const messageEndRef = useRef<HTMLDivElement>(null)
   const wsRef = useRef<WebSocket | null>(null)
@@ -56,20 +63,26 @@ export function useChat() {
   const [quickReplies, setQuickReplies] = useState<string[]>(() => {
     if (typeof window !== "undefined") {
       const stored = window.localStorage.getItem("chat_quick_replies")
-      return stored ? JSON.parse(stored) : [
-        "你好，有什么可以帮助你的吗？",
-        "好的，我知道了",
-        "稍等，我确认一下",
-        "收到，马上处理",
-        "感谢你的反馈",
-        "这个问题我需要核实一下，稍后回复你",
-        "没问题，可以的",
-        "抱歉，让你久等了",
-        "请问还有其他问题吗？",
-        "祝你工作顺利！"
-      ]
+      if (stored) {
+        try {
+          return JSON.parse(stored)
+        } catch {
+          // 解析失败时使用默认
+        }
+      }
     }
-    return []
+    return [
+      t("system.chat.defaultReplies.greeting"),
+      t("system.chat.defaultReplies.acknowledged"),
+      t("system.chat.defaultReplies.checking"),
+      t("system.chat.defaultReplies.received"),
+      t("system.chat.defaultReplies.thanks"),
+      t("system.chat.defaultReplies.needToVerify"),
+      t("system.chat.defaultReplies.noProblem"),
+      t("system.chat.defaultReplies.sorryWait"),
+      t("system.chat.defaultReplies.anythingElse"),
+      t("system.chat.defaultReplies.goodLuck"),
+    ]
   })
   const [quickReplyTextarea, setQuickReplyTextarea] = useState("")
   const [manageQuickReplyOpen, setManageQuickReplyOpen] = useState(false)
@@ -205,7 +218,7 @@ export function useChat() {
             // 无论是否属于当前聊天室，只要有新消息都要触发会话列表刷新
             queryClient.invalidateQueries({ queryKey: ["chat-rooms"] })
           } else if (data.event === "notice") {
-            toast.info(`📢 ${data.data?.title || "新公告"}`)
+            toast.info(data.data?.title || t("common.labels.notice"))
             queryClient.invalidateQueries({ queryKey: ["unread-notice-count"] })
           } else if (data.event === "unread") {
             queryClient.invalidateQueries({ queryKey: ["unread-notice-count"] })
@@ -236,7 +249,7 @@ export function useChat() {
     } catch {
       setConnected(false)
     }
-  }, [queryClient])
+  }, [queryClient]) // eslint-disable-line react-hooks/exhaustive-deps -- t is stable from useTranslation
 
   // 当切换会话时清空本地消息，并对单聊未读消息进行已读标记和缓存刷新
   useEffect(() => {
@@ -292,36 +305,36 @@ export function useChat() {
       .split("\n")
       .map((line) => line.trim())
       .filter((line) => line.length > 0)
-    
+
     if (lines.length === 0) {
-      toast.error("常用语不能为空")
+      toast.error(t("system.chat.toast.quickRepliesEmpty"))
       return
     }
     setQuickReplies(lines)
     window.localStorage.setItem("chat_quick_replies", JSON.stringify(lines))
     setManageQuickReplyOpen(false)
-    toast.success("常用语保存成功")
-  }, [quickReplyTextarea])
+    toast.success(t("system.chat.toast.quickRepliesSaved"))
+  }, [quickReplyTextarea, t])
 
   // 重置常用语
   const handleResetQuickReplies = useCallback(() => {
     const defaultReplies = [
-      "你好，有什么可以帮助你的吗？",
-      "好的，我知道了",
-      "稍等，我确认一下",
-      "收到，马上处理",
-      "感谢你的反馈",
-      "这个问题我需要核实一下，稍后回复你",
-      "没问题，可以的",
-      "抱歉，让你久等了",
-      "请问还有其他问题吗？",
-      "祝你工作顺利！"
+      t("system.chat.defaultReplies.greeting"),
+      t("system.chat.defaultReplies.acknowledged"),
+      t("system.chat.defaultReplies.checking"),
+      t("system.chat.defaultReplies.received"),
+      t("system.chat.defaultReplies.thanks"),
+      t("system.chat.defaultReplies.needToVerify"),
+      t("system.chat.defaultReplies.noProblem"),
+      t("system.chat.defaultReplies.sorryWait"),
+      t("system.chat.defaultReplies.anythingElse"),
+      t("system.chat.defaultReplies.goodLuck"),
     ]
     setQuickReplies(defaultReplies)
     window.localStorage.setItem("chat_quick_replies", JSON.stringify(defaultReplies))
     setQuickReplyTextarea(defaultReplies.join("\n"))
-    toast.success("常用语已恢复默认")
-  }, [])
+    toast.success(t("system.chat.toast.quickRepliesReset"))
+  }, [t])
 
   // 打开管理常用语弹窗
   const openManageQuickReplies = useCallback(() => {
@@ -336,7 +349,7 @@ export function useChat() {
     const file = files[0]
 
     if (file.size > 10 * 1024 * 1024) {
-      toast.error("图片大小不能超过 10MB")
+      toast.error(t("system.chat.toast.imageTooLarge"))
       return
     }
 
@@ -346,7 +359,7 @@ export function useChat() {
       if (res && res.url) {
         const ws = wsRef.current
         if (!ws || ws.readyState !== WebSocket.OPEN) {
-          toast.error("连接已断开，发送失败")
+          toast.error(t("system.chat.toast.connectionLost"))
           return
         }
 
@@ -373,17 +386,17 @@ export function useChat() {
             })
           )
         }
-        toast.success("图片发送成功")
+        toast.success(t("system.chat.toast.imageSent"))
       } else {
-        toast.error("图片上传失败，未获取到图片链接")
+        toast.error(t("system.chat.toast.imageUploadFailNoUrl"))
       }
     } catch (err: any) {
-      toast.error(err?.message || "图片上传失败")
+      toast.error(err?.message || t("system.chat.toast.imageUploadFail"))
     } finally {
       setUploading(false)
       if (fileInputRef.current) fileInputRef.current.value = ""
     }
-  }, [selectedRoom])
+  }, [selectedRoom, t])
 
   // 发送消息
   const handleSendMessage = useCallback(() => {
@@ -392,7 +405,7 @@ export function useChat() {
     const ws = wsRef.current
     if (!ws || ws.readyState !== WebSocket.OPEN) {
       console.error("[useChat] Failed to send message: WebSocket connection is not OPEN", ws?.readyState)
-      toast.error("WebSocket 连接断开，无法发送消息")
+      toast.error(t("system.chat.toast.wsDisconnected"))
       return
     }
 
@@ -419,7 +432,7 @@ export function useChat() {
     }
 
     setMessageInput("")
-  }, [messageInput, selectedRoom])
+  }, [messageInput, selectedRoom, t])
 
   // 拉黑/解除拉黑好友
   const handleBlockToggle = useCallback(async () => {
@@ -427,28 +440,28 @@ export function useChat() {
     try {
       if (isBlocked) {
         await sysChatApi.unblock(selectedRoom.targetId)
-        toast.success(t("system.chat.removed_from_blacklist"))
+        toast.success(t("system.chat.removedFromBlacklist"))
       } else {
         await sysChatApi.block(selectedRoom.targetId)
-        toast.success(t("system.chat.blocked_friend"))
+        toast.success(t("system.chat.blockedFriend"))
       }
       refetchBlocked()
     } catch {
-      toast.error(t("system.chat.operation_failed"))
+      toast.error(t("system.chat.operationFailed"))
     }
   }, [selectedRoom, isBlocked, refetchBlocked, t])
 
   // 清空聊天记录
   const handleClearHistory = useCallback(async () => {
     if (!selectedRoom) return
-    if (!window.confirm(t("system.chat.clear_history_confirm"))) return
+    if (!window.confirm(t("system.chat.clearHistoryConfirm"))) return
     try {
       await sysChatApi.clearHistory(selectedRoom.targetId)
-      toast.success(t("system.chat.cleared_history"))
+      toast.success(t("system.chat.clearedHistory"))
       setLocalMessages([])
       queryClient.invalidateQueries({ queryKey: ["chat-history", selectedRoom.id] })
     } catch {
-      toast.error(t("system.chat.clear_failed"))
+      toast.error(t("system.chat.clearFailed"))
     }
   }, [selectedRoom, queryClient, t])
 
@@ -457,12 +470,12 @@ export function useChat() {
     mutationFn: (data: { name: string; memberIds: number[] }) =>
       sysChatApi.createGroup(data),
     onSuccess: () => {
-      toast.success("群聊创建成功")
+      toast.success(t("system.chat.toast.groupCreateSuccess"))
       setCreateGroupOpen(false)
       setNewGroupName("")
       queryClient.invalidateQueries({ queryKey: ["chat-rooms"] })
     },
-    onError: () => toast.error("群聊创建失败"),
+    onError: () => toast.error(t("system.chat.toast.groupCreateFail")),
   })
 
   // 过滤会话列表
@@ -483,24 +496,24 @@ export function useChat() {
     yesterday.setDate(now.getDate() - 1)
     const isYesterday = date.toDateString() === yesterday.toDateString()
     
-    const timePart = date.toLocaleTimeString("zh-CN", {
+    const timePart = date.toLocaleTimeString(dateLocale, {
       hour: "2-digit",
       minute: "2-digit",
       hour12: false,
     })
-    
+
     if (isToday) {
       return timePart
     }
     if (isYesterday) {
       return `${t("system.chat.yesterday")} ${timePart}`
     }
-    const datePart = date.toLocaleDateString("zh-CN", {
+    const datePart = date.toLocaleDateString(dateLocale, {
       month: "2-digit",
       day: "2-digit",
     })
     return `${datePart} ${timePart}`
-  }, [t])
+  }, [t, dateLocale])
 
   const [sidebarOpen, setSidebarOpen] = useState(true)
 

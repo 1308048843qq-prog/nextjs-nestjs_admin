@@ -1,4 +1,4 @@
-﻿import * as React from 'react'
+import * as React from 'react'
 import { Check, ChevronsUpDown } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
@@ -208,7 +208,7 @@ export function ComboboxInput({
               {t(emptyText)}
               {allowCustomValue && searchValue.trim() && (
                 <div className='text-muted-foreground mt-1 text-xs'>
-                  {t('Press Enter to use "{{value}}"', {
+                  {t('common.inputs.pressEnterToUse', {
                     value: searchValue.trim(),
                   })}
                 </div>

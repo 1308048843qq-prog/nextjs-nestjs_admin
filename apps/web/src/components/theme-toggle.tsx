@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { Moon, Sun, Monitor } from "lucide-react";
+import { Check, Moon, Sun, Monitor } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@/context/theme-provider";
 import { Button } from "@/components/ui/button";
@@ -40,17 +40,17 @@ export function ThemeToggle() {
         <DropdownMenuItem onClick={() => setTheme("light")}>
           <Sun className="mr-2 h-4 w-4" />
           <span>{t("common.theme.light")}</span>
-          {theme === "light" && <span className="ml-auto">✓</span>}
+          {theme === "light" && <Check className="ml-auto h-4 w-4" />}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setTheme("dark")}>
           <Moon className="mr-2 h-4 w-4" />
           <span>{t("common.theme.dark")}</span>
-          {theme === "dark" && <span className="ml-auto">✓</span>}
+          {theme === "dark" && <Check className="ml-auto h-4 w-4" />}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setTheme("system")}>
           <Monitor className="mr-2 h-4 w-4" />
           <span>{t("common.theme.system")}</span>
-          {theme === "system" && <span className="ml-auto">✓</span>}
+          {theme === "system" && <Check className="ml-auto h-4 w-4" />}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

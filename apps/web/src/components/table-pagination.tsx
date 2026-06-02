@@ -35,7 +35,7 @@ export function TablePagination({
     <div className="flex items-center justify-between border-t px-4 py-3 bg-card rounded-b-lg">
       <div className="flex items-center gap-4 text-sm text-muted-foreground">
         <span className="whitespace-nowrap">
-          {t("Page {{current}} of {{total}}", {
+          {t("common.pagination.pageOf", {
             current: page,
             total: totalPages,
           })}
@@ -60,7 +60,7 @@ export function TablePagination({
               </SelectContent>
             </Select>
             <span className="text-sm font-medium whitespace-nowrap">
-              {t("Rows per page")}
+              {t("common.pagination.rowsPerPage")}
             </span>
           </div>
         )}

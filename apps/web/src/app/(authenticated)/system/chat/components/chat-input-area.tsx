@@ -60,7 +60,7 @@ export function ChatInputArea({
           className="h-8 w-8 text-muted-foreground hover:text-foreground"
           onClick={() => fileInputRef.current?.click()}
           disabled={uploading}
-          title={t("system.chat.send_image")}
+          title={t("system.chat.sendImage")}
         >
           {uploading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -77,14 +77,14 @@ export function ChatInputArea({
               variant="ghost"
               size="icon"
               className="h-8 w-8 text-muted-foreground hover:text-foreground"
-              title={t("system.chat.quick_reply")}
+              title={t("system.chat.quickReply")}
             >
               <Zap className="h-4 w-4" />
             </Button>
           )} />
           <PopoverContent className="w-80 p-0" align="start">
             <div className="flex items-center justify-between p-2.5 border-b">
-              <span className="text-xs font-semibold">{t("system.chat.quick_reply")}</span>
+              <span className="text-xs font-semibold">{t("system.chat.quickReply")}</span>
               <Button
                 variant="link"
                 size="sm"
@@ -118,7 +118,7 @@ export function ChatInputArea({
           ref={inputRef}
           value={messageInput}
           onChange={(e) => setMessageInput(e.target.value)}
-          placeholder={t("system.chat.input_placeholder")}
+          placeholder={t("system.chat.inputPlaceholder")}
           className="flex-1"
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {

@@ -80,7 +80,7 @@ export default function ChatPage() {
   return (
     <SectionPageLayout>
       <SectionPageLayout.Title icon={PageIcon}>
-        即时通讯
+        {t("system.chat.title")}
         <Badge
           variant={connected ? "default" : "secondary"}
           className={cn(
@@ -90,12 +90,12 @@ export default function ChatPage() {
               : ""
           )}
         >
-          {connected ? "已连接" : "未连接"}
+          {connected ? t("system.chat.connected") : t("system.chat.disconnected")}
         </Badge>
       </SectionPageLayout.Title>
       <SectionPageLayout.Actions>
         <Button size="sm" onClick={() => setCreateGroupOpen(true)}>
-          创建群聊
+          {t("system.chat.createGroup")}
         </Button>
       </SectionPageLayout.Actions>
       <SectionPageLayout.Content>
@@ -166,14 +166,14 @@ export default function ChatPage() {
         <Dialog open={createGroupOpen} onOpenChange={setCreateGroupOpen}>
           <DialogContent className="sm:max-w-[400px]">
             <DialogHeader>
-              <DialogTitle>创建群聊</DialogTitle>
+              <DialogTitle>{t("system.chat.createGroup")}</DialogTitle>
               <DialogDescription>
-                输入群名称创建一个新的群聊
+                {t("system.chat.createGroupDesc")}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
               <Input
-                placeholder="群名称"
+                placeholder={t("system.chat.groupNamePlaceholder")}
                 value={newGroupName}
                 onChange={(e) => setNewGroupName(e.target.value)}
               />
@@ -196,7 +196,7 @@ export default function ChatPage() {
                   !newGroupName.trim() || createGroupMutation.isPending
                 }
               >
-                {createGroupMutation.isPending ? "创建中..." : "创建"}
+                {createGroupMutation.isPending ? t("system.chat.creating") : t("common.actions.create")}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -227,15 +227,15 @@ export default function ChatPage() {
         <Dialog open={manageQuickReplyOpen} onOpenChange={setManageQuickReplyOpen}>
           <DialogContent className="sm:max-w-[460px]">
             <DialogHeader>
-              <DialogTitle>{t("system.chat.manage_quick_reply")}</DialogTitle>
+              <DialogTitle>{t("system.chat.manageQuickReply")}</DialogTitle>
               <DialogDescription>
-                {t("system.chat.quick_reply_tip")}
+                {t("system.chat.quickReplyTip")}
               </DialogDescription>
             </DialogHeader>
             <div className="py-4">
               <textarea
                 className="w-full h-48 p-3 rounded-md border bg-transparent text-sm focus:outline-none focus:ring-1 focus:ring-primary resize-none"
-                placeholder={t("system.chat.input_quick_reply_placeholder")}
+                placeholder={t("system.chat.inputQuickReplyPlaceholder")}
                 value={quickReplyTextarea}
                 onChange={(e) => setQuickReplyTextarea(e.target.value)}
               />

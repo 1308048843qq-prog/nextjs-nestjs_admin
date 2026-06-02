@@ -178,7 +178,7 @@ export default function NoticeManagementPage() {
       queryClient.invalidateQueries({ queryKey: ["my-notices"] })
     },
     onError: (err: any) =>
-      toast.error(err?.response?.data?.message || "发布失败"),
+      toast.error(err?.response?.data?.message || t("system.notice.msg.publishFail")),
   })
 
   // 4. 推送审计与重试

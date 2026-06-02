@@ -1,6 +1,7 @@
 "use client"
 
 import React from "react"
+import { useTranslation } from "react-i18next"
 import { Search, Loader2, Users, Hash } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -28,6 +29,8 @@ export function ChatSidebar({
   setSelectedRoom,
   sidebarOpen,
 }: ChatSidebarProps) {
+  const { t } = useTranslation()
+
   // 获取头像初始字母
   const getInitial = (name: string) =>
     name ? name.charAt(0).toUpperCase() : "?"
@@ -45,7 +48,7 @@ export function ChatSidebar({
         <div className="relative">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="搜索会话..."
+            placeholder={t("system.chat.searchPlaceholder")}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-9 h-9"
@@ -58,11 +61,11 @@ export function ChatSidebar({
         {roomsLoading ? (
           <div className="flex items-center justify-center h-32 text-muted-foreground">
             <Loader2 className="h-5 w-5 animate-spin mr-2" />
-            加载中...
+            {t("common.loading")}
           </div>
         ) : filteredRooms.length === 0 ? (
           <div className="flex items-center justify-center h-32 text-muted-foreground text-sm">
-            暂无会话
+            {t("system.chat.noRooms")}
           </div>
         ) : (
           <div className="space-y-0.5 p-2">
@@ -103,7 +106,7 @@ export function ChatSidebar({
                     </span>
                   </div>
                   <span className="text-xs text-muted-foreground">
-                    {room.type === "private" ? "私聊" : "群聊"}
+                    {room.type === "private" ? t("system.chat.private") : t("system.chat.group")}
                   </span>
                 </div>
                 {room.unread > 0 && (

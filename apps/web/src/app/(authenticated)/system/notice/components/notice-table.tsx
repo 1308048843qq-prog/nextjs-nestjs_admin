@@ -74,7 +74,13 @@ export function NoticeTable({
   onShowLogs,
   onRetry,
 }: NoticeTableProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const dateLocale = useMemo(() => {
+    const lang = i18n.language || "en"
+    if (lang.toLowerCase().startsWith("zh")) return "zh-CN"
+    if (lang.toLowerCase().startsWith("en")) return "en-US"
+    return lang
+  }, [i18n.language])
 
   const columns = useMemo<ColumnDef<SysNotice>[]>(
     () => [
@@ -90,7 +96,7 @@ export function NoticeTable({
       },
       {
         accessorKey: "title",
-        header: "标题",
+        header: t("system.notice.fields.title"),
         cell: ({ getValue }) => (
           <span className="font-semibold max-w-sm truncate block">
             {getValue() as string}
@@ -99,7 +105,7 @@ export function NoticeTable({
       },
       {
         accessorKey: "noticeType",
-        header: "公告类型",
+        header: t("system.notice.fields.type"),
         meta: { className: "text-center" },
         cell: ({ getValue }) => {
           const type = getValue() as number
@@ -108,29 +114,29 @@ export function NoticeTable({
               variant={type === 1 ? "secondary" : "outline"}
               className={type === 2 ? "border-amber-500/30 text-amber-600 bg-amber-500/5" : ""}
             >
-              {type === 1 ? "通知" : "公告"}
+              {type === 1 ? t("system.notice.type.notification") : t("system.notice.type.announcement")}
             </Badge>
           )
         },
       },
       {
         accessorKey: "targetType",
-        header: "接收范围",
+        header: t("system.notice.fields.target"),
         meta: { className: "text-center" },
         cell: ({ getValue }) => {
           const v = getValue() as number
           return (
             <span className="text-sm">
-              {v === 1 && "指定用户"}
-              {v === 2 && "按部门"}
-              {v === 3 && "全部用户"}
+              {v === 1 && t("system.notice.target.specified")}
+              {v === 2 && t("system.notice.target.dept")}
+              {v === 3 && t("system.notice.target.all")}
             </span>
           )
         },
       },
       {
         accessorKey: "status",
-        header: "发布状态",
+        header: t("system.notice.fields.status"),
         meta: { className: "text-center" },
         cell: ({ getValue }) => {
           const s = getValue() as number
@@ -139,20 +145,20 @@ export function NoticeTable({
               variant={s === 1 ? "default" : "secondary"}
               className={s === 1 ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20" : ""}
             >
-              {s === 1 ? "已发布" : "草稿"}
+              {s === 1 ? t("system.notice.status.published") : t("system.notice.status.draft")}
             </Badge>
           )
         },
       },
       {
         accessorKey: "createdAt",
-        header: "创建时间",
+        header: t("system.notice.fields.createdAt"),
         meta: { className: "text-center" },
         cell: ({ getValue }) => {
           const v = getValue() as string
           return v ? (
             <span className="text-xs text-muted-foreground">
-              {new Date(v).toLocaleString("zh-CN")}
+              {new Date(v).toLocaleString(dateLocale)}
             </span>
           ) : (
             "-"
@@ -173,7 +179,7 @@ export function NoticeTable({
                   size="icon"
                   className="h-7 w-7 text-emerald-600"
                   onClick={() => onPublish(notice.id)}
-                  tooltip="发布"
+                  tooltip={t("system.notice.actions.publish")}
                 >
                   <Send className="h-3.5 w-3.5" />
                 </ActionTooltipButton>
@@ -184,7 +190,7 @@ export function NoticeTable({
                     size="icon"
                     className="h-7 w-7 text-blue-600"
                     onClick={() => onShowLogs(notice)}
-                    tooltip="推送审计"
+                    tooltip={t("system.notice.actions.pushAudit")}
                   >
                     <List className="h-3.5 w-3.5" />
                   </ActionTooltipButton>
@@ -193,7 +199,7 @@ export function NoticeTable({
                     size="icon"
                     className="h-7 w-7 text-amber-600"
                     onClick={() => onRetry(notice)}
-                    tooltip="重新推送"
+                    tooltip={t("system.notice.actions.retryPush")}
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                   </ActionTooltipButton>
@@ -222,7 +228,7 @@ export function NoticeTable({
         },
       },
     ],
-    [t, queryParams.page, queryParams.pageSize, onEdit, onDelete, onPublish, onShowLogs, onRetry]
+    [t, queryParams.page, queryParams.pageSize, onEdit, onDelete, onPublish, onShowLogs, onRetry, dateLocale]
   )
 
   const table = useReactTable({

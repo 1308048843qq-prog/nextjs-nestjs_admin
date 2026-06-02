@@ -5,7 +5,7 @@ import { Providers } from "@/components/providers";
 // eslint-disable-next-line react-refresh/only-export-components
 export const metadata: Metadata = {
   title: "alanbulan-admin",
-  description: "alanbulan-admin - Next.js + NestJS 全栈后台管理系统",
+  description: "alanbulan-admin - Full-stack admin dashboard built with Next.js + NestJS",
 };
 
 export default function RootLayout({

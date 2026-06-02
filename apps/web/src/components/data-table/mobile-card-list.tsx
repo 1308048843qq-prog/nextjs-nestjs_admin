@@ -244,8 +244,8 @@ export function MobileCardList<TData>(props: MobileCardListProps<TData>) {
   } = props
   const { t } = useTranslation()
 
-  const resolvedEmptyTitle = emptyTitle ?? t('No Data')
-  const resolvedEmptyDescription = emptyDescription ?? t('No data available')
+  const resolvedEmptyTitle = emptyTitle ?? t('common.status.noData')
+  const resolvedEmptyDescription = emptyDescription ?? t('common.status.noDataAvailable')
 
   const hasCompactMeta = table.getVisibleLeafColumns().some((col) => {
     const meta = col.columnDef.meta as MobileColumnMeta | undefined

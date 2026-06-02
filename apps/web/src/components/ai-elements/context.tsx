@@ -70,7 +70,7 @@ const ContextIcon = () => {
 
   return (
     <svg
-      aria-label={t('Model context usage')}
+      aria-label={t('common.labels.modelContextUsage')}
       height='20'
       role='img'
       style={{ color: 'currentcolor' }}
@@ -229,7 +229,7 @@ export const ContextContentFooter = ({
     >
       {children ?? (
         <>
-          <span className='text-muted-foreground'>{t('Total cost')}</span>
+          <span className='text-muted-foreground'>{t('common.labels.totalCost')}</span>
           <span>{totalCost}</span>
         </>
       )}
@@ -272,7 +272,7 @@ export const ContextInputUsage = ({
       className={cn('flex items-center justify-between text-xs', className)}
       {...props}
     >
-      <span className='text-muted-foreground'>{t('Input')}</span>
+      <span className='text-muted-foreground'>{t('common.labels.input')}</span>
       <TokensWithCost costText={inputCostText} tokens={inputTokens} />
     </div>
   )
@@ -313,7 +313,7 @@ export const ContextOutputUsage = ({
       className={cn('flex items-center justify-between text-xs', className)}
       {...props}
     >
-      <span className='text-muted-foreground'>{t('Output')}</span>
+      <span className='text-muted-foreground'>{t('common.labels.output')}</span>
       <TokensWithCost costText={outputCostText} tokens={outputTokens} />
     </div>
   )
@@ -354,7 +354,7 @@ export const ContextReasoningUsage = ({
       className={cn('flex items-center justify-between text-xs', className)}
       {...props}
     >
-      <span className='text-muted-foreground'>{t('Reasoning')}</span>
+      <span className='text-muted-foreground'>{t('common.labels.reasoning')}</span>
       <TokensWithCost costText={reasoningCostText} tokens={reasoningTokens} />
     </div>
   )
@@ -395,7 +395,7 @@ export const ContextCacheUsage = ({
       className={cn('flex items-center justify-between text-xs', className)}
       {...props}
     >
-      <span className='text-muted-foreground'>{t('Cache')}</span>
+      <span className='text-muted-foreground'>{t('common.labels.cache')}</span>
       <TokensWithCost costText={cacheCostText} tokens={cacheTokens} />
     </div>
   )

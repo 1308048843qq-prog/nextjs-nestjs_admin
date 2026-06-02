@@ -1,6 +1,7 @@
 "use client"
 
-import React from "react"
+import { useMemo } from "react"
+import { useTranslation } from "react-i18next"
 import { Loader2, Hash, Settings, UserCheck, UserMinus, Trash2, MessageSquare, ChevronLeft, PanelLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -21,7 +22,7 @@ interface ChatMessagesProps {
   formatDividerTime: (timeStr: string) => string
   setPreviewUrl: (url: string) => void
   setPreviewOpen: (open: boolean) => void
-  messageEndRef: React.RefObject<HTMLDivElement | null>
+  messageEndRef: { current: HTMLDivElement | null }
   sidebarOpen: boolean
   setSidebarOpen: (open: boolean) => void
   setSelectedRoom: (room: ChatRoom | null) => void
@@ -45,6 +46,15 @@ export function ChatMessages({
   setSidebarOpen,
   setSelectedRoom,
 }: ChatMessagesProps) {
+  const { i18n } = useTranslation()
+  // 根据当前语言动态选择时间本地化区域
+  const dateLocale = useMemo(() => {
+    const lang = i18n.language || "en"
+    if (lang.toLowerCase().startsWith("zh")) return "zh-CN"
+    if (lang.toLowerCase().startsWith("en")) return "en-US"
+    return lang
+  }, [i18n.language])
+
   // 获取头像初始字母
   const getInitial = (name: string) =>
     name ? name.charAt(0).toUpperCase() : "?"
@@ -54,8 +64,8 @@ export function ChatMessages({
       <div className="flex-1 flex items-center justify-center text-muted-foreground min-h-0 bg-muted/10 hidden md:flex">
         <div className="text-center space-y-3">
           <MessageSquare className="h-16 w-16 mx-auto opacity-20" />
-          <p className="text-lg font-medium">选择一个会话开始聊天</p>
-          <p className="text-sm">从左侧列表选择私聊或群聊</p>
+          <p className="text-lg font-medium">{t("system.chat.emptyState.title")}</p>
+          <p className="text-sm">{t("system.chat.emptyState.desc")}</p>
         </div>
       </div>
     )
@@ -74,7 +84,7 @@ export function ChatMessages({
           size="icon"
           onClick={() => setSelectedRoom(null)}
           className="md:hidden h-8 w-8 text-muted-foreground hover:text-foreground shrink-0 mr-1"
-          title="返回会话"
+          title={t("system.chat.backToList")}
         >
           <ChevronLeft className="h-5 w-5" />
         </Button>
@@ -85,7 +95,7 @@ export function ChatMessages({
           size="icon"
           onClick={() => setSidebarOpen(!sidebarOpen)}
           className="hidden md:flex h-8 w-8 text-muted-foreground hover:text-foreground shrink-0 mr-1"
-          title={sidebarOpen ? "折叠会话栏" : "展开会话栏"}
+          title={sidebarOpen ? t("system.chat.collapseSidebar") : t("system.chat.expandSidebar")}
         >
           <PanelLeft className={cn("h-4 w-4 transition-transform duration-300", !sidebarOpen && "rotate-180")} />
         </Button>
@@ -121,7 +131,7 @@ export function ChatMessages({
             size="icon"
             onClick={() => setGroupSettingsOpen(true)}
             className="ml-auto"
-            title={t("system.chat.group_settings")}
+            title={t("system.chat.groupSettings")}
           >
             <Settings className="h-4 w-4" />
           </Button>
@@ -131,7 +141,7 @@ export function ChatMessages({
               variant="ghost"
               size="icon"
               onClick={handleBlockToggle}
-              title={isBlocked ? t("system.chat.remove_from_blacklist") : t("system.chat.block_friend")}
+              title={isBlocked ? t("system.chat.removeFromBlacklist") : t("system.chat.blockFriend")}
               className={cn(isBlocked && "text-destructive hover:bg-destructive/10")}
             >
               {isBlocked ? <UserCheck className="h-4 w-4" /> : <UserMinus className="h-4 w-4" />}
@@ -140,7 +150,7 @@ export function ChatMessages({
               variant="ghost"
               size="icon"
               onClick={handleClearHistory}
-              title={t("system.chat.clear_history")}
+              title={t("system.chat.clearHistory")}
               className="text-destructive hover:bg-destructive/10"
             >
               <Trash2 className="h-4 w-4" />
@@ -154,18 +164,18 @@ export function ChatMessages({
         {historyLoading ? (
           <div className="flex items-center justify-center h-32 text-muted-foreground">
             <Loader2 className="h-5 w-5 animate-spin mr-2" />
-            加载消息中...
+            {t("system.chat.loadingMessages")}
           </div>
         ) : allMessages.length === 0 ? (
           <div className="flex items-center justify-center h-32 text-muted-foreground text-sm">
-            暂无消息，发送第一条消息吧！
+            {t("system.chat.noMessages")}
           </div>
         ) : (
           <div className="space-y-4">
             {allMessages.map((msg, idx) => {
               const isSelf = msg.senderId === currentUserId
               const prevMsg = idx > 0 ? allMessages[idx - 1] : undefined
-              
+
               // 计算是否显示居中时间线 (与上一条相差5分钟以上)
               let showTimeDivider = false
               if (!prevMsg) {
@@ -228,7 +238,7 @@ export function ChatMessages({
                         {msg.msgType === 2 ? (
                           <img
                             src={msg.content}
-                            alt="Image"
+                            alt={t("system.chat.imageAlt")}
                             className="max-w-[240px] max-h-[200px] object-cover cursor-pointer hover:opacity-95 transition-opacity"
                             onClick={() => {
                               setPreviewUrl(msg.content)
@@ -239,10 +249,10 @@ export function ChatMessages({
                           msg.content
                         )}
                       </div>
-                      
+
                       {/* 气泡下方的微弱分钟时间 */}
                       <span className="text-[9px] text-muted-foreground/40 mt-1 px-1 select-none">
-                        {new Date(msg.sendTime).toLocaleTimeString("zh-CN", {
+                        {new Date(msg.sendTime).toLocaleTimeString(dateLocale, {
                           hour: "2-digit",
                           minute: "2-digit",
                           hour12: false

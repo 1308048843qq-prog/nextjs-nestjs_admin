@@ -1,4 +1,4 @@
-﻿import * as React from 'react'
+import * as React from 'react'
 import { Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
@@ -82,7 +82,7 @@ function splitDraft(value: string): { completed: string[]; draft: string } {
  */
 export function MultiSelect(props: MultiSelectProps) {
   const { t } = useTranslation()
-  const placeholder = props.placeholder ?? t('Select items')
+  const placeholder = props.placeholder ?? t('common.inputs.selectItems')
 
   // Anchor the popup to the chips container so its width tracks the entire
   // input row, not just the leftover space at the end of wrapped chips.
@@ -266,7 +266,7 @@ export function MultiSelect(props: MultiSelectProps) {
                       <span className='truncate'>
                         {props.createLabel
                           ? t(props.createLabel, { value: item })
-                          : t('Add "{{value}}"', { value: item })}
+                          : t('common.misc.addValue', { value: item })}
                       </span>
                     </>
                   ) : (
@@ -278,7 +278,7 @@ export function MultiSelect(props: MultiSelectProps) {
           </ComboboxCollection>
         </ComboboxList>
         <ComboboxEmpty>
-          {props.emptyText ?? t('No matching items')}
+          {props.emptyText ?? t('common.status.noMatchingItems')}
         </ComboboxEmpty>
       </ComboboxContent>
     </Combobox>

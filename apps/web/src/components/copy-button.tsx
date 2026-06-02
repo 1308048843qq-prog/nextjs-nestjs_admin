@@ -36,10 +36,10 @@ export function CopyButton({
   const { t } = useTranslation()
   const { copiedText, copyToClipboard } = useCopyToClipboard({ notify: false })
   const isCopied = copiedText === value
-  const resolvedTooltip = tooltip ?? t('Copy to clipboard')
-  const resolvedSuccessTooltip = successTooltip ?? t('Copied!')
+  const resolvedTooltip = tooltip ?? t('common.feedback.copyToClipboard')
+  const resolvedSuccessTooltip = successTooltip ?? t('common.feedback.copiedExclaim')
   const resolvedAriaLabel = ariaLabel ?? resolvedTooltip
-  const copiedAriaLabel = t('Copied')
+  const copiedAriaLabel = t('common.feedback.copied')
 
   const button = (
     <Button

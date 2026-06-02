@@ -21,7 +21,7 @@ export function TagInput({
   disabled = false,
 }: TagInputProps) {
   const { t } = useTranslation()
-  const placeholderText = placeholder ?? t('Add tags')
+  const placeholderText = placeholder ?? t('common.inputs.addTags')
   const [inputValue, setInputValue] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
 

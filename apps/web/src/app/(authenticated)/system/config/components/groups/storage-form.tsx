@@ -94,7 +94,7 @@ export function StorageForm(_props: ConfigFormProps) {
                     </Badge>
                     {c.master === 1 && (
                       <Badge variant="default" className="text-xs">
-                        主
+                        {t("system.config.master")}
                       </Badge>
                     )}
                     {c.status === 1 ? (

@@ -47,9 +47,9 @@ export function TableEmpty({
   children,
 }: TableEmptyProps) {
   const { t } = useTranslation()
-  const resolvedTitle = title ?? t('No Data')
+  const resolvedTitle = title ?? t('common.status.noData')
   const resolvedDescription =
-    description ?? t('No records found, try adjusting your filters')
+    description ?? t('common.status.noRecordsFoundFilters')
   return (
     <TableRow>
       <TableCell colSpan={colSpan} className='h-[400px] p-0'>

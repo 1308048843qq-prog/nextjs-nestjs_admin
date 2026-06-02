@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Palette } from "lucide-react";
+import { Check, Palette } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -50,7 +50,7 @@ export function ThemePresetSwitcher() {
           >
             <div className={`h-4 w-4 rounded-full ${item.color} mr-2`} />
             <span>{item.name}</span>
-            {preset === item.value && <span className="ml-auto">✓</span>}
+            {preset === item.value && <Check className="ml-auto h-4 w-4" />}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

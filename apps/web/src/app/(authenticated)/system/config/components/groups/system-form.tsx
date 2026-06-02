@@ -73,7 +73,7 @@ export function SystemForm({ group }: { group: SysConfigGroup }) {
         />
         <FieldText
           id="version"
-          label={t("system.config.f.version", "系统版本")}
+          label={t("system.config.f.version")}
           value={values.version}
           onChange={(v) => setField("version", v)}
         />
