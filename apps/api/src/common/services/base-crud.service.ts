@@ -109,14 +109,16 @@ export abstract class BaseCrudService {
     newIds: number[],
   ): Promise<void> {
     const modelKey = modelName.charAt(0).toLowerCase() + modelName.slice(1);
-    await prisma[modelKey].deleteMany({ where: { [filterField]: filterValue } });
-    if (newIds && newIds.length > 0) {
-      await prisma[modelKey].createMany({
-        data: newIds.map((id) => ({
-          [filterField]: filterValue,
-          [targetField]: id,
-        })),
-      });
-    }
+    await prisma.$transaction(async (tx: any) => {
+      await tx[modelKey].deleteMany({ where: { [filterField]: filterValue } });
+      if (newIds && newIds.length > 0) {
+        await tx[modelKey].createMany({
+          data: newIds.map((id) => ({
+            [filterField]: filterValue,
+            [targetField]: id,
+          })),
+        });
+      }
+    });
   }
 }
