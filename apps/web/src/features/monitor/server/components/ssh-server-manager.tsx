@@ -408,7 +408,7 @@ export function SshServerManager() {
                         size="icon"
                         className="h-7 w-7 text-zinc-600 hover:text-zinc-700 hover:bg-zinc-500/10"
                         onClick={() => handleOpenTerminal(server)}
-                        tooltip={t("连接终端")}
+                        tooltip={t("system.monitor.server.connectTerminal")}
                       >
                         <Terminal className="h-3.5 w-3.5" />
                       </ActionTooltipButton>

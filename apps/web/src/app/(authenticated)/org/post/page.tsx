@@ -121,13 +121,13 @@ export default function PostManagementPage() {
     mutationFn: ({ id, parentId }: { id: number; parentId: number | null }) =>
       sysPostApi.move(id, parentId),
     onSuccess: () => {
-      toast.success(t("岗位层级移动成功"))
+      toast.success(t("system.post.msg.moveSuccess"))
       setMoveOpen(false)
       setMovingPost(null)
       queryClient.invalidateQueries({ queryKey: ["sys-posts"] })
     },
     onError: (err: any) =>
-      toast.error(err?.response?.data?.message || t("移动失败")),
+      toast.error(err?.response?.data?.message || t("system.post.msg.moveFail")),
   })
 
   // 行动处理器

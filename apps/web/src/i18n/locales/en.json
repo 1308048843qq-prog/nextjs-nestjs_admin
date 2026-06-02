@@ -1171,6 +1171,16 @@
       }
     },
     "file": {
+      "actions": {
+        "batchMove": "",
+        "copyLink": "",
+        "moveFileGroup": "",
+        "openDirectLink": "",
+        "preview": "",
+        "rename": "",
+        "renameFile": "",
+        "textPreview": ""
+      },
       "allFiles": "",
       "createGroup": "",
       "editGroup": "",
@@ -1179,16 +1189,32 @@
         "fileSize": "",
         "fileSuffix": "",
         "fileType": "",
-        "originalName": ""
+        "originalName": "",
+        "targetGroup": ""
       },
       "msg": {
+        "archiveFail": "",
+        "archiveSuccess": "",
         "deleteFail": "",
         "deleteSuccess": "",
+        "emptyContent": "",
         "groupCreateSuccess": "",
         "groupDeleteSuccess": "",
         "groupUpdateSuccess": "",
+        "readTextFail": "",
+        "renameFail": "",
+        "renameSuccess": "",
+        "selectTargetGroup": "",
         "uploadFail": "",
         "uploadSuccess": ""
+      },
+      "placeholder": {
+        "inputNewName": "",
+        "selectTargetGroup": ""
+      },
+      "prompt": {
+        "archiveConfirm_one": "",
+        "archiveConfirm_other": ""
       },
       "upload": ""
     },
@@ -1274,6 +1300,13 @@
       "visibleHide": "",
       "visibleShow": ""
     },
+    "monitor": {
+      "server": {
+        "connectTerminal": "",
+        "connectingHost": "",
+        "sshTerminal": ""
+      }
+    },
     "notice": {
       "actions": {
         "create": "",
@@ -1350,12 +1383,18 @@
         "remark": "",
         "status": ""
       },
+      "moveLevel": "",
+      "movePrompt": "",
       "msg": {
         "createSuccess": "",
         "deleteConfirm": "",
         "deleteSuccess": "",
+        "moveFail": "",
+        "moveSuccess": "",
         "updateSuccess": ""
       },
+      "noParent": "",
+      "parentPost": "",
       "placeholder": {
         "postCode": "",
         "postName": "",
@@ -1424,7 +1463,11 @@
     },
     "user": {
       "actions": {
-        "batchDelete": ""
+        "approve": "",
+        "batchDelete": "",
+        "hire": "",
+        "quit": "",
+        "reject": ""
       },
       "add": "",
       "addDesc": "",
@@ -1482,6 +1525,11 @@
         "username": ""
       },
       "resetPwd": "",
+      "status": {
+        "pending": "",
+        "rejected": "",
+        "resigned": ""
+      },
       "validation": {
         "passwordRequired": "",
         "usernameRequired": ""

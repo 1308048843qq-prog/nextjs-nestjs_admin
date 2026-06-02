@@ -173,7 +173,7 @@ export function SshTerminalDialog({
         <DialogHeader className="border-b border-zinc-800 pb-3 flex flex-row items-center gap-2 space-y-0 text-zinc-100 shrink-0">
           <TerminalIcon className="h-5 w-5 text-emerald-500" />
           <DialogTitle className="text-sm font-semibold truncate">
-            {t("远程 SSH 终端")} - {serverName}
+            {t("system.monitor.server.sshTerminal")} - {serverName}
           </DialogTitle>
         </DialogHeader>
 
@@ -181,7 +181,7 @@ export function SshTerminalDialog({
           {connecting && (
             <div className="absolute inset-0 flex items-center justify-center bg-[#1e1e1e]/90 z-10 text-zinc-400 text-sm gap-2">
               <Loader2 className="h-4 w-4 animate-spin text-emerald-500" />
-              正在呼叫远程主机...
+              {t("system.monitor.server.connectingHost")}
             </div>
           )}
           <div

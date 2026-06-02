@@ -119,7 +119,7 @@ export function PostTable({
                 variant="ghost"
                 size="icon"
                 className="h-7 w-7"
-                tooltip={t("移动层级")}
+                tooltip={t("system.post.moveLevel")}
                 onClick={() => onMove(post)}
               >
                 <Move className="h-3.5 w-3.5" />

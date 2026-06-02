@@ -203,7 +203,7 @@ export function FileTable({
                   size="icon"
                   className="h-7 w-7 text-primary"
                   onClick={() => onPreview(file)}
-                  tooltip={t("在线预览")}
+                  tooltip={t("system.file.actions.preview")}
                 >
                   <Eye className="h-3.5 w-3.5" />
                 </ActionTooltipButton>
@@ -215,7 +215,7 @@ export function FileTable({
                     size="icon"
                     className="h-7 w-7"
                     onClick={() => onCopyLink(file.url!)}
-                    tooltip={t("复制链接")}
+                    tooltip={t("system.file.actions.copyLink")}
                   >
                     <Copy className="h-3.5 w-3.5" />
                   </ActionTooltipButton>
@@ -231,7 +231,7 @@ export function FileTable({
                       </a>
                     </TooltipTrigger>
                     <TooltipContent>
-                      {t("打开直链")}
+                      {t("system.file.actions.openDirectLink")}
                     </TooltipContent>
                   </Tooltip>
                 </>
@@ -241,7 +241,7 @@ export function FileTable({
                 size="icon"
                 className="h-7 w-7 text-amber-600 hover:bg-amber-50/50"
                 onClick={() => onRename(file)}
-                tooltip={t("重命名")}
+                tooltip={t("system.file.actions.rename")}
               >
                 <Edit className="h-3.5 w-3.5" />
               </ActionTooltipButton>

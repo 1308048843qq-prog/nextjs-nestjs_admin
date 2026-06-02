@@ -1334,6 +1334,16 @@
       "viewData": "查看数据"
     },
     "file": {
+      "actions": {
+        "batchMove": "批量移动",
+        "copyLink": "复制链接",
+        "moveFileGroup": "移动文件组",
+        "openDirectLink": "打开直接链接",
+        "preview": "预览",
+        "rename": "重命名",
+        "renameFile": "重命名文件",
+        "textPreview": "文本预览"
+      },
       "allFiles": "所有文件",
       "createGroup": "创建分组",
       "deleteGroup": "删除分组",
@@ -1346,16 +1356,32 @@
         "fileSuffix": "后缀",
         "fileType": "类型",
         "originalName": "文件名",
+        "targetGroup": "目标群组",
         "url": "直接链接"
       },
       "msg": {
+        "archiveFail": "归档失败",
+        "archiveSuccess": "归档成功",
         "deleteFail": "删除失败",
         "deleteSuccess": "删除成功",
+        "emptyContent": "内容为空",
         "groupCreateSuccess": "分组创建成功",
         "groupDeleteSuccess": "分组删除成功",
         "groupUpdateSuccess": "分组更新成功",
+        "readTextFail": "读取文本失败",
+        "renameFail": "重命名失败",
+        "renameSuccess": "重命名成功",
+        "selectTargetGroup": "选择目标群组",
         "uploadFail": "上传失败",
         "uploadSuccess": "上传成功"
+      },
+      "placeholder": {
+        "inputNewName": "输入新名称",
+        "selectTargetGroup": "选择目标群组"
+      },
+      "prompt": {
+        "archiveConfirm_other": "确认归档（{{count}} 项）",
+        "archiveConfirm_one": "确认归档 1 项"
       },
       "title": "文件",
       "upload": "上传文件"
@@ -1466,6 +1492,13 @@
       "visibleHide": "隐藏",
       "visibleShow": "显示"
     },
+    "monitor": {
+      "server": {
+        "connectTerminal": "连接终端",
+        "connectingHost": "正在连接主机",
+        "sshTerminal": "SSH 终端"
+      }
+    },
     "notice": {
       "actions": {
         "create": "创建",
@@ -1544,12 +1577,18 @@
         "sort": "排序",
         "status": "状态"
       },
+      "moveLevel": "移动层级",
+      "movePrompt": "移动提示",
       "msg": {
         "createSuccess": "岗位创建成功",
         "deleteConfirm": "您确定要删除“{{name}}”岗位吗？此操作不可撤销。",
         "deleteSuccess": "岗位已成功删除",
+        "moveFail": "移动失败",
+        "moveSuccess": "移动成功",
         "updateSuccess": "岗位更新成功"
       },
+      "noParent": "无上级",
+      "parentPost": "上级帖子",
       "placeholder": {
         "postCode": "例如：CEO",
         "postName": "请输入岗位名称",
@@ -1630,7 +1669,11 @@
     },
     "user": {
       "actions": {
-        "batchDelete": "批量删除"
+        "approve": "批准",
+        "batchDelete": "批量删除",
+        "hire": "录用",
+        "quit": "离职",
+        "reject": "拒绝"
       },
       "add": "添加用户",
       "addDesc": "填写用户信息并分配角色",
@@ -1690,6 +1733,11 @@
         "username": "请输入用户名"
       },
       "resetPwd": "重置密码",
+      "status": {
+        "pending": "待处理",
+        "rejected": "已拒绝",
+        "resigned": "已离职"
+      },
       "title": "用户",
       "validation": {
         "passwordRequired": "请输入密码",
@@ -1743,6 +1791,7 @@
   "请输入新名称": "请输入新名称",
   "请选择将岗位“{{name}}”移动到哪个父岗位下：": "请选择将岗位“{{name}}”移动到哪个父岗位下：",
   "请选择目标分组": "请选择目标分组",
+  "请选择目标分组，将选中的 {{count}} 个文件进行归档：_one": "请选择目标分组，将选中的 {{count}} 个文件进行归档：",
   "请选择目标分组，将选中的 {{count}} 个文件进行归档：_other": "请选择目标分组，将选中的 {{count}} 个文件进行归档：",
   "读取文本失败": "读取文本失败",
   "远程 SSH 终端": "远程 SSH 终端",
@@ -1751,6 +1800,5 @@
   "重命名": "重命名",
   "重命名失败": "重命名失败",
   "重命名成功": "重命名成功",
-  "重命名文件": "重命名文件",
-  "请选择目标分组，将选中的 {{count}} 个文件进行归档：_one": "请选择目标分组，将选中的 {{count}} 个文件进行归档："
+  "重命名文件": "重命名文件"
 }

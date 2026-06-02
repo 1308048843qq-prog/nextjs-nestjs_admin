@@ -174,26 +174,26 @@ export default function FileManagementPage() {
     mutationFn: ({ id, name }: { id: number; name: string }) =>
       sysFileApi.rename(id, name),
     onSuccess: () => {
-      toast.success(t("重命名成功"))
+      toast.success(t("system.file.msg.renameSuccess"))
       setRenameOpen(false)
       setRenamingFile(null)
       queryClient.invalidateQueries({ queryKey: ["sys-files"] })
     },
     onError: (err: any) =>
-      toast.error(err?.response?.data?.message || t("重命名失败")),
+      toast.error(err?.response?.data?.message || t("system.file.msg.renameFail")),
   })
 
   const moveFilesMutation = useMutation({
     mutationFn: ({ fileIds, groupId }: { fileIds: number[]; groupId: number }) =>
       sysFileApi.move(fileIds, groupId),
     onSuccess: () => {
-      toast.success(t("归档成功"))
+      toast.success(t("system.file.msg.archiveSuccess"))
       setMoveGroupOpen(false)
       setSelectedIds([])
       queryClient.invalidateQueries({ queryKey: ["sys-files"] })
     },
     onError: (err: any) =>
-      toast.error(err?.response?.data?.message || t("归档失败")),
+      toast.error(err?.response?.data?.message || t("system.file.msg.archiveFail")),
   })
 
   // 行动处理器
@@ -257,7 +257,7 @@ export default function FileManagementPage() {
   }
 
   const handleRenameSubmit = () => {
-    if (!newName) return toast.error(t("请输入新名称"))
+    if (!newName) return toast.error(t("system.file.placeholder.inputNewName"))
     if (renamingFile) {
       renameFileMutation.mutate({ id: renamingFile.id, name: newName })
     }
@@ -273,7 +273,7 @@ export default function FileManagementPage() {
       const text = await sysFileApi.readText(file.id)
       setPreviewContent(typeof text === "string" ? text : JSON.stringify(text, null, 2))
     } catch {
-      toast.error(t("读取文本失败"))
+      toast.error(t("system.file.msg.readTextFail"))
       setPreviewOpen(false)
     } finally {
       setPreviewLoading(false)
@@ -281,7 +281,7 @@ export default function FileManagementPage() {
   }
 
   const handleMoveConfirm = () => {
-    if (!targetGroupId) return toast.error(t("请选择目标分组"))
+    if (!targetGroupId) return toast.error(t("system.file.msg.selectTargetGroup"))
     moveFilesMutation.mutate({
       fileIds: selectedIds,
       groupId: Number(targetGroupId),
@@ -305,7 +305,7 @@ export default function FileManagementPage() {
               size="sm"
             >
               <FolderOpen className="mr-1.5 h-4 w-4 text-primary" />
-              {t("批量移动")} ({selectedIds.length})
+              {t("system.file.actions.batchMove")} ({selectedIds.length})
             </Button>
           )}
           <input
@@ -539,7 +539,7 @@ export default function FileManagementPage() {
         <Dialog open={renameOpen} onOpenChange={setRenameOpen}>
           <DialogContent className="sm:max-w-[400px]">
             <DialogHeader>
-              <DialogTitle>{t("重命名文件")}</DialogTitle>
+              <DialogTitle>{t("system.file.actions.renameFile")}</DialogTitle>
             </DialogHeader>
             <div className="grid gap-4 py-4">
               <div className="space-y-1.5">
@@ -566,16 +566,16 @@ export default function FileManagementPage() {
         <Dialog open={moveGroupOpen} onOpenChange={setMoveGroupOpen}>
           <DialogContent className="sm:max-w-[400px]">
             <DialogHeader>
-              <DialogTitle>{t("移动文件分组")}</DialogTitle>
+              <DialogTitle>{t("system.file.actions.moveFileGroup")}</DialogTitle>
               <DialogDescription>
-                {t("请选择目标分组，将选中的 {{count}} 个文件进行归档：", { count: selectedIds.length })}
+                {t("system.file.prompt.archiveConfirm", { count: selectedIds.length })}
               </DialogDescription>
             </DialogHeader>
             <div className="py-4">
-              <Label className="mb-1.5 block">{t("目标分组")}</Label>
+              <Label className="mb-1.5 block">{t("system.file.fields.targetGroup")}</Label>
               <Select value={targetGroupId} onValueChange={(val) => setTargetGroupId(val ?? "")}>
                 <SelectTrigger>
-                  <SelectValue placeholder={t("选择目标归档分组")} />
+                  <SelectValue placeholder={t("system.file.placeholder.selectTargetGroup")} />
                 </SelectTrigger>
                 <SelectContent>
                   {groups.map((g: any) => (
@@ -602,7 +602,7 @@ export default function FileManagementPage() {
           <DialogContent className="sm:max-w-[640px] max-h-[80vh] flex flex-col">
             <DialogHeader>
               <DialogTitle className="truncate">
-                {t("在线文本预览")} - {previewFile?.originalName || previewFile?.fileName}
+                {t("system.file.actions.textPreview")} - {previewFile?.originalName || previewFile?.fileName}
               </DialogTitle>
             </DialogHeader>
             <div className="flex-1 overflow-auto bg-muted rounded-md p-4 mt-2">
@@ -612,7 +612,7 @@ export default function FileManagementPage() {
                 </div>
               ) : (
                 <pre className="text-xs font-mono whitespace-pre-wrap leading-relaxed max-w-full overflow-x-auto text-foreground select-text">
-                  {previewContent || t("文件内容为空")}
+                  {previewContent || t("system.file.msg.emptyContent")}
                 </pre>
               )}
             </div>

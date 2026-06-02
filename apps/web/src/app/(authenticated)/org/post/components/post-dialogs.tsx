@@ -225,21 +225,21 @@ export function MovePostDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="sm:max-w-[420px]">
         <DialogHeader>
-          <DialogTitle>{t("移动岗位层级")}</DialogTitle>
+          <DialogTitle>{t("system.post.moveLevel")}</DialogTitle>
           <DialogDescription>
-            {t("请选择将岗位“{{name}}”移动到哪个父岗位下：", {
+            {t("system.post.movePrompt", {
               name: post?.postName,
             })}
           </DialogDescription>
         </DialogHeader>
         <div className="py-4">
-          <Label className="mb-1.5 block">{t("上级岗位")}</Label>
+          <Label className="mb-1.5 block">{t("system.post.parentPost")}</Label>
           <Select value={parentId} onValueChange={(val) => setParentId(val ?? "0")}>
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="0">{t("无（顶级岗位）")}</SelectItem>
+              <SelectItem value="0">{t("system.post.noParent")}</SelectItem>
               {eligiblePosts.map((p) => (
                 <SelectItem key={p.id} value={String(p.id)}>
                   {p.postName}

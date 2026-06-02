@@ -151,14 +151,14 @@ export function UserTable({
           const isQuit = row.original.isQuit
 
           if (isQuit === 1) {
-            return <Badge variant="secondary" className="bg-muted text-muted-foreground">{t("已离职")}</Badge>
+            return <Badge variant="secondary" className="bg-muted text-muted-foreground">{t("system.user.status.resigned")}</Badge>
           }
 
           if (status === 2) {
-            return <Badge variant="outline" className="text-amber-500 border-amber-500 bg-amber-50/50">{t("待审核")}</Badge>
+            return <Badge variant="outline" className="text-amber-500 border-amber-500 bg-amber-50/50">{t("system.user.status.pending")}</Badge>
           }
           if (status === 3) {
-            return <Badge variant="destructive" className="bg-destructive/10 text-destructive border-destructive/20">{t("已拒绝")}</Badge>
+            return <Badge variant="destructive" className="bg-destructive/10 text-destructive border-destructive/20">{t("system.user.status.rejected")}</Badge>
           }
 
           return (
@@ -195,7 +195,7 @@ export function UserTable({
                     variant="ghost"
                     size="icon"
                     className="h-7 w-7 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50"
-                    tooltip={t("审核通过")}
+                    tooltip={t("system.user.actions.approve")}
                     onClick={() => onApprove(user)}
                   >
                     <Check className="h-4 w-4" />
@@ -204,7 +204,7 @@ export function UserTable({
                     variant="ghost"
                     size="icon"
                     className="h-7 w-7 text-destructive hover:bg-destructive/5"
-                    tooltip={t("审核拒绝")}
+                    tooltip={t("system.user.actions.reject")}
                     onClick={() => onReject(user)}
                   >
                     <X className="h-4 w-4" />
@@ -235,7 +235,7 @@ export function UserTable({
                       variant="ghost"
                       size="icon"
                       className="h-7 w-7 text-emerald-600 hover:bg-emerald-50"
-                      tooltip={t("办理入职")}
+                      tooltip={t("system.user.actions.hire")}
                       onClick={() => onQuitChange(user.id, 0)}
                     >
                       <UserCheck className="h-4 w-4" />
@@ -245,7 +245,7 @@ export function UserTable({
                       variant="ghost"
                       size="icon"
                       className="h-7 w-7 text-muted-foreground hover:bg-muted"
-                      tooltip={t("办理离职")}
+                      tooltip={t("system.user.actions.quit")}
                       onClick={() => onQuitChange(user.id, 1)}
                     >
                       <LogOut className="h-3.5 w-3.5" />
