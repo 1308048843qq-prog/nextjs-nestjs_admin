@@ -1438,6 +1438,77 @@
         "nameRequired": ""
       }
     },
+    "swagger": {
+      "crypto": {
+        "decrypt": "Decrypt Specified Encrypted Payload",
+        "exchangeKey": "Exchange AES Symmetric Key: Client sends RSA public key, server returns RSA-encrypted AES key",
+        "getConfig": "Get Cryptographic Security Configuration",
+        "getPublicKey": "Get Server RSA Public Key",
+        "refresh": "Regenerate and Persist RSA Keypair"
+      },
+      "dashboard": {
+        "changelog": "Dynamically Generate System Changelog from Git Logs",
+        "stats": "Get Dashboard Statistics Panel"
+      },
+      "accessLog": {
+        "clean": "Clean All API Access Logs",
+        "findAll": "List API Access Logs with Pagination",
+        "remove": "Delete Access Log by ID",
+        "stats": "Get API Access Stats Summary"
+      },
+      "cache": {
+        "deleteCache": "Clear Redis Cache by Key or Prefix",
+        "getInfo": "Get Redis Cache Info",
+        "getKeys": "Get All Redis Cache Keys List",
+        "getValue": "Get Value, Type and TTL of a Single Redis Key"
+      },
+      "file": {
+        "findAll": "List Uploaded Files with Pagination",
+        "getDownloadUrl": "Get File Download URL",
+        "getFileTextContent": "Read Text File Content Online",
+        "getPreviewUrl": "Get File Preview URL",
+        "move": "Batch Move Files to Group",
+        "remove": "Delete Uploaded File and Metadata",
+        "rename": "Rename Uploaded File",
+        "upload": "Upload File",
+        "uploadImage": "Upload Image"
+      },
+      "fileConfig": {
+        "changeStatus": "Change Storage Configuration Status",
+        "create": "Create Storage Configuration",
+        "findAll": "List Storage Configurations with Pagination",
+        "findOne": "Get Storage Configuration Details",
+        "remove": "Delete Storage Configuration",
+        "setMaster": "Set Storage Configuration as Master",
+        "update": "Update Storage Configuration"
+      },
+      "fileGroup": {
+        "create": "Create File Group",
+        "findAll": "List File Groups",
+        "findOne": "Get File Group Details",
+        "remove": "Delete File Group",
+        "update": "Update File Group"
+      },
+      "online": {
+        "list": "List Online Sessions",
+        "remove": "Force Logout an Online Session"
+      },
+      "server": {
+        "getInfo": "Get Server Runtime Info"
+      },
+      "serverManager": {
+        "batchRemove": "Batch Delete Monitoring Servers",
+        "create": "Create Server Config",
+        "findAll": "List Monitoring Servers with Pagination",
+        "findAllSimple": "Get All Monitoring Servers List without Pagination",
+        "findOne": "Get Server Detail by ID",
+        "remove": "Delete Server Config",
+        "testConnection": "Test Connection for Saved Server Config",
+        "testConnectionByParams": "Test Connection with Custom Parameters",
+        "update": "Update Server Config via Param ID",
+        "updateByBody": "Update Server Config via Body ID"
+      }
+    },
     "tenant": {
       "add": "",
       "addDesc": "",

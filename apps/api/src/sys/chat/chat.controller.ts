@@ -23,13 +23,13 @@ export class ChatController {
   constructor(private readonly chatService: ChatService) {}
 
   @Get("rooms")
-  @ApiOperation({ summary: "Get current user chat rooms (private + group)" })
+  @ApiOperation({ summary: "获取当前用户的聊天室列表（单聊 + 群聊）" })
   getRooms(@CurrentUser("id") userId: number) {
     return this.chatService.getRooms(userId);
   }
 
   @Get("private/:friendId/history")
-  @ApiOperation({ summary: "Get private chat history with a user" })
+  @ApiOperation({ summary: "分页获取与指定好友的单聊历史消息记录" })
   getPrivateHistory(
     @CurrentUser("id") userId: number,
     @Param("friendId", ParseIntPipe) friendId: number,
@@ -45,7 +45,7 @@ export class ChatController {
   }
 
   @Get("group/:groupId/history")
-  @ApiOperation({ summary: "Get group chat history" })
+  @ApiOperation({ summary: "分页获取指定群聊的历史消息记录" })
   getGroupHistory(
     @CurrentUser("id") userId: number,
     @Param("groupId", ParseIntPipe) groupId: number,
@@ -61,7 +61,7 @@ export class ChatController {
   }
 
   @Get("group/:groupId/members")
-  @ApiOperation({ summary: "Get group members" })
+  @ApiOperation({ summary: "获取群组成员列表（带禁言及管理员标记）" })
   getGroupMembers(
     @CurrentUser("id") userId: number,
     @Param("groupId", ParseIntPipe) groupId: number,
@@ -70,7 +70,7 @@ export class ChatController {
   }
 
   @Post("group")
-  @ApiOperation({ summary: "Create a chat group" })
+  @ApiOperation({ summary: "创建聊天群组并邀请初始成员" })
   createGroup(
     @CurrentUser("id") userId: number,
     @Body() body: { name: string; memberIds: number[] },
@@ -80,7 +80,7 @@ export class ChatController {
 
   // HTTP 单聊发送
   @Post("send")
-  @ApiOperation({ summary: "Send private chat message via HTTP" })
+  @ApiOperation({ summary: "通过 HTTP 接口发送单聊消息" })
   sendPrivateMessage(
     @CurrentUser("id") userId: number,
     @Body("receiverId", ParseIntPipe) receiverId: number,
@@ -92,7 +92,7 @@ export class ChatController {
 
   // 标记好友来信已读
   @Post("read/:senderId")
-  @ApiOperation({ summary: "Mark messages from sender as read" })
+  @ApiOperation({ summary: "标记指定发送方的未读聊天消息为已读" })
   markAsRead(
     @CurrentUser("id") userId: number,
     @Param("senderId", ParseIntPipe) senderId: number,
@@ -102,14 +102,14 @@ export class ChatController {
 
   // 获取未读聊天消息总数
   @Get("unread-count")
-  @ApiOperation({ summary: "Get total unread messages count" })
+  @ApiOperation({ summary: "获取当前用户所有聊天通道的未读消息总数" })
   getUnreadCount(@CurrentUser("id") userId: number) {
     return this.chatService.getUnreadCount(userId);
   }
 
   // 检查好友是否在线
   @Get("online/:userId")
-  @ApiOperation({ summary: "Check if a friend is online" })
+  @ApiOperation({ summary: "检查指定好友当前是否在线" })
   isOnline(@Param("userId", ParseIntPipe) userId: number) {
     const online = this.chatService.isOnline(userId);
     return { online };
@@ -117,7 +117,7 @@ export class ChatController {
 
   // 清空单聊聊天记录
   @Delete("clear/:targetId")
-  @ApiOperation({ summary: "Clear private chat history" })
+  @ApiOperation({ summary: "清空与指定用户的单聊历史消息记录" })
   clearChatHistory(
     @CurrentUser("id") userId: number,
     @Param("targetId", ParseIntPipe) targetId: number,
@@ -127,7 +127,7 @@ export class ChatController {
 
   // 拉黑好友
   @Post("block/:targetId")
-  @ApiOperation({ summary: "Block a user" })
+  @ApiOperation({ summary: "将指定用户加入黑名单（限制来信）" })
   blockUser(
     @CurrentUser("id") userId: number,
     @Param("targetId", ParseIntPipe) targetId: number,
@@ -137,7 +137,7 @@ export class ChatController {
 
   // 移出黑名单
   @Delete("block/:targetId")
-  @ApiOperation({ summary: "Unblock a user" })
+  @ApiOperation({ summary: "将指定用户从黑名单中移出" })
   unblockUser(
     @CurrentUser("id") userId: number,
     @Param("targetId", ParseIntPipe) targetId: number,
@@ -147,14 +147,14 @@ export class ChatController {
 
   // 获取黑名单列表
   @Get("blacklist")
-  @ApiOperation({ summary: "Get blocked users list" })
+  @ApiOperation({ summary: "获取当前用户的黑名单列表" })
   getBlacklist(@CurrentUser("id") userId: number) {
     return this.chatService.getBlacklist(userId);
   }
 
   // 检查自己是否被对方拉黑
   @Get("blocked/:targetId")
-  @ApiOperation({ summary: "Check if blocked by target user" })
+  @ApiOperation({ summary: "检查自己是否被指定目标用户拉黑" })
   isBlocked(
     @CurrentUser("id") userId: number,
     @Param("targetId", ParseIntPipe) targetId: number,
@@ -164,7 +164,7 @@ export class ChatController {
 
   // 修改群名与公告
   @Put("group/:groupId")
-  @ApiOperation({ summary: "Update chat group information" })
+  @ApiOperation({ summary: "更新群组基本信息（群名与公告描述）" })
   updateGroup(
     @CurrentUser("id") userId: number,
     @Param("groupId", ParseIntPipe) groupId: number,
@@ -176,7 +176,7 @@ export class ChatController {
 
   // 解散群聊
   @Delete("group/:groupId")
-  @ApiOperation({ summary: "Dissolve a chat group" })
+  @ApiOperation({ summary: "解散指定的聊天群组（仅群主可用）" })
   dissolveGroup(
     @CurrentUser("id") userId: number,
     @Param("groupId", ParseIntPipe) groupId: number,
@@ -186,7 +186,7 @@ export class ChatController {
 
   // 退群
   @Post("group/:groupId/quit")
-  @ApiOperation({ summary: "Quit a chat group" })
+  @ApiOperation({ summary: "主动退出指定的聊天群组" })
   quitGroup(
     @CurrentUser("id") userId: number,
     @Param("groupId", ParseIntPipe) groupId: number,
@@ -196,7 +196,7 @@ export class ChatController {
 
   // 邀请群成员
   @Post("group/:groupId/members")
-  @ApiOperation({ summary: "Invite members to chat group" })
+  @ApiOperation({ summary: "邀请新成员批量加入指定聊天群组" })
   addGroupMembers(
     @CurrentUser("id") userId: number,
     @Param("groupId", ParseIntPipe) groupId: number,
@@ -207,7 +207,7 @@ export class ChatController {
 
   // 踢出群成员
   @Delete("group/:groupId/members/:memberId")
-  @ApiOperation({ summary: "Kick out member from chat group" })
+  @ApiOperation({ summary: "从聊天群组中踢出指定成员" })
   removeGroupMember(
     @CurrentUser("id") userId: number,
     @Param("groupId", ParseIntPipe) groupId: number,
@@ -218,7 +218,7 @@ export class ChatController {
 
   // 设置群管理员
   @Post("group/:groupId/admin/:memberId")
-  @ApiOperation({ summary: "Set group administrator role" })
+  @ApiOperation({ summary: "设置或取消群组管理员角色" })
   setGroupAdmin(
     @CurrentUser("id") userId: number,
     @Param("groupId", ParseIntPipe) groupId: number,
@@ -230,7 +230,7 @@ export class ChatController {
 
   // 对群成员禁言控制
   @Post("group/:groupId/mute/:memberId")
-  @ApiOperation({ summary: "Mute or unmute group member" })
+  @ApiOperation({ summary: "禁言或取消禁言指定的群组成员" })
   setGroupMuted(
     @CurrentUser("id") userId: number,
     @Param("groupId", ParseIntPipe) groupId: number,
@@ -242,7 +242,7 @@ export class ChatController {
 
   // 转移群主
   @Post("group/:groupId/transfer/:newOwnerId")
-  @ApiOperation({ summary: "Transfer group ownership to another member" })
+  @ApiOperation({ summary: "转让群主所有权给指定的群成员" })
   transferGroupOwner(
     @CurrentUser("id") userId: number,
     @Param("groupId", ParseIntPipe) groupId: number,
@@ -253,7 +253,7 @@ export class ChatController {
 
   // HTTP 方式发送群消息
   @Post("group/:groupId/message")
-  @ApiOperation({ summary: "Send group chat message via HTTP" })
+  @ApiOperation({ summary: "通过 HTTP 接口向群组发送聊天消息" })
   sendGroupMessage(
     @CurrentUser("id") userId: number,
     @Param("groupId", ParseIntPipe) groupId: number,
@@ -265,7 +265,7 @@ export class ChatController {
 
   // 获取群消息记录 (对齐 Java /chat/group/{groupId}/messages 路径)
   @Get("group/:groupId/messages")
-  @ApiOperation({ summary: "Get group chat history messages" })
+  @ApiOperation({ summary: "获取群聊历史消息列表（兼容通道）" })
   getGroupMessages(
     @CurrentUser("id") userId: number,
     @Param("groupId", ParseIntPipe) groupId: number,

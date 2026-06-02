@@ -14,7 +14,7 @@ export class ServerController {
 
   @Get()
   @RequirePermissions("monitor:server:list")
-  @ApiOperation({ summary: "Get server runtime info" })
+  @ApiOperation({ summary: "system.swagger.server.getInfo" })
   getInfo() {
     return this.serverService.getInfo();
   }

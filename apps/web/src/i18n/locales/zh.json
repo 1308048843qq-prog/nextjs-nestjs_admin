@@ -1380,8 +1380,8 @@
         "selectTargetGroup": "选择目标群组"
       },
       "prompt": {
-        "archiveConfirm_other": "确认归档（{{count}} 项）",
-        "archiveConfirm_one": "确认归档 1 项"
+        "archiveConfirm_one": "确认归档 1 项",
+        "archiveConfirm_other": "确认归档（{{count}} 项）"
       },
       "title": "文件",
       "upload": "上传文件"
@@ -1634,6 +1634,77 @@
       "validation": {
         "codeRequired": "请输入角色代码",
         "nameRequired": "请输入角色名称"
+      }
+    },
+    "swagger": {
+      "crypto": {
+        "decrypt": "解密指定的加密数据载荷",
+        "exchangeKey": "交换 AES 对称密钥：客户端发送 RSA 公钥，服务器返回用客户端公钥加密后的服务端 AES 密钥",
+        "getConfig": "获取传输加解密安全配置",
+        "getPublicKey": "获取服务端 RSA 公钥",
+        "refresh": "重新生成并持久化 RSA 密钥对"
+      },
+      "dashboard": {
+        "changelog": "通过 Git 日志动态生成系统变更日志",
+        "stats": "获取仪表盘统计数据面板"
+      },
+      "accessLog": {
+        "clean": "清空所有访问日志记录",
+        "findAll": "分页查询访问日志记录",
+        "remove": "物理删除指定 ID 的访问日志",
+        "stats": "获取 API 访问数据统计图表"
+      },
+      "cache": {
+        "deleteCache": "按缓存键名或通配符前缀批量清除缓存",
+        "getInfo": "获取 Redis 缓存运行性能指标",
+        "getKeys": "获取 Redis 所有缓存键 Key 列表",
+        "getValue": "获取指定缓存键的值、类型与 TTL"
+      },
+      "file": {
+        "findAll": "分页查询已上传的文件列表",
+        "getDownloadUrl": "获取文件临时直链下载地址",
+        "getFileTextContent": "在线读取文本文件字符内容",
+        "getPreviewUrl": "获取文件在线预览地址",
+        "move": "批量归档/移动文件到指定分组",
+        "remove": "删除文件及其物理存储介质",
+        "rename": "重命名已上传的文件",
+        "upload": "上传任意文件",
+        "uploadImage": "专用图片上传接口"
+      },
+      "fileConfig": {
+        "changeStatus": "修改存储配置启用状态",
+        "create": "新增存储桶配置",
+        "findAll": "分页查询存储配置列表",
+        "findOne": "获取存储配置详情",
+        "remove": "物理删除存储配置项",
+        "setMaster": "设置当前配置为主存储桶",
+        "update": "更新存储配置参数"
+      },
+      "fileGroup": {
+        "create": "新增文件分组",
+        "findAll": "查询文件分组列表",
+        "findOne": "获取文件分组详情",
+        "remove": "物理删除文件分组",
+        "update": "更新文件分组信息"
+      },
+      "online": {
+        "list": "查询系统当前所有在线用户会话列表",
+        "remove": "强行下线/踢出指定在线用户会话"
+      },
+      "server": {
+        "getInfo": "获取当前应用所在服务器的运行态系统硬件指标"
+      },
+      "serverManager": {
+        "batchRemove": "批量删除指定的监控服务器配置",
+        "create": "新增远程监控服务器配置",
+        "findAll": "分页查询监控服务器列表",
+        "findAllSimple": "获取所有监控服务器的无分页列表",
+        "findOne": "根据 ID 查询监控服务器的详细参数",
+        "remove": "物理删除指定 ID 的监控服务器配置",
+        "testConnection": "对已保存的服务器配置进行真实连接性握手测试",
+        "testConnectionByParams": "通过临时主机和端口进行 TCP 连通性测试",
+        "update": "根据 URL 参数 ID 更新监控服务器参数",
+        "updateByBody": "根据 Body 中的 ID 更新监控服务器参数"
       }
     },
     "tenant": {

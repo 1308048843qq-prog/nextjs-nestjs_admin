@@ -10,6 +10,8 @@ import {
   FastifyAdapter,
 } from "@nestjs/platform-fastify";
 import contentParser from "@fastify/multipart";
+import * as fs from "fs";
+import * as path from "path";
 
 // 允许 BigInt 被 JSON 序列化：Prisma 的 costTime / fileSize 等 BigInt 字段经
 // Express res.json (JSON.stringify) 输出时不再抛 "Do not know how to serialize a BigInt"。
@@ -17,6 +19,75 @@ import contentParser from "@fastify/multipart";
 (BigInt.prototype as any).toJSON = function () {
   return Number(this);
 };
+
+// 辅助函数：根据点路径获取 nested 字典值，如 "system.post.moveLevel"
+function getNestedValue(obj: any, pathStr: string) {
+  if (obj && obj[pathStr] !== undefined) {
+    return obj[pathStr];
+  }
+  if (!pathStr || !pathStr.includes(".")) {
+    return obj?.[pathStr] || null;
+  }
+  return pathStr.split(".").reduce((acc, part) => acc && acc[part], obj) || null;
+}
+
+// 递归翻译 Swagger Spec
+function translateSwaggerDoc(doc: any, locale: any) {
+  const translated = JSON.parse(JSON.stringify(doc));
+  
+  function traverse(obj: any) {
+    if (!obj || typeof obj !== "object") return;
+    
+    for (const key in obj) {
+      if (typeof obj[key] === "string") {
+        const val = getNestedValue(locale, obj[key]);
+        if (val) {
+          obj[key] = val;
+        }
+      } else {
+        traverse(obj[key]);
+      }
+    }
+  }
+  
+  traverse(translated);
+  return translated;
+}
+
+// 加载 locales JSON
+function loadLocales() {
+  const possiblePaths = [
+    // 相对 apps/api 目录开发环境
+    path.join(process.cwd(), "../web/src/i18n/locales"),
+    path.join(process.cwd(), "apps/web/src/i18n/locales"),
+    // 相对打包后目录
+    path.join(__dirname, "../../../../apps/web/src/i18n/locales"),
+    path.join(__dirname, "../../web/src/i18n/locales"),
+  ];
+  
+  let localesDir = "";
+  for (const p of possiblePaths) {
+    if (fs.existsSync(p) && fs.existsSync(path.join(p, "zh.json"))) {
+      localesDir = p;
+      break;
+    }
+  }
+  
+  if (!localesDir) {
+    console.warn("[Swagger i18n] 找不到前端 locales i18n 目录，将使用默认 Key 兜底");
+    return { zh: {}, en: {} };
+  }
+  
+  try {
+    const zh = JSON.parse(fs.readFileSync(path.join(localesDir, "zh.json"), "utf-8"));
+    const en = JSON.parse(fs.readFileSync(path.join(localesDir, "en.json"), "utf-8"));
+    console.log(`[Swagger i18n] 成功加载语言包，路径: ${localesDir}`);
+    return { zh, en };
+  } catch (err) {
+    console.error("[Swagger i18n] 加载语言包失败: ", err);
+    return { zh: {}, en: {} };
+  }
+}
 
 async function bootstrap() {
   // 强制要求 JWT 密钥，拒绝回退 to 公开默认值（否则令牌可被任意伪造）
@@ -61,7 +132,7 @@ async function bootstrap() {
   // Transform response
   app.useGlobalInterceptors(new TransformInterceptor());
 
-  // Swagger
+  // Swagger 基准配置
   const config = new DocumentBuilder()
     .setTitle("Next.js Admin API")
     .setDescription("Backend-driven routing admin API")
@@ -69,12 +140,20 @@ async function bootstrap() {
     .addBearerAuth()
     .build();
   const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup("api/docs", app, document);
+
+  // 注入 i18n 动态翻译并注册双语 Swagger 端点
+  const { zh, en } = loadLocales();
+  const zhDocument = translateSwaggerDoc(document, zh);
+  const enDocument = translateSwaggerDoc(document, en);
+
+  SwaggerModule.setup("api/docs", app, zhDocument);      // 中文文档
+  SwaggerModule.setup("api/docs-en", app, enDocument);   // 英文文档
 
   const port = process.env.PORT || 4000;
   await app.listen(port, "0.0.0.0");
   console.log(`API running on http://localhost:${port}`);
-  console.log(`Swagger docs at http://localhost:${port}/api/docs`);
+  console.log(`Swagger docs at http://localhost:${port}/api/docs (ZH)`);
+  console.log(`Swagger docs at http://localhost:${port}/api/docs-en (EN)`);
 }
 
 bootstrap();

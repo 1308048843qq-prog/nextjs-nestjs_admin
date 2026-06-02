@@ -11,13 +11,13 @@ export class DashboardController {
   constructor(private dashboardService: DashboardService) {}
 
   @Get("stats")
-  @ApiOperation({ summary: "Get dashboard statistics" })
+  @ApiOperation({ summary: "system.swagger.dashboard.stats" })
   getStats() {
     return this.dashboardService.getStats();
   }
 
   @Get("changelog")
-  @ApiOperation({ summary: "Get changelog from git log" })
+  @ApiOperation({ summary: "system.swagger.dashboard.changelog" })
   getChangelog() {
     return this.dashboardService.getChangelog();
   }

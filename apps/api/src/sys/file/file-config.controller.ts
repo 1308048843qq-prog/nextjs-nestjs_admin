@@ -29,7 +29,7 @@ export class FileConfigController {
 
   @Post()
   @RequirePermissions("sys:fileConfig:add")
-  @ApiOperation({ summary: "Create storage configuration" })
+  @ApiOperation({ summary: "system.swagger.fileConfig.create" })
   async create(@Body() dto: any) {
     const result = await this.service.create(dto);
     if (dto.master === 1) await this.storageService.reload();
@@ -38,7 +38,7 @@ export class FileConfigController {
 
   @Get()
   @RequirePermissions("sys:fileConfig:list")
-  @ApiOperation({ summary: "List storage configurations" })
+  @ApiOperation({ summary: "system.swagger.fileConfig.findAll" })
   findAll(
     @Query("page") page?: string,
     @Query("pageSize") pageSize?: string,
@@ -54,14 +54,14 @@ export class FileConfigController {
 
   @Get(":id")
   @RequirePermissions("sys:fileConfig:query")
-  @ApiOperation({ summary: "Get storage configuration details" })
+  @ApiOperation({ summary: "system.swagger.fileConfig.findOne" })
   findOne(@Param("id", ParseIntPipe) id: number) {
     return this.service.findOne(id);
   }
 
   @Put(":id")
   @RequirePermissions("sys:fileConfig:edit")
-  @ApiOperation({ summary: "Update storage configuration" })
+  @ApiOperation({ summary: "system.swagger.fileConfig.update" })
   async update(@Param("id", ParseIntPipe) id: number, @Body() dto: any) {
     const result = await this.service.update(id, dto);
     if (dto.master === 1) await this.storageService.reload();
@@ -70,14 +70,14 @@ export class FileConfigController {
 
   @Delete(":id")
   @RequirePermissions("sys:fileConfig:remove")
-  @ApiOperation({ summary: "Delete storage configuration" })
+  @ApiOperation({ summary: "system.swagger.fileConfig.remove" })
   remove(@Param("id", ParseIntPipe) id: number) {
     return this.service.remove(id);
   }
 
   @Put(":id/status")
   @RequirePermissions("sys:fileConfig:edit")
-  @ApiOperation({ summary: "Change storage configuration status" })
+  @ApiOperation({ summary: "system.swagger.fileConfig.changeStatus" })
   changeStatus(
     @Param("id", ParseIntPipe) id: number,
     @Body("status", ParseIntPipe) status: number,
@@ -87,7 +87,7 @@ export class FileConfigController {
 
   @Put(":id/master")
   @RequirePermissions("sys:fileConfig:edit")
-  @ApiOperation({ summary: "Set storage configuration as master" })
+  @ApiOperation({ summary: "system.swagger.fileConfig.setMaster" })
   async setMaster(@Param("id", ParseIntPipe) id: number) {
     const result = await this.service.setMaster(id);
     await this.storageService.reload();

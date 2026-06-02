@@ -28,7 +28,7 @@ export class ServerManagerController {
 
   @Get()
   @RequirePermissions("monitor:server:list")
-  @ApiOperation({ summary: "List monitoring servers with pagination" })
+  @ApiOperation({ summary: "system.swagger.serverManager.findAll" })
   findAll(
     @Query("page") page?: string,
     @Query("pageSize") pageSize?: string,
@@ -42,7 +42,7 @@ export class ServerManagerController {
 
   @Get("all")
   @RequirePermissions("monitor:server:list")
-  @ApiOperation({ summary: "Get all monitoring servers list without pagination" })
+  @ApiOperation({ summary: "system.swagger.serverManager.findAllSimple" })
   findAllSimple() {
     return this.service.findAllSimple();
   }
@@ -50,7 +50,7 @@ export class ServerManagerController {
   // 批量删除放置于 :id 之前，避开拦截
   @Delete("batch")
   @RequirePermissions("monitor:server:delete")
-  @ApiOperation({ summary: "Batch delete monitoring servers" })
+  @ApiOperation({ summary: "system.swagger.serverManager.batchRemove" })
   batchRemove(@Body("ids") ids: number[]) {
     if (!ids || ids.length === 0) {
       throw new BadRequestException("请选择要删除的服务器");
@@ -61,7 +61,7 @@ export class ServerManagerController {
   // 参数化测试放置于 :id 之前，避开拦截
   @Post("test")
   @RequirePermissions("monitor:server:edit")
-  @ApiOperation({ summary: "Test connection with custom parameters" })
+  @ApiOperation({ summary: "system.swagger.serverManager.testConnectionByParams" })
   testConnectionByParams(
     @Body("host") host: string,
     @Body("port", ParseIntPipe) port: number,
@@ -74,14 +74,14 @@ export class ServerManagerController {
 
   @Get(":id")
   @RequirePermissions("monitor:server:list")
-  @ApiOperation({ summary: "Get server detail by ID" })
+  @ApiOperation({ summary: "system.swagger.serverManager.findOne" })
   findOne(@Param("id", ParseIntPipe) id: number) {
     return this.service.findOne(id);
   }
 
   @Post()
   @RequirePermissions("monitor:server:add")
-  @ApiOperation({ summary: "Create server config" })
+  @ApiOperation({ summary: "system.swagger.serverManager.create" })
   create(@Body() dto: CreateServerDto) {
     return this.service.create(dto);
   }
@@ -89,14 +89,14 @@ export class ServerManagerController {
   // 更新路由 (支持通过 Body ID 或 param :id，这里支持 PUT 统一传入 body)
   @Put()
   @RequirePermissions("monitor:server:edit")
-  @ApiOperation({ summary: "Update server config via body ID" })
+  @ApiOperation({ summary: "system.swagger.serverManager.updateByBody" })
   updateByBody(@Body("id", ParseIntPipe) id: number, @Body() dto: UpdateServerDto) {
     return this.service.update(id, dto);
   }
 
   @Put(":id")
   @RequirePermissions("monitor:server:edit")
-  @ApiOperation({ summary: "Update server config via param ID" })
+  @ApiOperation({ summary: "system.swagger.serverManager.update" })
   update(
     @Param("id", ParseIntPipe) id: number,
     @Body() dto: UpdateServerDto,
@@ -106,14 +106,14 @@ export class ServerManagerController {
 
   @Delete(":id")
   @RequirePermissions("monitor:server:delete")
-  @ApiOperation({ summary: "Delete server config" })
+  @ApiOperation({ summary: "system.swagger.serverManager.remove" })
   remove(@Param("id", ParseIntPipe) id: number) {
     return this.service.remove(id);
   }
 
   @Post("test/:id")
   @RequirePermissions("monitor:server:edit")
-  @ApiOperation({ summary: "Test connection for saved server config" })
+  @ApiOperation({ summary: "system.swagger.serverManager.testConnection" })
   testConnection(@Param("id", ParseIntPipe) id: number) {
     return this.service.testConnection(id);
   }

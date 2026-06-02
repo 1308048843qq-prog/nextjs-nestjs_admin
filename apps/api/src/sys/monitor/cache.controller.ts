@@ -14,14 +14,14 @@ export class CacheController {
 
   @Get()
   @RequirePermissions("monitor:server:list")
-  @ApiOperation({ summary: "Get redis cache info" })
+  @ApiOperation({ summary: "system.swagger.cache.getInfo" })
   getInfo() {
     return this.cacheService.getInfo();
   }
 
   @Get("keys")
   @RequirePermissions("monitor:server:list")
-  @ApiOperation({ summary: "Get all redis cache keys list" })
+  @ApiOperation({ summary: "system.swagger.cache.getKeys" })
   getKeys(@Query("pattern") pattern?: string) {
     if (pattern && pattern.trim()) {
       return this.cacheService.getKeysByPattern(pattern);
@@ -31,14 +31,14 @@ export class CacheController {
 
   @Get("value")
   @RequirePermissions("monitor:server:list")
-  @ApiOperation({ summary: "Get value, type and TTL of a single redis key" })
+  @ApiOperation({ summary: "system.swagger.cache.getValue" })
   getValue(@Query("key") key: string) {
     return this.cacheService.getValue(key);
   }
 
   @Delete()
   @RequirePermissions("monitor:server:edit")
-  @ApiOperation({ summary: "Clear redis cache by key or prefix" })
+  @ApiOperation({ summary: "system.swagger.cache.deleteCache" })
   deleteCache(@Query("key") key?: string) {
     return this.cacheService.deleteCache(key || "");
   }

@@ -21,7 +21,7 @@ export class OnlineController {
 
   @Get()
   @RequirePermissions("monitor:online:list")
-  @ApiOperation({ summary: "List online sessions" })
+  @ApiOperation({ summary: "system.swagger.online.list" })
   list(
     @Query("username") username?: string,
     @Query("ipaddr") ipaddr?: string,
@@ -31,7 +31,7 @@ export class OnlineController {
 
   @Delete(":jti")
   @RequirePermissions("monitor:online:forceLogout")
-  @ApiOperation({ summary: "Force logout an online session" })
+  @ApiOperation({ summary: "system.swagger.online.remove" })
   remove(@Param("jti") jti: string) {
     return this.sessionService.remove(jti);
   }

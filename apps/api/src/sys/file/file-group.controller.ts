@@ -25,35 +25,35 @@ export class FileGroupController {
 
   @Post()
   @RequirePermissions("sys:fileGroup:add")
-  @ApiOperation({ summary: "Create file group" })
+  @ApiOperation({ summary: "system.swagger.fileGroup.create" })
   create(@Body() dto: any) {
     return this.service.create(dto);
   }
 
   @Get()
   @RequirePermissions("sys:fileGroup:list")
-  @ApiOperation({ summary: "List file groups" })
+  @ApiOperation({ summary: "system.swagger.fileGroup.findAll" })
   findAll(@Query("name") name?: string) {
     return this.service.findAll({ name });
   }
 
   @Get(":id")
   @RequirePermissions("sys:fileGroup:query")
-  @ApiOperation({ summary: "Get file group details" })
+  @ApiOperation({ summary: "system.swagger.fileGroup.findOne" })
   findOne(@Param("id", ParseIntPipe) id: number) {
     return this.service.findOne(id);
   }
 
   @Put(":id")
   @RequirePermissions("sys:fileGroup:edit")
-  @ApiOperation({ summary: "Update file group" })
+  @ApiOperation({ summary: "system.swagger.fileGroup.update" })
   update(@Param("id", ParseIntPipe) id: number, @Body() dto: any) {
     return this.service.update(id, dto);
   }
 
   @Delete(":id")
   @RequirePermissions("sys:fileGroup:remove")
-  @ApiOperation({ summary: "Delete file group" })
+  @ApiOperation({ summary: "system.swagger.fileGroup.remove" })
   remove(@Param("id", ParseIntPipe) id: number) {
     return this.service.remove(id);
   }

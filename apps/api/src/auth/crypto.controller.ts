@@ -26,7 +26,7 @@ export class CryptoController {
   constructor(private readonly cryptoService: CryptoService) {}
 
   @Get("config")
-  @ApiOperation({ summary: "Get crypto config" })
+  @ApiOperation({ summary: "system.swagger.crypto.getConfig" })
   async getConfig() {
     return {
       enabled: await this.cryptoService.isEnabled(),
@@ -36,8 +36,7 @@ export class CryptoController {
 
   @Post("exchange-key")
   @ApiOperation({
-    summary:
-      "Exchange AES key: client sends RSA public key, server returns AES key RSA-encrypted with client public key",
+    summary: "system.swagger.crypto.exchangeKey",
   })
   async exchangeKey(@Body() dto: ExchangeKeyDto) {
     const encryptedAesKey = await this.cryptoService.encryptAesKeyForClient(
@@ -47,13 +46,13 @@ export class CryptoController {
   }
 
   @Get("publicKey")
-  @ApiOperation({ summary: "Get RSA public key" })
+  @ApiOperation({ summary: "system.swagger.crypto.getPublicKey" })
   async getPublicKey() {
     return this.cryptoService.getPublicKey();
   }
 
   @Post("decrypt")
-  @ApiOperation({ summary: "Decrypt encrypted payload" })
+  @ApiOperation({ summary: "system.swagger.crypto.decrypt" })
   async decrypt(@Body() dto: DecryptDto) {
     return this.cryptoService.decrypt(dto.data);
   }
@@ -62,7 +61,7 @@ export class CryptoController {
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @RequirePermissions("sys:security:genkey")
   @ApiBearerAuth()
-  @ApiOperation({ summary: "重新生成并持久化 RSA 密钥对" })
+  @ApiOperation({ summary: "system.swagger.crypto.refresh" })
   async refresh() {
     return this.cryptoService.regenerateAndPersist();
   }

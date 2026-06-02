@@ -41,6 +41,7 @@ export class FileController {
     },
   })
   @UseInterceptors(FastifyFileInterceptor("file"))
+  @ApiOperation({ summary: "system.swagger.file.upload" })
   async upload(
     @UploadedFile() file: MulterFile,
     @Query("groupId") groupId?: string,
@@ -54,7 +55,7 @@ export class FileController {
 
   @Get()
   @RequirePermissions("sys:file:list")
-  @ApiOperation({ summary: "List uploaded files with pagination" })
+  @ApiOperation({ summary: "system.swagger.file.findAll" })
   findAll(
     @Query("page") page?: string,
     @Query("pageSize") pageSize?: string,
@@ -70,28 +71,28 @@ export class FileController {
 
   @Get("download/:id")
   @RequirePermissions("sys:file:list")
-  @ApiOperation({ summary: "Get file download URL" })
+  @ApiOperation({ summary: "system.swagger.file.getDownloadUrl" })
   getDownloadUrl(@Param("id", ParseIntPipe) id: number) {
     return this.service.getDownloadUrl(id);
   }
 
   @Get("preview/:id")
   @RequirePermissions("sys:file:list")
-  @ApiOperation({ summary: "Get file preview URL" })
+  @ApiOperation({ summary: "system.swagger.file.getPreviewUrl" })
   getPreviewUrl(@Param("id", ParseIntPipe) id: number) {
     return this.service.getPreviewUrl(id);
   }
 
   @Delete(":id")
   @RequirePermissions("sys:file:remove")
-  @ApiOperation({ summary: "Delete uploaded file and its metadata" })
+  @ApiOperation({ summary: "system.swagger.file.remove" })
   remove(@Param("id", ParseIntPipe) id: number) {
     return this.service.remove(id);
   }
 
   @Post("move")
   @RequirePermissions("sys:file:edit")
-  @ApiOperation({ summary: "Batch move files to group" })
+  @ApiOperation({ summary: "system.swagger.file.move" })
   move(
     @Body("fileIds") fileIds: number[],
     @Body("groupId") groupId: number,
@@ -101,7 +102,7 @@ export class FileController {
 
   @Put(":id/rename")
   @RequirePermissions("sys:file:edit")
-  @ApiOperation({ summary: "Rename uploaded file" })
+  @ApiOperation({ summary: "system.swagger.file.rename" })
   rename(
     @Param("id", ParseIntPipe) id: number,
     @Body("originalName") originalName: string,
@@ -111,7 +112,7 @@ export class FileController {
 
   @Get("text/:id")
   @RequirePermissions("sys:file:list")
-  @ApiOperation({ summary: "Read text file content online" })
+  @ApiOperation({ summary: "system.swagger.file.getFileTextContent" })
   async getFileTextContent(@Param("id", ParseIntPipe) id: number) {
     const text = await this.service.getFileTextContent(id);
     return { content: text };
@@ -130,6 +131,7 @@ export class FileController {
     },
   })
   @UseInterceptors(FastifyFileInterceptor("file"))
+  @ApiOperation({ summary: "system.swagger.file.uploadImage" })
   async uploadImage(
     @UploadedFile() file: MulterFile,
     @Query("groupId") groupId?: string,

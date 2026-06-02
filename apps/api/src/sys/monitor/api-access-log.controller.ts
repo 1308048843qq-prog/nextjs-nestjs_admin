@@ -22,7 +22,7 @@ export class ApiAccessLogController {
 
   @Get()
   @RequirePermissions("monitor:accesslog:list")
-  @ApiOperation({ summary: "List API access logs with pagination" })
+  @ApiOperation({ summary: "system.swagger.accessLog.findAll" })
   @ApiQuery({ name: "apiPath", required: false, type: String })
   @ApiQuery({ name: "method", required: false, type: String })
   @ApiQuery({ name: "success", required: false, type: Number })
@@ -53,21 +53,21 @@ export class ApiAccessLogController {
 
   @Get("stats")
   @RequirePermissions("monitor:accesslog:list")
-  @ApiOperation({ summary: "Get API access stats summary" })
+  @ApiOperation({ summary: "system.swagger.accessLog.stats" })
   stats() {
     return this.service.stats();
   }
 
   @Delete("clean")
   @RequirePermissions("monitor:accesslog:delete")
-  @ApiOperation({ summary: "Clean all API access logs" })
+  @ApiOperation({ summary: "system.swagger.accessLog.clean" })
   clean() {
     return this.service.clean();
   }
 
   @Delete(":id")
   @RequirePermissions("monitor:accesslog:delete")
-  @ApiOperation({ summary: "Delete access log by ID" })
+  @ApiOperation({ summary: "system.swagger.accessLog.remove" })
   remove(@Param("id", ParseIntPipe) id: number) {
     return this.service.remove(id);
   }
