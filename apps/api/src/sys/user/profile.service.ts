@@ -5,8 +5,7 @@ import {
 } from "@nestjs/common";
 import * as bcrypt from "bcryptjs";
 import { PrismaService } from "../../prisma/prisma.service";
-import { PasswordPolicyService } from "../config/password-policy.service";
-import { CryptoService } from "../../auth/crypto.service";
+import { PasswordHelperService } from "../../auth/password-helper.service";
 import { UpdateProfileDto } from "./dto/update-profile.dto";
 import { ChangePasswordDto } from "./dto/change-password.dto";
 
@@ -14,8 +13,7 @@ import { ChangePasswordDto } from "./dto/change-password.dto";
 export class ProfileService {
   constructor(
     private prisma: PrismaService,
-    private passwordPolicy: PasswordPolicyService,
-    private cryptoService: CryptoService,
+    private passwordHelper: PasswordHelperService,
   ) {}
 
   /** 更新当前登录用户的基础资料。 */
@@ -47,23 +45,11 @@ export class ProfileService {
     });
     if (!user) throw new NotFoundException("用户不存在");
 
-    let decryptedOldPassword = dto.oldPassword;
-    let decryptedNewPassword = dto.newPassword;
-
-    if (await this.cryptoService.isEnabled()) {
-      try {
-        decryptedOldPassword = await this.cryptoService.decrypt(dto.oldPassword);
-        decryptedNewPassword = await this.cryptoService.decrypt(dto.newPassword);
-      } catch {
-        throw new BadRequestException("密码密文解析失败");
-      }
-    }
-
+    const decryptedOldPassword = await this.passwordHelper.decrypt(dto.oldPassword);
     const valid = await bcrypt.compare(decryptedOldPassword, user.password);
     if (!valid) throw new BadRequestException("原密码错误");
 
-    await this.passwordPolicy.validate(decryptedNewPassword);
-    const hashedPassword = await bcrypt.hash(decryptedNewPassword, 10);
+    const hashedPassword = await this.passwordHelper.processAndHash(dto.newPassword);
     await this.prisma.sysUser.update({
       where: { id: userId },
       data: { password: hashedPassword },

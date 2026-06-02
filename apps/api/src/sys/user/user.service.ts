@@ -5,8 +5,7 @@ import {
 } from "@nestjs/common";
 import * as bcrypt from "bcryptjs";
 import { PrismaService } from "../../prisma/prisma.service";
-import { PasswordPolicyService } from "../config/password-policy.service";
-import { CryptoService } from "../../auth/crypto.service";
+import { PasswordHelperService } from "../../auth/password-helper.service";
 import { CreateUserDto } from "./dto/create-user.dto";
 import { UpdateUserDto } from "./dto/update-user.dto";
 
@@ -16,8 +15,7 @@ import { BaseCrudService } from "../../common/services/base-crud.service";
 export class UserService extends BaseCrudService {
   constructor(
     private prisma: PrismaService,
-    private passwordPolicy: PasswordPolicyService,
-    private cryptoService: CryptoService,
+    private passwordHelper: PasswordHelperService,
   ) {
     super();
   }
@@ -137,19 +135,10 @@ export class UserService extends BaseCrudService {
     const existing = await this.prisma.sysUser.findUnique({
       where: { username: dto.username },
     });
-    if (existing) throw new BadRequestException("Username already exists");
+    if (existing) throw new BadRequestException("用户名已存在");
 
     const { roleIds, postIds, ...userData } = dto;
-    let decryptedPassword = userData.password;
-    if (await this.cryptoService.isEnabled()) {
-      try {
-        decryptedPassword = await this.cryptoService.decrypt(userData.password);
-      } catch {
-        throw new BadRequestException("密码密文解析失败");
-      }
-    }
-    await this.passwordPolicy.validate(decryptedPassword);
-    const hashedPassword = await bcrypt.hash(decryptedPassword, 10);
+    const hashedPassword = await this.passwordHelper.processAndHash(userData.password);
 
     const user = await this.prisma.sysUser.create({
       data: { ...userData, password: hashedPassword },
@@ -193,16 +182,7 @@ export class UserService extends BaseCrudService {
     const { roleIds, postIds, password, ...userData } = dto;
     const data: any = { ...userData };
     if (password) {
-      let decryptedPassword = password;
-      if (await this.cryptoService.isEnabled()) {
-        try {
-          decryptedPassword = await this.cryptoService.decrypt(password);
-        } catch {
-          throw new BadRequestException("密码密文解析失败");
-        }
-      }
-      await this.passwordPolicy.validate(decryptedPassword);
-      data.password = await bcrypt.hash(decryptedPassword, 10);
+      data.password = await this.passwordHelper.processAndHash(password);
     }
 
     const updated = await this.prisma.sysUser.update({
@@ -221,21 +201,11 @@ export class UserService extends BaseCrudService {
     });
 
     if (roleIds !== undefined) {
-      await this.prisma.sysUserRole.deleteMany({ where: { userId: id } });
-      if (roleIds.length > 0) {
-        await this.prisma.sysUserRole.createMany({
-          data: roleIds.map((roleId) => ({ userId: id, roleId })),
-        });
-      }
+      await this.replaceAssociations(this.prisma, 'SysUserRole', 'userId', id, 'roleId', roleIds);
     }
 
     if (postIds !== undefined) {
-      await this.prisma.sysUserPost.deleteMany({ where: { userId: id } });
-      if (postIds.length > 0) {
-        await this.prisma.sysUserPost.createMany({
-          data: postIds.map((postId) => ({ userId: id, postId })),
-        });
-      }
+      await this.replaceAssociations(this.prisma, 'SysUserPost', 'userId', id, 'postId', postIds);
     }
 
     return updated;
@@ -261,14 +231,7 @@ export class UserService extends BaseCrudService {
   async assignRoles(userId: number, roleIds: number[]) {
     await this.findOne(userId);
 
-    // Replace all user-role associations
-    await this.prisma.sysUserRole.deleteMany({ where: { userId } });
-
-    if (roleIds.length > 0) {
-      await this.prisma.sysUserRole.createMany({
-        data: roleIds.map((roleId) => ({ userId, roleId })),
-      });
-    }
+    await this.replaceAssociations(this.prisma, 'SysUserRole', 'userId', userId, 'roleId', roleIds);
 
     return { success: true };
   }
@@ -297,15 +260,7 @@ export class UserService extends BaseCrudService {
   // 重置用户密码，默认 123456
   async resetPassword(id: number, password = "123456") {
     await this.findOne(id);
-    let decryptedPassword = password;
-    if (await this.cryptoService.isEnabled()) {
-      try {
-        decryptedPassword = await this.cryptoService.decrypt(password);
-      } catch {
-        throw new BadRequestException("密码密文解析失败");
-      }
-    }
-    const hashedPassword = await bcrypt.hash(decryptedPassword, 10);
+    const hashedPassword = await this.passwordHelper.processAndHash(password);
     return this.prisma.sysUser.update({
       where: { id },
       data: { password: hashedPassword },

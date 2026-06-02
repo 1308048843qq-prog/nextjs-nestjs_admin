@@ -10,6 +10,7 @@ import { CaptchaService } from "./captcha.service";
 import { PasswordStrategy } from "./strategies/password.strategy";
 import { SmsStrategy } from "./strategies/sms.strategy";
 import { LoginAttemptService } from "./login-attempt.service";
+import { PasswordHelperService } from "./password-helper.service";
 import { EmailModule } from "../sys/email/email.module";
 import { SmsModule } from "../sys/sms/sms.module";
 import { SysMenuModule } from "../sys/menu/menu.module";
@@ -38,7 +39,8 @@ import { SysMenuModule } from "../sys/menu/menu.module";
     PasswordStrategy,
     SmsStrategy,
     LoginAttemptService,
+    PasswordHelperService,
   ],
-  exports: [AuthService, JwtModule, CryptoService],
+  exports: [AuthService, JwtModule, CryptoService, PasswordHelperService],
 })
 export class AuthModule {}

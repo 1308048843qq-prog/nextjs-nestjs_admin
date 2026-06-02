@@ -1,14 +1,17 @@
 import { Injectable, ConflictException, ForbiddenException } from "@nestjs/common";
-import * as bcrypt from "bcryptjs";
 import { PrismaService } from "../../prisma/prisma.service";
 import { CreateTenantDto } from "./dto/create-tenant.dto";
 import { UpdateTenantDto } from "./dto/update-tenant.dto";
 import { RequestContext } from "../../common/context/request-context";
 import { BaseCrudService } from "../../common/services/base-crud.service";
+import { PasswordHelperService } from "../../auth/password-helper.service";
 
 @Injectable()
 export class TenantService extends BaseCrudService {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly passwordHelper: PasswordHelperService,
+  ) {
     super();
   }
 
@@ -77,7 +80,7 @@ export class TenantService extends BaseCrudService {
     // 3. 管理员账号（username 全局唯一 → 按租户编码命名空间化），默认密码 admin123
     const adminUsername = `admin_${tenant.tenantCode}`;
     const defaultPassword = "admin123";
-    const hashed = await bcrypt.hash(defaultPassword, 10);
+    const hashed = await this.passwordHelper.processAndHash(defaultPassword);
     const adminUser = await tx.sysUser.create({
       data: {
         username: adminUsername,

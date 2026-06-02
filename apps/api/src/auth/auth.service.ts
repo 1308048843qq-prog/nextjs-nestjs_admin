@@ -1,17 +1,15 @@
 import { Injectable, UnauthorizedException, BadRequestException, ConflictException, Logger } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import { randomUUID } from "node:crypto";
-import * as bcrypt from "bcryptjs";
 import { PrismaService } from "../prisma/prisma.service";
 import { LoginLogService } from "../sys/log/loginlog.service";
 import { SessionService } from "../sys/monitor/session.service";
 import { RedisService } from "../redis/redis.service";
 import { SystemConfigService } from "../sys/config/system-config.service";
-import { PasswordPolicyService } from "../sys/config/password-policy.service";
 import { EmailService } from "../sys/email/email.service";
 import { SmsService } from "../sys/sms/sms.service";
 import { CaptchaService } from "./captcha.service";
-import { CryptoService } from "./crypto.service";
+import { PasswordHelperService } from "./password-helper.service";
 import { PasswordStrategy } from "./strategies/password.strategy";
 import { SmsStrategy } from "./strategies/sms.strategy";
 import type { LoginStrategy } from "./strategies/login-strategy.interface";
@@ -32,10 +30,9 @@ export class AuthService {
     private passwordStrategy: PasswordStrategy,
     private smsStrategy: SmsStrategy,
     private systemConfig: SystemConfigService,
-    private passwordPolicy: PasswordPolicyService,
     private emailService: EmailService,
     private smsService: SmsService,
-    private cryptoService: CryptoService,
+    private passwordHelper: PasswordHelperService,
     private menuService: MenuService,
   ) {
     this.strategies = new Map<string, LoginStrategy>();
@@ -278,19 +275,7 @@ export class AuthService {
       throw new BadRequestException("该邮箱未绑定账号");
     }
 
-    let decryptedPassword = data.newPassword;
-    if (await this.cryptoService.isEnabled()) {
-      try {
-        decryptedPassword = await this.cryptoService.decrypt(data.newPassword);
-      } catch {
-        throw new BadRequestException("密码密文解析失败");
-      }
-    }
-
-    // 密码强度策略
-    await this.passwordPolicy.validate(decryptedPassword);
-
-    const hashed = await bcrypt.hash(decryptedPassword, 10);
+    const hashed = await this.passwordHelper.processAndHash(data.newPassword);
     await this.prisma.sysUser.update({
       where: { id: user.id },
       data: { password: hashed },
@@ -360,19 +345,8 @@ export class AuthService {
       await this.redis.del(smsKey);
     }
 
-    let decryptedPassword = data.password;
-    if (await this.cryptoService.isEnabled()) {
-      try {
-        decryptedPassword = await this.cryptoService.decrypt(data.password);
-      } catch {
-        throw new BadRequestException("密码密文解析失败");
-      }
-    }
-
-    // 2. 密码强度策略
-    await this.passwordPolicy.validate(decryptedPassword);
-
-    // 3. 检查用户名是否已存在
+    const status = regCfg.needAudit ? 2 : 1;
+    const hashedPassword = await this.passwordHelper.processAndHash(data.password);
     const existing = await this.prisma.sysUser.findUnique({
       where: { username: data.username },
     });
@@ -393,8 +367,6 @@ export class AuthService {
     }
 
     // 5. 创建用户：按 needAudit 决定初始状态（true→待审核 2，false→直接启用 1）
-    const status = regCfg.needAudit ? 2 : 1;
-    const hashedPassword = await bcrypt.hash(decryptedPassword, 10);
     const user = await this.prisma.sysUser.create({
       data: {
         username: data.username,
@@ -455,7 +427,7 @@ export class AuthService {
       },
     });
 
-    if (!user) throw new UnauthorizedException("User not found");
+    if (!user) throw new UnauthorizedException("用户不存在");
 
     const userRoles = await this.prisma.sysUserRole.findMany({
       where: { userId },
