@@ -25,9 +25,7 @@ export class DictDataService extends BaseCrudService {
         where: { id: dictTypeId },
       });
       if (!typeExists) {
-        throw new BadRequestException(
-          `Dict type '${dictTypeId}' does not exist or unauthorized.`,
-        );
+        throw new BadRequestException("字典类型不存在或无权访问");
       }
       where.dictTypeId = dictTypeId;
     }
@@ -80,9 +78,7 @@ export class DictDataService extends BaseCrudService {
       where: { id: dto.dictTypeId },
     });
     if (!typeExists) {
-      throw new BadRequestException(
-        `Dict type '${dto.dictTypeId}' does not exist.`,
-      );
+      throw new BadRequestException("字典类型不存在");
     }
 
     return this.prisma.sysDictData.create({ data: dto });
@@ -96,9 +92,7 @@ export class DictDataService extends BaseCrudService {
         where: { id: dto.dictTypeId },
       });
       if (!typeExists) {
-        throw new BadRequestException(
-          `Dict type '${dto.dictTypeId}' does not exist.`,
-        );
+        throw new BadRequestException("字典类型不存在");
       }
     }
 
