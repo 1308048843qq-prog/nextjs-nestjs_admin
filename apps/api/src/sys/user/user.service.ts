@@ -10,13 +10,23 @@ import { CryptoService } from "../../auth/crypto.service";
 import { CreateUserDto } from "./dto/create-user.dto";
 import { UpdateUserDto } from "./dto/update-user.dto";
 
+import { BaseCrudService } from "../../common/services/base-crud.service";
+
 @Injectable()
-export class UserService {
+export class UserService extends BaseCrudService {
   constructor(
     private prisma: PrismaService,
     private passwordPolicy: PasswordPolicyService,
     private cryptoService: CryptoService,
-  ) {}
+  ) {
+    super();
+  }
+
+  protected get delegate() {
+    return this.prisma.sysUser;
+  }
+
+  protected readonly notFoundMessage = "用户不存在";
 
   async findAll(
     page = 1,
@@ -31,8 +41,6 @@ export class UserService {
       endTime?: string;
     },
   ) {
-    const skip = (page - 1) * pageSize;
-
     // 动态构建 where 条件
     const where: any = {};
     if (filters?.username) {
@@ -60,51 +68,11 @@ export class UserService {
       }
     }
 
-    const [items, total] = await Promise.all([
-      this.prisma.sysUser.findMany({
-        where,
-        skip,
-        take: pageSize,
-        orderBy: { createdAt: "desc" },
-        select: {
-          id: true,
-          username: true,
-          nickname: true,
-          email: true,
-          avatar: true,
-          gender: true,
-          status: true,
-          deptId: true,
-          createdAt: true,
-          updatedAt: true,
-          userRoles: {
-            include: { role: { select: { id: true, name: true, code: true } } },
-          },
-          dept: { select: { deptName: true } },
-          userPosts: { select: { postId: true } },
-        },
-      }),
-      this.prisma.sysUser.count({ where }),
-    ]);
-
-    return {
-      items: items.map((u) => ({
-        ...u,
-        roles: u.userRoles.map((ur) => ur.role),
-        roleIds: u.userRoles.map((ur) => ur.role.id),
-        deptName: u.dept?.deptName ?? null,
-        postIds: u.userPosts.map((up) => up.postId),
-      })),
-      total,
+    const res = await this.paginate<any>({
+      where,
       page,
       pageSize,
-      totalPages: Math.ceil(total / pageSize),
-    };
-  }
-
-  async findOne(id: number) {
-    const user = await this.prisma.sysUser.findUnique({
-      where: { id },
+      orderBy: { createdAt: "desc" },
       select: {
         id: true,
         username: true,
@@ -123,13 +91,45 @@ export class UserService {
         userPosts: { select: { postId: true } },
       },
     });
-    if (!user) throw new NotFoundException("User not found");
+
+    return {
+      ...res,
+      items: res.items.map((u) => ({
+        ...u,
+        roles: u.userRoles.map((ur: any) => ur.role),
+        roleIds: u.userRoles.map((ur: any) => ur.role.id),
+        deptName: u.dept?.deptName ?? null,
+        postIds: u.userPosts.map((up: any) => up.postId),
+      })),
+    };
+  }
+
+  async findOne(id: number) {
+    const user = await this.findOneOrThrow<any>(id, {
+      select: {
+        id: true,
+        username: true,
+        nickname: true,
+        email: true,
+        avatar: true,
+        gender: true,
+        status: true,
+        deptId: true,
+        createdAt: true,
+        updatedAt: true,
+        userRoles: {
+          include: { role: { select: { id: true, name: true, code: true } } },
+        },
+        dept: { select: { deptName: true } },
+        userPosts: { select: { postId: true } },
+      },
+    });
     return {
       ...user,
-      roles: user.userRoles.map((ur) => ur.role),
-      roleIds: user.userRoles.map((ur) => ur.role.id),
+      roles: user.userRoles.map((ur: any) => ur.role),
+      roleIds: user.userRoles.map((ur: any) => ur.role.id),
       deptName: user.dept?.deptName ?? null,
-      postIds: user.userPosts.map((up) => up.postId),
+      postIds: user.userPosts.map((up: any) => up.postId),
     };
   }
 

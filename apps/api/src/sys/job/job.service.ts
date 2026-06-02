@@ -11,15 +11,24 @@ import { CronJob } from "cron";
 import { PrismaService } from "../../prisma/prisma.service";
 import { CreateJobDto } from "./dto/create-job.dto";
 import { UpdateJobDto } from "./dto/update-job.dto";
+import { BaseCrudService } from "../../common/services/base-crud.service";
 
 @Injectable()
-export class JobService implements OnModuleInit {
+export class JobService extends BaseCrudService implements OnModuleInit {
   private readonly logger = new Logger("JobService");
 
   constructor(
     private prisma: PrismaService,
     @InjectQueue("sys_job") private readonly jobQueue: Queue,
-  ) {}
+  ) {
+    super();
+  }
+
+  protected get delegate() {
+    return this.prisma.sysJob;
+  }
+
+  protected readonly notFoundMessage = "定时任务不存在";
 
   // 模块初始化时加载数据库中所有状态为正常的定时任务到 BullMQ 中
   async onModuleInit() {
@@ -62,21 +71,16 @@ export class JobService implements OnModuleInit {
       where.status = filters.status;
     }
 
-    const page = filters?.page || 1;
-    const pageSize = filters?.pageSize || 10;
-    const skip = (page - 1) * pageSize;
-
-    const [items, total] = await Promise.all([
-      this.prisma.sysJob.findMany({ where, skip, take: pageSize, orderBy: { id: "asc" } }),
-      this.prisma.sysJob.count({ where }),
-    ]);
-    return { items, total, page, pageSize, totalPages: Math.ceil(total / pageSize) };
+    return this.paginate({
+      where,
+      page: filters?.page,
+      pageSize: filters?.pageSize,
+      orderBy: { id: "asc" },
+    });
   }
 
   async findOne(id: number) {
-    const job = await this.prisma.sysJob.findUnique({ where: { id } });
-    if (!job) throw new NotFoundException("Job not found");
-    return job;
+    return this.findOneOrThrow(id);
   }
 
   async create(dto: CreateJobDto) {

@@ -2,10 +2,19 @@ import { Injectable, NotFoundException, BadRequestException } from "@nestjs/comm
 import { PrismaService } from "../../prisma/prisma.service";
 import { CreateDictTypeDto } from "./dto/create-dict-type.dto";
 import { UpdateDictTypeDto } from "./dto/update-dict-type.dto";
+import { BaseCrudService } from "../../common/services/base-crud.service";
 
 @Injectable()
-export class DictTypeService {
-  constructor(private prisma: PrismaService) {}
+export class DictTypeService extends BaseCrudService {
+  constructor(private prisma: PrismaService) {
+    super();
+  }
+
+  protected get delegate() {
+    return this.prisma.sysDictType;
+  }
+
+  protected readonly notFoundMessage = "字典类型不存在";
 
   async findAll(name?: string, type?: string, status?: number) {
     const where: any = {};
@@ -26,9 +35,7 @@ export class DictTypeService {
   }
 
   async findOne(id: number) {
-    const dictType = await this.prisma.sysDictType.findUnique({ where: { id } });
-    if (!dictType) throw new NotFoundException("Dict type not found");
-    return dictType;
+    return this.findOneOrThrow(id);
   }
 
   async create(dto: CreateDictTypeDto) {

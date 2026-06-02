@@ -3,10 +3,19 @@ import { PrismaService } from "../../prisma/prisma.service";
 import { RequestContext } from "../../common/context/request-context";
 import { CreateDictDataDto } from "./dto/create-dict-data.dto";
 import { UpdateDictDataDto } from "./dto/update-dict-data.dto";
+import { BaseCrudService } from "../../common/services/base-crud.service";
 
 @Injectable()
-export class DictDataService {
-  constructor(private prisma: PrismaService) {}
+export class DictDataService extends BaseCrudService {
+  constructor(private prisma: PrismaService) {
+    super();
+  }
+
+  protected get delegate() {
+    return this.prisma.sysDictData;
+  }
+
+  protected readonly notFoundMessage = "字典数据不存在";
 
   async findAll(dictTypeId?: number, label?: string, status?: number) {
     const where: any = {};
@@ -52,16 +61,14 @@ export class DictDataService {
   }
 
   async findOne(id: number) {
-    const dictData = await this.prisma.sysDictData.findUnique({
-      where: { id },
+    const dictData = await this.findOneOrThrow<any>(id, {
       include: { type: true },
     });
-    if (!dictData) throw new NotFoundException("Dict data not found");
 
     // 多租户级联鉴权校验：如果处于 Web 上下文，强力校验其绑定的 SysDictType 租户归属
     const ctx = RequestContext.get();
     if (ctx && !ctx.isSuperAdmin && ctx.userId !== 0 && dictData.type?.tenantId !== ctx.tenantId) {
-      throw new NotFoundException("Dict data not found");
+      throw new NotFoundException("字典数据不存在");
     }
 
     return dictData;

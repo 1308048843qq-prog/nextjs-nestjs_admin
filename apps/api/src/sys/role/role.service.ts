@@ -6,10 +6,19 @@ import {
 import { PrismaService } from "../../prisma/prisma.service";
 import { CreateRoleDto } from "./dto/create-role.dto";
 import { UpdateRoleDto } from "./dto/update-role.dto";
+import { BaseCrudService } from "../../common/services/base-crud.service";
 
 @Injectable()
-export class RoleService {
-  constructor(private prisma: PrismaService) {}
+export class RoleService extends BaseCrudService {
+  constructor(private prisma: PrismaService) {
+    super();
+  }
+
+  protected get delegate() {
+    return this.prisma.sysRole;
+  }
+
+  protected readonly notFoundMessage = "角色不存在";
 
   // 分页查询角色列表，支持按名称、编码模糊搜索和状态精确过滤
   async findAll(
@@ -28,17 +37,12 @@ export class RoleService {
       where.status = filters.status;
     }
 
-    const skip = (page - 1) * pageSize;
-    const [items, total] = await Promise.all([
-      this.prisma.sysRole.findMany({
-        where,
-        skip,
-        take: pageSize,
-        orderBy: { id: "asc" },
-      }),
-      this.prisma.sysRole.count({ where }),
-    ]);
-    return { items, total, page, pageSize, totalPages: Math.ceil(total / pageSize) };
+    return this.paginate({
+      where,
+      page,
+      pageSize,
+      orderBy: { id: "asc" },
+    });
   }
 
   // 简单列表，不分页，用于下拉选择
@@ -59,18 +63,16 @@ export class RoleService {
   }
 
   async findOne(id: number) {
-    const role = await this.prisma.sysRole.findUnique({
-      where: { id },
+    const role = await this.findOneOrThrow<any>(id, {
       include: {
         roleMenus: { select: { menuId: true } },
         roleDepts: { select: { deptId: true } },
       },
     });
-    if (!role) throw new NotFoundException("Role not found");
     return {
       ...role,
-      menuIds: role.roleMenus.map((rm) => rm.menuId),
-      deptIds: role.roleDepts.map((rd) => rd.deptId),
+      menuIds: role.roleMenus.map((rm: any) => rm.menuId),
+      deptIds: role.roleDepts.map((rd: any) => rd.deptId),
     };
   }
 
