@@ -16,7 +16,7 @@ import { UpdateMenuDto } from "./dto/update-menu.dto";
 import { JwtAuthGuard } from "../../common/guards/jwt-auth.guard";
 import { PermissionsGuard } from "../../common/guards/permissions.guard";
 import { RequirePermissions } from "../../common/decorators/permissions.decorator";
-import { ApiTags, ApiOperation, ApiBearerAuth } from "@nestjs/swagger";
+import { ApiTags, ApiOperation, ApiBearerAuth, ApiQuery } from "@nestjs/swagger";
 
 @ApiTags("sys/menu")
 @ApiBearerAuth()
@@ -27,7 +27,9 @@ export class MenuController {
 
   @Get()
   @RequirePermissions("sys:menu:list")
-  @ApiOperation({ summary: "List all menus (flat)" })
+  @ApiOperation({ summary: "List all menus (flat)", description: "查询所有菜单列表（扁平结构）" })
+  @ApiQuery({ name: "title", required: false, type: String, description: "菜单名称过滤" })
+  @ApiQuery({ name: "status", required: false, type: String, description: "状态过滤（0正常 1停用）" })
   findAll(
     @Query("title") title?: string,
     @Query("status") status?: string,
@@ -40,7 +42,9 @@ export class MenuController {
 
   @Get("tree")
   @RequirePermissions("sys:menu:list")
-  @ApiOperation({ summary: "Get menu tree" })
+  @ApiOperation({ summary: "Get menu tree", description: "查询树形菜单结构" })
+  @ApiQuery({ name: "title", required: false, type: String, description: "菜单名称过滤" })
+  @ApiQuery({ name: "status", required: false, type: String, description: "状态过滤（0正常 1停用）" })
   findTree(
     @Query("title") title?: string,
     @Query("status") status?: string,
