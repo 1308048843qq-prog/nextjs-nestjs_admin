@@ -907,3 +907,99 @@ model ProjectAcceptance {
   @@index([deleted])
   @@schema("project")
 }
+
+// ===== Phase 4 经营管理层 =====
+
+/// 工时记录表
+model ProjectTimelog {
+  id          Int      @id @default(autoincrement())
+  projectId   Int
+  taskId      Int? // 可关联具体任务
+  userId      Int // 工时归属人
+  workDate    DateTime // 工时发生日期
+  hours       Float    @default(0) // 工时（小时）
+  description String? // 工作内容
+  createBy    Int?
+  updateBy    Int?
+  deleted     Int      @default(0)
+  tenantId    Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([projectId])
+  @@index([userId])
+  @@index([workDate])
+  @@index([tenantId])
+  @@index([deleted])
+  @@schema("project")
+}
+
+/// 资源投入 / 人员分配表（用于资源管理与人员负载分析）
+model ProjectResource {
+  id            Int       @id @default(autoincrement())
+  projectId     Int
+  userId        Int // 投入人员
+  roleName      String? // 投入角色 / 岗位
+  allocationPct Int       @default(100) // 投入百分比 0-100（人员负载按此跨项目汇总）
+  startDate     DateTime?
+  endDate       DateTime?
+  remark        String?
+  createBy      Int?
+  updateBy      Int?
+  deleted       Int       @default(0)
+  tenantId      Int?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([projectId])
+  @@index([userId])
+  @@index([tenantId])
+  @@index([deleted])
+  @@schema("project")
+}
+
+/// 项目预算表
+model ProjectBudget {
+  id        Int      @id @default(autoincrement())
+  projectId Int
+  category  String? // 预算类别（人力/采购/外包/差旅 等，字典 project_budget_category）
+  name      String // 预算条目名称
+  amount    Float    @default(0) // 预算金额（元）
+  remark    String?
+  createBy  Int?
+  updateBy  Int?
+  deleted   Int      @default(0)
+  tenantId  Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([projectId])
+  @@index([tenantId])
+  @@index([deleted])
+  @@schema("project")
+}
+
+/// 项目成本（实际支出）表
+model ProjectCost {
+  id        Int       @id @default(autoincrement())
+  projectId Int
+  budgetId  Int? // 可关联预算条目
+  category  String? // 成本类别
+  name      String // 成本条目名称
+  amount    Float     @default(0) // 实际金额（元）
+  costDate  DateTime? // 发生日期
+  source    Int       @default(0) // 来源：0手工 1工时折算
+  remark    String?
+  createBy  Int?
+  updateBy  Int?
+  deleted   Int       @default(0)
+  tenantId  Int?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([projectId])
+  @@index([budgetId])
+  @@index([tenantId])
+  @@index([deleted])
+  @@schema("project")
+}

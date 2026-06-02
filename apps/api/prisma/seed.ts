@@ -510,6 +510,34 @@ async function main() {
     { id: 321, parentId: 209, name: "AcceptanceAdd", title: "permissions.add", type: 3, permission: "project:acceptance:add" },
     { id: 322, parentId: 209, name: "AcceptanceEdit", title: "permissions.edit", type: 3, permission: "project:acceptance:edit" },
     { id: 323, parentId: 209, name: "AcceptanceDelete", title: "permissions.delete", type: 3, permission: "project:acceptance:remove" },
+
+    // ── 四期（经营版）菜单页面 ────────────────────────────────
+    { id: 215, parentId: 200, name: "ProjectTimelogList", title: "menuTitles.timelogManagement", type: 2, path: "/project/timelog", component: "project/timelog", icon: "Clock", permission: "project:timelog:list", sort: 10 },
+    { id: 216, parentId: 200, name: "ProjectResourceList", title: "menuTitles.resourceManagement", type: 2, path: "/project/resource", component: "project/resource", icon: "Users", permission: "project:resource:list", sort: 11 },
+    { id: 217, parentId: 200, name: "ProjectPersonnelLoad", title: "menuTitles.personnelLoad", type: 2, path: "/project/personnel-load", component: "project/personnel-load", icon: "Gauge", permission: "project:resource:list", sort: 12 },
+    { id: 218, parentId: 200, name: "ProjectBudgetList", title: "menuTitles.budgetManagement", type: 2, path: "/project/budget", component: "project/budget", icon: "Wallet", permission: "project:budget:list", sort: 13 },
+    { id: 219, parentId: 200, name: "ProjectCostList", title: "menuTitles.costManagement", type: 2, path: "/project/cost", component: "project/cost", icon: "DollarSign", permission: "project:cost:list", sort: 14 },
+
+    // 四期（经营版）按钮级权限 — 工时
+    { id: 330, parentId: 215, name: "TimelogList", title: "permissions.query", type: 3, permission: "project:timelog:list" },
+    { id: 331, parentId: 215, name: "TimelogAdd", title: "permissions.add", type: 3, permission: "project:timelog:add" },
+    { id: 332, parentId: 215, name: "TimelogEdit", title: "permissions.edit", type: 3, permission: "project:timelog:edit" },
+    { id: 333, parentId: 215, name: "TimelogDelete", title: "permissions.delete", type: 3, permission: "project:timelog:remove" },
+    // 四期（经营版）按钮级权限 — 资源
+    { id: 340, parentId: 216, name: "ResourceList", title: "permissions.query", type: 3, permission: "project:resource:list" },
+    { id: 341, parentId: 216, name: "ResourceAdd", title: "permissions.add", type: 3, permission: "project:resource:add" },
+    { id: 342, parentId: 216, name: "ResourceEdit", title: "permissions.edit", type: 3, permission: "project:resource:edit" },
+    { id: 343, parentId: 216, name: "ResourceDelete", title: "permissions.delete", type: 3, permission: "project:resource:remove" },
+    // 四期（经营版）按钮级权限 — 预算
+    { id: 350, parentId: 218, name: "BudgetList", title: "permissions.query", type: 3, permission: "project:budget:list" },
+    { id: 351, parentId: 218, name: "BudgetAdd", title: "permissions.add", type: 3, permission: "project:budget:add" },
+    { id: 352, parentId: 218, name: "BudgetEdit", title: "permissions.edit", type: 3, permission: "project:budget:edit" },
+    { id: 353, parentId: 218, name: "BudgetDelete", title: "permissions.delete", type: 3, permission: "project:budget:remove" },
+    // 四期（经营版）按钮级权限 — 成本
+    { id: 360, parentId: 219, name: "CostList", title: "permissions.query", type: 3, permission: "project:cost:list" },
+    { id: 361, parentId: 219, name: "CostAdd", title: "permissions.add", type: 3, permission: "project:cost:add" },
+    { id: 362, parentId: 219, name: "CostEdit", title: "permissions.edit", type: 3, permission: "project:cost:edit" },
+    { id: 363, parentId: 219, name: "CostDelete", title: "permissions.delete", type: 3, permission: "project:cost:remove" },
   ];
 
   for (const menu of menuData) {
