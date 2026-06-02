@@ -17,39 +17,39 @@ async function main() {
   const superAdminRole = await prisma.sysRole.upsert({
     where: { code: "super_admin" },
     update: {
-      name: "超级管理员",
-      remark: "拥有系统所有权限",
+      name: "Super Admin",
+      remark: "Has full system permissions",
     },
     create: {
-      name: "超级管理员",
+      name: "Super Admin",
       code: "super_admin",
-      remark: "拥有系统所有权限",
+      remark: "Has full system permissions",
     },
   });
 
   await prisma.sysRole.upsert({
     where: { code: "admin" },
     update: {
-      name: "管理员",
-      remark: "拥有部分系统管理权限",
+      name: "Admin",
+      remark: "Has partial system management permissions",
     },
     create: {
-      name: "管理员",
+      name: "Admin",
       code: "admin",
-      remark: "拥有部分系统管理权限",
+      remark: "Has partial system management permissions",
     },
   });
 
   const userRole = await prisma.sysRole.upsert({
     where: { code: "user" },
     update: {
-      name: "普通用户",
-      remark: "拥有基础查看权限",
+      name: "Regular User",
+      remark: "Has basic read permissions",
     },
     create: {
-      name: "普通用户",
+      name: "Regular User",
       code: "user",
-      remark: "拥有基础查看权限",
+      remark: "Has basic read permissions",
     },
   });
 
@@ -57,15 +57,15 @@ async function main() {
   const rootDept = await prisma.sysDept.upsert({
     where: { id: 1 },
     update: {
-      deptName: "火星科技集团",
-      leader: "管理员",
+      deptName: "Mars Tech Group",
+      leader: "Admin",
     },
     create: {
       id: 1,
       parentId: null,
-      deptName: "火星科技集团",
+      deptName: "Mars Tech Group",
       sort: 1,
-      leader: "管理员",
+      leader: "Admin",
       phone: "18888888888",
       email: "group@mars.com",
       status: 1,
@@ -75,15 +75,15 @@ async function main() {
   await prisma.sysDept.upsert({
     where: { id: 2 },
     update: {
-      deptName: "研发部门",
-      leader: "研发负责人",
+      deptName: "R&D Department",
+      leader: "R&D Lead",
     },
     create: {
       id: 2,
       parentId: 1,
-      deptName: "研发部门",
+      deptName: "R&D Department",
       sort: 1,
-      leader: "研发负责人",
+      leader: "R&D Lead",
       phone: "18888888889",
       email: "tech@mars.com",
       status: 1,
@@ -94,30 +94,30 @@ async function main() {
   const managerPost = await prisma.sysPost.upsert({
     where: { postCode: "manager" },
     update: {
-      postName: "总经理",
-      remark: "总经理岗位",
+      postName: "General Manager",
+      remark: "General manager post",
     },
     create: {
       postCode: "manager",
-      postName: "总经理",
+      postName: "General Manager",
       sort: 1,
       status: 1,
-      remark: "总经理岗位",
+      remark: "General manager post",
     },
   });
 
   await prisma.sysPost.upsert({
     where: { postCode: "dev" },
     update: {
-      postName: "软件工程师",
-      remark: "开发岗位",
+      postName: "Software Engineer",
+      remark: "Development post",
     },
     create: {
       postCode: "dev",
-      postName: "软件工程师",
+      postName: "Software Engineer",
       sort: 2,
       status: 1,
-      remark: "开发岗位",
+      remark: "Development post",
     },
   });
 
@@ -126,7 +126,7 @@ async function main() {
   const adminUser = await prisma.sysUser.upsert({
     where: { username: "admin" },
     update: {
-      nickname: "超级管理员",
+      nickname: "Super Admin",
       phone: "18888888888",
       gender: 1,
       deptId: rootDept.id,
@@ -134,7 +134,7 @@ async function main() {
     create: {
       username: "admin",
       password: hashedPassword,
-      nickname: "超级管理员",
+      nickname: "Super Admin",
       email: "admin@example.com",
       phone: "18888888888",
       gender: 1,
@@ -182,7 +182,7 @@ async function main() {
     publicKeyPem = cleanPem(publicKey);
     privateKeyPem = cleanPem(privateKey);
   } catch (e: any) {
-    console.error("生成 RSA 密钥对失败:", e.message);
+    console.error("Failed to generate RSA key pair:", e.message);
   }
 
   // 5. Create Config Groups —— 14 组，默认值取自运行时单一事实来源 config.defaults.ts。
@@ -220,8 +220,8 @@ async function main() {
 
   // 6. Create Dicts
   const dictTypes = [
-    { dictName: "用户性别", dictType: "sys_user_sex" },
-    { dictName: "系统状态", dictType: "sys_status" },
+    { dictName: "User Gender", dictType: "sys_user_sex" },
+    { dictName: "System Status", dictType: "sys_status" },
   ];
 
   // 类型编码 → id 映射，供字典数据按代理外键关联
@@ -242,11 +242,11 @@ async function main() {
   }
 
   const dictDatas = [
-    { sort: 1, dictLabel: "男", dictValue: "1", dictType: "sys_user_sex" },
-    { sort: 2, dictLabel: "女", dictValue: "2", dictType: "sys_user_sex" },
-    { sort: 3, dictLabel: "未知", dictValue: "0", dictType: "sys_user_sex" },
-    { sort: 1, dictLabel: "正常", dictValue: "1", dictType: "sys_status" },
-    { sort: 2, dictLabel: "停用", dictValue: "0", dictType: "sys_status" },
+    { sort: 1, dictLabel: "Male", dictValue: "1", dictType: "sys_user_sex" },
+    { sort: 2, dictLabel: "Female", dictValue: "2", dictType: "sys_user_sex" },
+    { sort: 3, dictLabel: "Unknown", dictValue: "0", dictType: "sys_user_sex" },
+    { sort: 1, dictLabel: "Active", dictValue: "1", dictType: "sys_status" },
+    { sort: 2, dictLabel: "Disabled", dictValue: "0", dictType: "sys_status" },
   ];
 
   for (const dd of dictDatas) {
@@ -468,7 +468,7 @@ async function main() {
     if (!existingMaster) {
       await prisma.sysFileConfig.create({
         data: {
-          name: "RustFS (默认)",
+          name: "RustFS (Default)",
           storageType: "s3",
           endpoint: process.env.S3_ENDPOINT || "",
           region: process.env.S3_REGION || "us-east-1",
@@ -479,7 +479,7 @@ async function main() {
           master: 1,
           status: 1,
           tenantId: 0,
-          remark: "从 .env 环境变量自动导入",
+          remark: "Auto-imported from .env environment variables",
         },
       });
       console.log("SysFileConfig: seeded master from .env S3 credentials");

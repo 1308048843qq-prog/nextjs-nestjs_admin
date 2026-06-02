@@ -36,13 +36,13 @@ export interface ConfigGroupDescriptor {
 export const CONFIG_GROUPS: ConfigGroupDescriptor[] = [
   {
     groupCode: GROUP.SYSTEM,
-    groupName: "系统设置",
+    groupName: "System",
     groupIcon: "Settings",
     sort: 1,
-    remark: "站点品牌与水印",
+    remark: "Site branding and watermark",
     defaults: {
       siteName: "alanbulan-admin",
-      siteDescription: "现代化企业管理后台脚手架",
+      siteDescription: "Modern enterprise admin backend scaffold",
       logo: "/logo.png",
       copyright: "",
       icp: "",
@@ -57,10 +57,10 @@ export const CONFIG_GROUPS: ConfigGroupDescriptor[] = [
   },
   {
     groupCode: GROUP.REGISTER,
-    groupName: "注册设置",
+    groupName: "Registration",
     groupIcon: "UserPlus",
     sort: 2,
-    remark: "用户自助注册策略",
+    remark: "Self-service registration policy",
     defaults: {
       enabled: true,
       verifyEmail: false,
@@ -71,10 +71,10 @@ export const CONFIG_GROUPS: ConfigGroupDescriptor[] = [
   },
   {
     groupCode: GROUP.LOGIN,
-    groupName: "登录设置",
+    groupName: "Login",
     groupIcon: "LogIn",
     sort: 3,
-    remark: "登录认证策略",
+    remark: "Login authentication policy",
     defaults: {
       captchaEnabled: true,
       captchaType: "image",
@@ -85,10 +85,10 @@ export const CONFIG_GROUPS: ConfigGroupDescriptor[] = [
   },
   {
     groupCode: GROUP.PASSWORD,
-    groupName: "密码设置",
+    groupName: "Password",
     groupIcon: "KeyRound",
     sort: 4,
-    remark: "密码强度策略",
+    remark: "Password strength policy",
     defaults: {
       minLength: 6,
       maxLength: 32,
@@ -101,10 +101,10 @@ export const CONFIG_GROUPS: ConfigGroupDescriptor[] = [
   },
   {
     groupCode: GROUP.SECURITY,
-    groupName: "安全设置",
+    groupName: "Security",
     groupIcon: "ShieldCheck",
     sort: 5,
-    remark: "传输加密与令牌策略",
+    remark: "Transport encryption and token policy",
     defaults: {
       encryptEnabled: true,
       encryptScope: "partial",
@@ -118,10 +118,10 @@ export const CONFIG_GROUPS: ConfigGroupDescriptor[] = [
   },
   {
     groupCode: GROUP.EMAIL,
-    groupName: "邮件设置",
+    groupName: "Email",
     groupIcon: "Mail",
     sort: 6,
-    remark: "SMTP 发件配置",
+    remark: "SMTP outbound configuration",
     defaults: {
       enabled: false,
       host: "",
@@ -135,36 +135,36 @@ export const CONFIG_GROUPS: ConfigGroupDescriptor[] = [
   },
   {
     groupCode: GROUP.EMAIL_TEMPLATE,
-    groupName: "邮件模板",
+    groupName: "Email Templates",
     groupIcon: "FileText",
     sort: 7,
-    remark: "邮件正文模板",
+    remark: "Email body templates",
     defaults: {
       templates: [
         {
           code: "verifyCode",
-          subject: "【alanbulan-admin】验证码",
-          body: "您的验证码是 {code}，{expire} 分钟内有效，请勿泄露。",
+          subject: "[alanbulan-admin] Verification Code",
+          body: "Your verification code is {code}, valid for {expire} minutes. Do not share it with anyone.",
         },
         {
           code: "resetPassword",
-          subject: "【alanbulan-admin】重置密码",
-          body: "您正在重置密码，验证码为 {code}。若非本人操作请忽略。",
+          subject: "[alanbulan-admin] Reset Password",
+          body: "You are resetting your password. Your verification code is {code}. If this was not you, please ignore this email.",
         },
         {
           code: "welcome",
-          subject: "欢迎加入 {siteName}",
-          body: "你好 {username}，欢迎加入 {siteName}！",
+          subject: "Welcome to {siteName}",
+          body: "Hello {username}, welcome to {siteName}!",
         },
       ],
     },
   },
   {
     groupCode: GROUP.SMS,
-    groupName: "短信设置",
+    groupName: "SMS",
     groupIcon: "MessageSquare",
     sort: 8,
-    remark: "短信服务商配置",
+    remark: "SMS provider configuration",
     defaults: {
       enabled: false,
       provider: "console",
@@ -176,18 +176,18 @@ export const CONFIG_GROUPS: ConfigGroupDescriptor[] = [
   },
   {
     groupCode: GROUP.STORAGE,
-    groupName: "存储设置",
+    groupName: "Storage",
     groupIcon: "HardDrive",
     sort: 9,
-    remark: "对象存储（见文件配置）",
+    remark: "Object storage (see File Configuration)",
     defaults: {},
   },
   {
     groupCode: GROUP.PUSH,
-    groupName: "推送设置",
+    groupName: "Push Notifications",
     groupIcon: "Send",
     sort: 10,
-    remark: "Webhook 消息推送",
+    remark: "Webhook message push",
     defaults: {
       dingtalk: { enabled: false, webhook: "", secret: "" },
       feishu: { enabled: false, webhook: "", secret: "" },
@@ -196,10 +196,10 @@ export const CONFIG_GROUPS: ConfigGroupDescriptor[] = [
   },
   {
     groupCode: GROUP.THIRD_PARTY,
-    groupName: "第三方登录",
+    groupName: "Third-Party Login",
     groupIcon: "Github",
     sort: 11,
-    remark: "OAuth 第三方登录",
+    remark: "OAuth third-party login",
     defaults: {
       github: { enabled: false, clientId: "", clientSecret: "" },
       gitee: { enabled: false, clientId: "", clientSecret: "" },
@@ -208,10 +208,10 @@ export const CONFIG_GROUPS: ConfigGroupDescriptor[] = [
   },
   {
     groupCode: GROUP.PAYMENT,
-    groupName: "支付设置",
+    groupName: "Payment",
     groupIcon: "Wallet",
     sort: 12,
-    remark: "支付渠道配置",
+    remark: "Payment channel configuration",
     defaults: {
       provider: "console",
       alipay: {
@@ -234,10 +234,10 @@ export const CONFIG_GROUPS: ConfigGroupDescriptor[] = [
   },
   {
     groupCode: GROUP.WECHAT_MP,
-    groupName: "微信公众号",
+    groupName: "WeChat Official Account",
     groupIcon: "MessageCircle",
     sort: 13,
-    remark: "公众号配置与菜单",
+    remark: "Official Account configuration and menus",
     defaults: {
       enabled: false,
       appId: "",
@@ -249,10 +249,10 @@ export const CONFIG_GROUPS: ConfigGroupDescriptor[] = [
   },
   {
     groupCode: GROUP.WECHAT_MINI,
-    groupName: "微信小程序",
+    groupName: "WeChat Mini Program",
     groupIcon: "Smartphone",
     sort: 14,
-    remark: "小程序配置",
+    remark: "Mini Program configuration",
     defaults: {
       enabled: false,
       appId: "",
