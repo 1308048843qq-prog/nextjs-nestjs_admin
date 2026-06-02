@@ -32,6 +32,7 @@ import { SysTenantModule } from "./sys/tenant/tenant.module";
 import { SysFileModule } from "./sys/file/file.module";
 import { SysNoticeModule } from "./sys/notice/notice.module";
 import { ChatModule } from "./sys/chat/chat.module";
+import { ProjectModule } from "./project/project.module";
 
 @Module({
   imports: [
@@ -69,6 +70,7 @@ import { ChatModule } from "./sys/chat/chat.module";
     MonitorModule,
     DashboardModule,
     ChatModule,
+    ProjectModule,
   ],
   controllers: [HealthController],
   providers: [

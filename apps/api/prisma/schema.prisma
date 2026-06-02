@@ -6,7 +6,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  schemas  = ["sys", "file", "message", "chat", "monitor"]
+  schemas  = ["sys", "file", "message", "chat", "monitor", "project"]
 }
 
 model SysUser {
@@ -584,4 +584,193 @@ model SysSmsLog {
   createdAt      DateTime  @default(now())
 
   @@schema("monitor")
+}
+
+// ============================================================================
+// 项目管理模块（project schema）—— 第一期：基础版 / 最小闭环
+// 设计与 sys 模块保持一致：tenantId 多租户、deleted 逻辑删除、createBy/updateBy 审计
+// ============================================================================
+
+/// 项目主表
+model Project {
+  id          Int       @id @default(autoincrement())
+  projectNo   String // 项目编号（租户内唯一，由 service 校验）
+  name        String // 项目名称
+  projectType String? // 项目类型（字典 project_type）
+  priority    Int       @default(2) // 优先级：1低 2中 3高 4紧急
+  status      Int       @default(0) // 状态流：0草稿 1进行中 2已完成 3已关闭
+  ownerId     Int? // 项目负责人（SysUser.id）
+  description String? // 项目目标 / 描述
+  progress    Int       @default(0) // 项目整体进度 0-100
+  planStart   DateTime? // 计划开始
+  planEnd     DateTime? // 计划结束
+  actualEnd   DateTime? // 实际完成 / 关闭时间
+  sort        Int       @default(0)
+  remark      String?
+  createBy    Int?
+  updateBy    Int?
+  deleted     Int       @default(0)
+  tenantId    Int?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  members    ProjectMember[]
+  stages     ProjectStage[]
+  tasks      ProjectTask[]
+  activities ProjectActivity[]
+
+  @@index([status])
+  @@index([ownerId])
+  @@index([tenantId])
+  @@index([deleted])
+  @@schema("project")
+}
+
+/// 项目成员表
+model ProjectMember {
+  id        Int      @id @default(autoincrement())
+  projectId Int
+  userId    Int
+  roleType  Int      @default(2) // 项目角色：1负责人 2成员 3观察者
+  joinedAt  DateTime @default(now())
+  createBy  Int?
+  updateBy  Int?
+  deleted   Int      @default(0)
+  tenantId  Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, userId])
+  @@index([userId])
+  @@index([tenantId])
+  @@index([deleted])
+  @@schema("project")
+}
+
+/// 项目阶段表
+model ProjectStage {
+  id        Int       @id @default(autoincrement())
+  projectId Int
+  name        String
+  ownerId     Int? // 阶段负责人
+  status      Int       @default(0) // 0未开始 1进行中 2已完成
+  progress    Int       @default(0) // 阶段进度 0-100
+  isMilestone Int       @default(0) // 是否里程碑：0否 1是
+  planStart   DateTime?
+  planEnd     DateTime?
+  sort        Int       @default(0)
+  remark    String?
+  createBy  Int?
+  updateBy  Int?
+  deleted   Int       @default(0)
+  tenantId  Int?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  project Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tasks   ProjectTask[]
+
+  @@index([projectId])
+  @@index([tenantId])
+  @@index([deleted])
+  @@schema("project")
+}
+
+/// 项目任务表
+model ProjectTask {
+  id          Int       @id @default(autoincrement())
+  projectId   Int
+  stageId     Int?
+  title       String
+  description String?
+  assigneeId  Int? // 任务负责人
+  priority    Int       @default(2) // 1低 2中 3高 4紧急
+  status      Int       @default(0) // 0待处理 1进行中 2已完成 3已关闭
+  progress    Int       @default(0) // 完成度 0-100
+  dueDate     DateTime? // 截止时间
+  finishedAt  DateTime? // 完成时间
+  sort        Int       @default(0)
+  remark      String?
+  createBy    Int?
+  updateBy    Int?
+  deleted     Int       @default(0)
+  tenantId    Int?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  project Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  stage   ProjectStage? @relation(fields: [stageId], references: [id], onDelete: SetNull)
+
+  @@index([projectId])
+  @@index([stageId])
+  @@index([assigneeId])
+  @@index([status])
+  @@index([tenantId])
+  @@index([deleted])
+  @@schema("project")
+}
+
+/// 项目动态 / 操作日志表
+model ProjectActivity {
+  id         Int      @id @default(autoincrement())
+  projectId  Int
+  action     String // 动作编码：project.create / task.statusChange ...
+  targetType String? // 关联对象类型：project / stage / task / member
+  targetId   Int? // 关联对象 ID
+  detail     String? // 描述（i18n 由前端按 action 渲染，detail 存补充信息 JSON）
+  operatorId Int? // 操作人
+  tenantId   Int?
+  createdAt  DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@index([tenantId])
+  @@index([createdAt])
+  @@schema("project")
+}
+
+/// 任务评论表
+model ProjectTaskComment {
+  id        Int      @id @default(autoincrement())
+  projectId Int
+  taskId    Int
+  content   String
+  createBy  Int?
+  updateBy  Int?
+  deleted   Int      @default(0)
+  tenantId  Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([taskId])
+  @@index([projectId])
+  @@index([tenantId])
+  @@index([deleted])
+  @@schema("project")
+}
+
+/// 项目 / 任务附件表（关联 file.SysFile）
+model ProjectAttachment {
+  id         Int      @id @default(autoincrement())
+  projectId  Int
+  taskId     Int? // 为空表示项目级附件，否则为任务级附件
+  fileId     Int // 关联 file.SysFile.id
+  fileName   String
+  url        String?
+  fileSize   BigInt   @default(0)
+  fileSuffix String?
+  createBy   Int?
+  deleted    Int      @default(0)
+  tenantId   Int?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([projectId])
+  @@index([taskId])
+  @@index([tenantId])
+  @@index([deleted])
+  @@schema("project")
 }

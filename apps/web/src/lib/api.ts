@@ -19,4 +19,5 @@ export * from '@/api/sms'
 export * from '@/api/push'
 export * from '@/api/payment'
 export * from '@/api/wechat'
+export * from '@/api/project'
 

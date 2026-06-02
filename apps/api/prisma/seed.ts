@@ -222,6 +222,11 @@ async function main() {
   const dictTypes = [
     { dictName: "User Gender", dictType: "sys_user_sex" },
     { dictName: "System Status", dictType: "sys_status" },
+    { dictName: "Project Type", dictType: "project_type" },
+    { dictName: "Project Priority", dictType: "project_priority" },
+    { dictName: "Project Status", dictType: "project_status" },
+    { dictName: "Task Status", dictType: "task_status" },
+    { dictName: "Project Member Role", dictType: "project_member_role" },
   ];
 
   // 类型编码 → id 映射，供字典数据按代理外键关联
@@ -247,6 +252,30 @@ async function main() {
     { sort: 3, dictLabel: "Unknown", dictValue: "0", dictType: "sys_user_sex" },
     { sort: 1, dictLabel: "Active", dictValue: "1", dictType: "sys_status" },
     { sort: 2, dictLabel: "Disabled", dictValue: "0", dictType: "sys_status" },
+    // 项目类型
+    { sort: 1, dictLabel: "Delivery", dictValue: "delivery", dictType: "project_type" },
+    { sort: 2, dictLabel: "Internal", dictValue: "internal", dictType: "project_type" },
+    { sort: 3, dictLabel: "R&D", dictValue: "rd", dictType: "project_type" },
+    { sort: 4, dictLabel: "Maintenance", dictValue: "maintenance", dictType: "project_type" },
+    // 项目优先级
+    { sort: 1, dictLabel: "Low", dictValue: "1", dictType: "project_priority" },
+    { sort: 2, dictLabel: "Medium", dictValue: "2", dictType: "project_priority" },
+    { sort: 3, dictLabel: "High", dictValue: "3", dictType: "project_priority" },
+    { sort: 4, dictLabel: "Urgent", dictValue: "4", dictType: "project_priority" },
+    // 项目状态
+    { sort: 1, dictLabel: "Draft", dictValue: "0", dictType: "project_status" },
+    { sort: 2, dictLabel: "Running", dictValue: "1", dictType: "project_status" },
+    { sort: 3, dictLabel: "Completed", dictValue: "2", dictType: "project_status" },
+    { sort: 4, dictLabel: "Closed", dictValue: "3", dictType: "project_status" },
+    // 任务状态
+    { sort: 1, dictLabel: "Pending", dictValue: "0", dictType: "task_status" },
+    { sort: 2, dictLabel: "Doing", dictValue: "1", dictType: "task_status" },
+    { sort: 3, dictLabel: "Done", dictValue: "2", dictType: "task_status" },
+    { sort: 4, dictLabel: "Closed", dictValue: "3", dictType: "task_status" },
+    // 项目成员角色
+    { sort: 1, dictLabel: "Owner", dictValue: "1", dictType: "project_member_role" },
+    { sort: 2, dictLabel: "Member", dictValue: "2", dictType: "project_member_role" },
+    { sort: 3, dictLabel: "Observer", dictValue: "3", dictType: "project_member_role" },
   ];
 
   for (const dd of dictDatas) {
@@ -405,6 +434,51 @@ async function main() {
 
     // 在线用户
     { id: 161, parentId: 54, name: "OnlineForceLogout", title: "permissions.forceLogout", type: 3, permission: "monitor:online:forceLogout" },
+
+    // ── 项目管理 ────────────────────────────────────────────────
+    { id: 200, parentId: null, name: "ProjectManage", title: "menuTitles.project", type: 1, icon: "FolderKanban", sort: 8 },
+    { id: 201, parentId: 200, name: "MyTasks", title: "menuTitles.myTasks", type: 2, path: "/project/my-tasks", component: "project/my-tasks", icon: "ListChecks", permission: "project:task:list", sort: 1 },
+    { id: 202, parentId: 200, name: "ProjectList", title: "menuTitles.projectList", type: 2, path: "/project/list", component: "project/list", icon: "FolderKanban", permission: "project:project:list", sort: 2 },
+    // 项目详情页：物理路由 + 隐藏菜单(visible=0)，经 ?id= 入参，避免 Catch-all
+    { id: 203, parentId: 200, name: "ProjectDetail", title: "menuTitles.projectDetail", type: 2, path: "/project/detail", component: "project/detail", icon: "Info", permission: "project:project:query", sort: 3, visible: 0 },
+
+    // 项目管理按钮级权限 (type=3)
+    { id: 210, parentId: 202, name: "ProjectAdd", title: "permissions.add", type: 3, permission: "project:project:add" },
+    { id: 211, parentId: 202, name: "ProjectEdit", title: "permissions.edit", type: 3, permission: "project:project:edit" },
+    { id: 212, parentId: 202, name: "ProjectDelete", title: "permissions.delete", type: 3, permission: "project:project:remove" },
+    { id: 213, parentId: 202, name: "ProjectQuery", title: "permissions.query", type: 3, permission: "project:project:query" },
+    // 项目成员
+    { id: 220, parentId: 203, name: "MemberList", title: "permissions.query", type: 3, permission: "project:member:list" },
+    { id: 221, parentId: 203, name: "MemberAdd", title: "permissions.add", type: 3, permission: "project:member:add" },
+    { id: 222, parentId: 203, name: "MemberEdit", title: "permissions.edit", type: 3, permission: "project:member:edit" },
+    { id: 223, parentId: 203, name: "MemberDelete", title: "permissions.delete", type: 3, permission: "project:member:remove" },
+    // 项目阶段
+    { id: 230, parentId: 203, name: "StageList", title: "permissions.query", type: 3, permission: "project:stage:list" },
+    { id: 231, parentId: 203, name: "StageAdd", title: "permissions.add", type: 3, permission: "project:stage:add" },
+    { id: 232, parentId: 203, name: "StageEdit", title: "permissions.edit", type: 3, permission: "project:stage:edit" },
+    { id: 233, parentId: 203, name: "StageDelete", title: "permissions.delete", type: 3, permission: "project:stage:remove" },
+    // 项目任务
+    { id: 240, parentId: 203, name: "TaskList", title: "permissions.query", type: 3, permission: "project:task:list" },
+    { id: 241, parentId: 203, name: "TaskAdd", title: "permissions.add", type: 3, permission: "project:task:add" },
+    { id: 242, parentId: 203, name: "TaskEdit", title: "permissions.edit", type: 3, permission: "project:task:edit" },
+    { id: 243, parentId: 203, name: "TaskDelete", title: "permissions.delete", type: 3, permission: "project:task:remove" },
+
+    // 二期（协同版）：任务看板页面
+    { id: 204, parentId: 200, name: "ProjectKanban", title: "menuTitles.projectKanban", type: 2, path: "/project/kanban", component: "project/kanban", icon: "LayoutGrid", permission: "project:task:list", sort: 4 },
+
+    // 二期（协同版）：任务评论按钮权限
+    { id: 250, parentId: 203, name: "CommentList", title: "permissions.query", type: 3, permission: "project:comment:list" },
+    { id: 251, parentId: 203, name: "CommentAdd", title: "permissions.add", type: 3, permission: "project:comment:add" },
+    { id: 252, parentId: 203, name: "CommentEdit", title: "permissions.edit", type: 3, permission: "project:comment:edit" },
+    { id: 253, parentId: 203, name: "CommentDelete", title: "permissions.delete", type: 3, permission: "project:comment:remove" },
+
+    // 二期（协同版）：项目/任务附件按钮权限
+    { id: 260, parentId: 203, name: "AttachmentList", title: "permissions.query", type: 3, permission: "project:attachment:list" },
+    { id: 261, parentId: 203, name: "AttachmentAdd", title: "permissions.add", type: 3, permission: "project:attachment:add" },
+    { id: 262, parentId: 203, name: "AttachmentDelete", title: "permissions.delete", type: 3, permission: "project:attachment:remove" },
+
+    // 二期（协同版）：到期/延期提醒手动触发
+    { id: 270, parentId: 203, name: "ReminderRun", title: "permissions.run", type: 3, permission: "project:reminder:run" },
   ];
 
   for (const menu of menuData) {
@@ -420,6 +494,7 @@ async function main() {
         permission: menu.permission ?? null,
         icon: menu.icon ?? null,
         sort: menu.sort ?? 0,
+        visible: (menu as { visible?: number }).visible ?? 1,
       },
       create: {
         id: menu.id,
@@ -432,7 +507,7 @@ async function main() {
         permission: menu.permission ?? null,
         icon: menu.icon ?? null,
         sort: menu.sort ?? 0,
-        visible: 1,
+        visible: (menu as { visible?: number }).visible ?? 1,
         status: 1,
         isFrame: 0,
       },
