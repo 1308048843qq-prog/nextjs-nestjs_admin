@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { sysNoticeApi } from '@/lib/api'
 import { useSystemConfigStore } from '@/stores/system-config-store'
@@ -7,7 +7,11 @@ export function useNotifications() {
   const [popoverOpen, setPopoverOpen] = useState(false)
   const [activeTab, setActiveTab] = useState<'notice' | 'announcements'>('notice')
 
-  const hasToken = typeof window !== 'undefined' ? !!window.localStorage.getItem('token') : false
+  const [hasToken, setHasToken] = useState(false)
+
+  useEffect(() => {
+    setHasToken(!!window.localStorage.getItem('token'))
+  }, [])
 
   const noticeText = useSystemConfigStore((s) => s.config.noticeText ?? '')
 
