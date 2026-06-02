@@ -1,8 +1,9 @@
-﻿import Link from 'next/link'
-import { X, User, Wallet, LogOut } from 'lucide-react'
+import Link from 'next/link'
+import { X, User, LogOut } from 'lucide-react'
 import { AnimatePresence, motion, type Variants } from 'motion/react'
 import { useTranslation } from 'react-i18next'
 import type { AuthUser } from '@/stores/auth-store'
+import { useAuthStore } from '@/stores/auth-store'
 import useDialogState from '@/hooks/use-dialog'
 import { useUserDisplay } from '@/hooks/use-user-display'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -60,7 +61,8 @@ interface MobileUserProfileProps {
 function MobileUserProfile({ user, onNavigate }: MobileUserProfileProps) {
   const { t } = useTranslation()
   const [signOutOpen, setSignOutOpen] = useDialogState()
-  const { displayName, initials, roleLabel } = useUserDisplay(user)
+  const roles = useAuthStore((s) => s.auth.roles)
+  const { displayName, initials, roleLabel } = useUserDisplay(user, roles ?? undefined)
 
   if (!user) return null
 
@@ -80,14 +82,6 @@ function MobileUserProfile({ user, onNavigate }: MobileUserProfileProps) {
             </p>
             <div className='flex items-center gap-1.5'>
               <span className='text-muted-foreground text-xs'>{roleLabel}</span>
-              {user.group && (
-                <>
-                  <span className='text-muted-foreground text-xs'>·</span>
-                  <span className='text-muted-foreground text-xs'>
-                    {String(user.group)}
-                  </span>
-                </>
-              )}
             </div>
           </div>
         </div>
@@ -100,15 +94,6 @@ function MobileUserProfile({ user, onNavigate }: MobileUserProfileProps) {
         >
           <User className='size-4' />
           {t('common.labels.profile')}
-        </Link>
-
-        <Link
-          href='/wallet'
-          onClick={onNavigate}
-          className='text-primary/60 hover:text-primary/80 border-border flex items-center gap-2.5 border-b p-2.5 transition-colors'
-        >
-          <Wallet className='size-4' />
-          {t('common.labels.wallet')}
         </Link>
 
         {/* Sign out - consistent style */}

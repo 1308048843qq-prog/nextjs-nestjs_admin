@@ -88,11 +88,11 @@ export default function AuthLayoutShell({
           id: user.id,
           username: user.username,
           nickname: user.nickname,
-          display_name: user.nickname || user.username,
           email: user.email,
           avatar: user.avatar,
-          role: roles.includes("super_admin") ? 100 : 1,
           status: user.status,
+          deptId: user.deptId,
+          deptName: user.deptName,
         },
         token: auth.token || localStorage.getItem("token") || "",
         menus,
@@ -113,7 +113,7 @@ export default function AuthLayoutShell({
     return s;
   }, [auth.menus]);
 
-  const isSuperAdmin = auth.user?.role === 100;
+  const isSuperAdmin = auth.roles.includes('super_admin');
   const isAllowed = isSuperAdmin || allowedPaths.has(pathname);
 
   if (!mounted) {

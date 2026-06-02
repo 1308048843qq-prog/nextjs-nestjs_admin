@@ -2,7 +2,6 @@ import { useMemo } from 'react'
 import { usePathname } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 import { useAuthStore } from '@/stores/auth-store'
-import { ROLE } from '@/lib/roles'
 import { resolveSidebarView } from '@/components/layout/lib/sidebar-view-registry'
 import type { NavGroup, ResolvedSidebarView } from '@/components/layout/types'
 import { useSidebarConfig } from './use-sidebar-config'
@@ -13,16 +12,16 @@ const ROOT_VIEW_KEY = '__root'
 export function useSidebarView(): ResolvedSidebarView {
   const { t } = useTranslation()
   const pathname = usePathname()
-  const userRole = useAuthStore((s) => s.auth.user?.role)
+  const roles = useAuthStore((s) => s.auth.roles)
   const rootSidebarData = useSidebarData()
   const configFilteredRoot = useSidebarConfig(rootSidebarData.navGroups)
 
   const rootNavGroups = useMemo<NavGroup[]>(() => {
-    const isAdmin = userRole !== undefined && userRole >= ROLE.ADMIN
+    const isAdmin = roles.includes('admin') || roles.includes('super_admin')
     return configFilteredRoot.filter((group) =>
       group.id === 'admin' ? isAdmin : true
     )
-  }, [configFilteredRoot, userRole])
+  }, [configFilteredRoot, roles])
 
   const view = resolveSidebarView(pathname)
 

@@ -4,7 +4,6 @@ import { User, LogOut, Settings } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAuthStore, type MenuTreeNode } from '@/stores/auth-store'
 import { getUserAvatarFallback, getUserAvatarStyle } from '@/lib/avatar'
-import { ROLE } from '@/lib/roles'
 import useDialogState from '@/hooks/use-dialog'
 import { useUserDisplay } from '@/hooks/use-user-display'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
@@ -34,8 +33,8 @@ export function ProfileDropdown() {
   const user = useAuthStore((state) => state.auth.user)
   const menus = useAuthStore((state) => state.auth.menus)
   const roles = useAuthStore((state) => state.auth.roles)
-  const { displayName, roleLabel } = useUserDisplay(user)
-  const isSuperAdmin = user?.role === ROLE.SUPER_ADMIN || roles.includes('super_admin')
+  const { displayName, roleLabel } = useUserDisplay(user, roles ?? undefined)
+  const isSuperAdmin = roles.includes('super_admin')
 
   const allowedPaths = useMemo(() => {
     const s = new Set<string>()
@@ -97,14 +96,6 @@ export function ProfileDropdown() {
                 <span className='text-muted-foreground text-xs'>
                   {roleLabel}
                 </span>
-                {user?.group && (
-                  <>
-                    <span className='text-muted-foreground text-xs'>·</span>
-                    <span className='text-muted-foreground truncate text-xs'>
-                      {String(user.group)}
-                    </span>
-                  </>
-                )}
               </div>
             </div>
           </div>

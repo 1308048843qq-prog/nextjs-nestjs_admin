@@ -21,32 +21,12 @@ export interface AuthUser {
   id: number
   username: string
   nickname?: string
-  display_name?: string
   email?: string
   avatar?: string
-  role: number
   status?: number
-  group?: string
-  sidebar_modules?: string
-  permissions?: {
-    sidebar_settings?: boolean
-    sidebar_modules?: Record<string, unknown>
-  }
-  github_id?: string
-  oidc_id?: string
-  wechat_id?: string
-  telegram_id?: string
-  linux_do_id?: string
-  quota?: number
-  used_quota?: number
-  request_count?: number
-  aff_code?: string
-  aff_count?: number
-  aff_quota?: number
-  aff_history_quota?: number
-  inviter_id?: number
-  setting?: Record<string, unknown> | string
-  stripe_customer?: string
+  deptId?: number
+  deptName?: string
+  tenantId?: number
 }
 
 interface AuthState {

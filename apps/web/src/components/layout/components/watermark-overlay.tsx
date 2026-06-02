@@ -38,7 +38,7 @@ export function WatermarkOverlay() {
   const watermark = useSystemConfigStore((s) => s.config.watermark)
   const systemName = useSystemConfigStore((s) => s.config.systemName)
   const user = useAuthStore((s) => s.auth.user)
-  const username = user?.nickname || user?.display_name || user?.username || ""
+  const username = user?.nickname || user?.username || ""
 
   const text = React.useMemo(
     () =>
