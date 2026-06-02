@@ -454,9 +454,11 @@
     "acceptanceManagement": "验收管理",
     "accessLog": "访问日志",
     "approvalManagement": "审批管理",
+    "budgetManagement": "预算管理",
     "changeManagement": "变更管理",
     "chat": "即时聊天",
     "config": "系统配置",
+    "costManagement": "成本管理",
     "dashboard": "控制台",
     "dashboardAnalytics": "分析页",
     "dashboardOverview": "概览页",
@@ -477,22 +479,22 @@
     "online": "在线用户",
     "operLog": "操作日志",
     "org": "组织管理",
+    "personnelLoad": "人员负荷",
     "post": "岗位管理",
     "project": "项目管理",
     "projectDetail": "项目详情",
     "projectKanban": "任务看板",
     "projectList": "项目",
+    "resourceManagement": "资源分配",
     "riskManagement": "风险管理",
     "role": "角色管理",
     "server": "服务监控",
     "system": "系统管理",
     "tenant": "租户管理",
+    "timelogManagement": "工时表",
     "user": "用户管理",
-    "budgetManagement": "预算管理",
-    "costManagement": "成本管理",
-    "personnelLoad": "人员负荷",
-    "resourceManagement": "资源分配",
-    "timelogManagement": "工时表"
+    "cockpit": "管理驾驶舱",
+    "projectOverview": "项目概览"
   },
   "monitor": {
     "accessLog": {
@@ -1000,6 +1002,43 @@
       }
     },
     "add": "新建项目",
+    "analytics": {
+      "active": "进行中",
+      "budgetUsage": "成本 / 预算",
+      "completed": "已完成",
+      "costByCategory": "按类别划分的成本",
+      "delayedProjects": "延期项目",
+      "done": "完成",
+      "fields": {
+        "highRisk": "高风险",
+        "level": "级别",
+        "overdueRate": "逾期率",
+        "progress": "进度",
+        "project": "项目",
+        "score": "得分",
+        "usageRate": "预算使用率"
+      },
+      "health": {
+        "critical": "严重",
+        "healthy": "健康",
+        "warning": "警告"
+      },
+      "healthRanking": "项目健康度排名",
+      "noDelayed": "无逾期项目",
+      "overdue": "逾期",
+      "progressDistribution": "进度分布",
+      "riskDistribution": "风险等级分布",
+      "riskLevel": {
+        "high": "高",
+        "low": "低",
+        "medium": "中",
+        "severe": "严重"
+      },
+      "taskCompletion": "任务完成",
+      "totalHours": "总工时",
+      "totalProjects": "项目总数",
+      "totalRisks": "风险总数"
+    },
     "approval": {
       "approve": "批准",
       "bizType": {

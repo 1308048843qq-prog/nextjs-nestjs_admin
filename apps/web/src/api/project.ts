@@ -215,3 +215,25 @@ export const projectCostApi = {
   remove: (id: number) =>
     api.delete(`/api/project/cost/${id}`).then(unwrap),
 }
+
+// ── 五期（决策版 / 数据分析） ────────────────────────────────
+
+/** 项目数据分析（只读聚合） */
+export const projectAnalyticsApi = {
+  overview: () =>
+    api.get('/api/project/analytics/overview').then(unwrap),
+  progress: () =>
+    api.get('/api/project/analytics/progress').then(unwrap),
+  task: (projectId?: number) =>
+    api.get('/api/project/analytics/task', { params: projectId ? { projectId } : {} }).then(unwrap),
+  timelog: (projectId?: number) =>
+    api.get('/api/project/analytics/timelog', { params: projectId ? { projectId } : {} }).then(unwrap),
+  cost: (projectId?: number) =>
+    api.get('/api/project/analytics/cost', { params: projectId ? { projectId } : {} }).then(unwrap),
+  risk: (projectId?: number) =>
+    api.get('/api/project/analytics/risk', { params: projectId ? { projectId } : {} }).then(unwrap),
+  health: (projectId: number) =>
+    api.get('/api/project/analytics/health', { params: { projectId } }).then(unwrap),
+  cockpit: () =>
+    api.get('/api/project/analytics/cockpit').then(unwrap),
+}

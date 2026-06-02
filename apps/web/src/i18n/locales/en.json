@@ -457,6 +457,7 @@
     "budgetManagement": "Budget Management",
     "changeManagement": "Change Management",
     "chat": "Chat",
+    "cockpit": "Management Cockpit",
     "config": "Settings",
     "costManagement": "Cost Management",
     "dashboard": "Dashboard",
@@ -485,6 +486,7 @@
     "projectDetail": "Project Detail",
     "projectKanban": "Task Board",
     "projectList": "Projects",
+    "projectOverview": "Project Overview",
     "resourceManagement": "Resource Allocation",
     "riskManagement": "Risk Management",
     "role": "Roles",
@@ -1000,6 +1002,43 @@
       }
     },
     "add": "New Project",
+    "analytics": {
+      "active": "Active",
+      "budgetUsage": "Cost / Budget",
+      "completed": "Completed",
+      "costByCategory": "Cost by Category",
+      "delayedProjects": "Delayed Projects",
+      "done": "Done",
+      "fields": {
+        "highRisk": "High Risks",
+        "level": "Level",
+        "overdueRate": "Overdue Rate",
+        "progress": "Progress",
+        "project": "Project",
+        "score": "Score",
+        "usageRate": "Budget Usage"
+      },
+      "health": {
+        "critical": "Critical",
+        "healthy": "Healthy",
+        "warning": "Warning"
+      },
+      "healthRanking": "Project Health Ranking",
+      "noDelayed": "No delayed projects",
+      "overdue": "Overdue",
+      "progressDistribution": "Progress Distribution",
+      "riskDistribution": "Risk Level Distribution",
+      "riskLevel": {
+        "high": "High",
+        "low": "Low",
+        "medium": "Medium",
+        "severe": "Severe"
+      },
+      "taskCompletion": "Task Completion",
+      "totalHours": "Total Hours",
+      "totalProjects": "Total Projects",
+      "totalRisks": "Total Risks"
+    },
     "approval": {
       "approve": "Approve",
       "bizType": {
