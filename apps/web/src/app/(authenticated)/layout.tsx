@@ -94,6 +94,7 @@ export default function AuthLayoutShell({
           deptId: user.deptId,
           deptName: user.deptName,
           tenantId: user.tenantId,
+          createdAt: user.createdAt,
         },
         token: auth.token || localStorage.getItem("token") || "",
         menus,

@@ -192,6 +192,7 @@ export function SignInForm() {
           deptId: fullUser.deptId,
           deptName: fullUser.deptName,
           tenantId: fullUser.tenantId,
+          createdAt: fullUser.createdAt,
         },
         token,
         menus,

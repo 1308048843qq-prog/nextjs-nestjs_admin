@@ -27,6 +27,7 @@ export interface AuthUser {
   deptId?: number
   deptName?: string
   tenantId?: number
+  createdAt?: string
 }
 
 interface AuthState {
