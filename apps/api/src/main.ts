@@ -20,36 +20,59 @@ import * as path from "path";
   return Number(this);
 };
 
-// 辅助函数：根据点路径获取 nested 字典值，如 "system.post.moveLevel"
-function getNestedValue(obj: any, pathStr: string) {
-  if (obj && obj[pathStr] !== undefined) {
-    return obj[pathStr];
+// 辅助函数：根据点路径获取 nested 字典值，如 "system.post.moveLevel"，仅允许返回 string
+function getNestedValue(obj: any, pathStr: string): string | null {
+  if (!obj || typeof obj !== "object") return null;
+
+  // 1. 优先尝试直接命中有句点的扁平 Key 映射
+  if (obj[pathStr] !== undefined) {
+    const val = obj[pathStr];
+    return typeof val === "string" ? val : null;
   }
-  if (!pathStr || !pathStr.includes(".")) {
-    return obj?.[pathStr] || null;
+
+  // 2. 尝试进行点路径嵌套深度查询
+  if (!pathStr || typeof pathStr !== "string" || !pathStr.includes(".")) {
+    const val = obj?.[pathStr];
+    return typeof val === "string" ? val : null;
   }
-  return pathStr.split(".").reduce((acc, part) => acc && acc[part], obj) || null;
+
+  const parts = pathStr.split(".");
+  let current = obj;
+
+  for (const part of parts) {
+    if (current && typeof current === "object" && current[part] !== undefined) {
+      current = current[part];
+    } else {
+      return null;
+    }
+  }
+
+  return typeof current === "string" ? current : null;
 }
 
-// 递归翻译 Swagger Spec
+// 递归翻译 Swagger Spec 核心控制器
 function translateSwaggerDoc(doc: any, locale: any) {
   const translated = JSON.parse(JSON.stringify(doc));
-  
+
   function traverse(obj: any) {
     if (!obj || typeof obj !== "object") return;
-    
+
     for (const key in obj) {
-      if (typeof obj[key] === "string") {
-        const val = getNestedValue(locale, obj[key]);
-        if (val) {
-          obj[key] = val;
-        }
-      } else {
+      if (typeof obj[key] === "object") {
         traverse(obj[key]);
+      } else if (typeof obj[key] === "string") {
+        // 🚨 核心安全防线 1：仅允许翻译 API 规范的描述字段，防止对元数据、操作 ID、路径和引用造成灾难性翻译破坏
+        if (key === "summary" || key === "description") {
+          const val = getNestedValue(locale, obj[key]);
+          // 🚨 核心安全防线 2：查询结果必须为 string 类型，绝对过滤任何中间级嵌套对象，从源头杜绝 JSON 串套泄露
+          if (val && typeof val === "string") {
+            obj[key] = val;
+          }
+        }
       }
     }
   }
-  
+
   traverse(translated);
   return translated;
 }
