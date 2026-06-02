@@ -161,9 +161,11 @@ export async function encryptPassword(password: string): Promise<string> {
       if (encrypted) {
         return encrypted
       }
+      throw new Error("RSA encryption returned null — key may be invalid")
     }
   } catch (error) {
     console.error("Failed to encrypt password:", error)
+    throw new Error("密码加密失败，无法提交明文密码")
   }
   return password
 }

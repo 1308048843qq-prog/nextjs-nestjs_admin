@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { ChevronDownIcon } from 'lucide-react'
+import { ChevronDownIcon, X } from 'lucide-react'
 import { enUS, fr, ja, ru, vi, zhCN } from 'react-day-picker/locale'
 import { useTranslation } from 'react-i18next'
 import dayjs from '@/lib/dayjs'

@@ -64,6 +64,9 @@ async function tryDecryptAndParse(encrypted: string): Promise<any> {
   }
 }
 
+// 401 handling guard: prevent concurrent 401s from resetting auth multiple times
+let isHandling401 = false
+
 // Response Interceptor
 api.interceptors.response.use(
   async (response) => {
@@ -117,14 +120,19 @@ api.interceptors.response.use(
     const status = error?.response?.status
 
     if (status === 401) {
-      try {
-        if (typeof window !== 'undefined') {
-          window.localStorage.removeItem('token')
+      if (!isHandling401) {
+        isHandling401 = true
+        try {
+          if (typeof window !== 'undefined') {
+            window.localStorage.removeItem('token')
+          }
+          resetCryptoSession()
+          useAuthStore.getState().auth.reset()
+        } catch {
+          /* empty */
+        } finally {
+          setTimeout(() => { isHandling401 = false }, 1000)
         }
-        resetCryptoSession()
-        useAuthStore.getState().auth.reset()
-      } catch {
-        /* empty */
       }
 
       if (!skip) {
