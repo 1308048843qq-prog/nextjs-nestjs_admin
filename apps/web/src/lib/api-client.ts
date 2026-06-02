@@ -44,8 +44,19 @@ api.get = ((url: string, config: ApiRequestConfig = {}) => {
 }) as typeof api.get
 
 async function tryDecryptAndParse(encrypted: string): Promise<any> {
-  const decrypted = await decryptAesResponse(encrypted)
-  if (decrypted === encrypted) return encrypted
+  let cleanEncrypted = encrypted
+  if (typeof encrypted === "string") {
+    const trimmed = encrypted.trim()
+    if (trimmed.startsWith('"') && trimmed.endsWith('"')) {
+      try {
+        cleanEncrypted = JSON.parse(trimmed)
+      } catch {
+        /* empty */
+      }
+    }
+  }
+  const decrypted = await decryptAesResponse(cleanEncrypted)
+  if (decrypted === cleanEncrypted) return cleanEncrypted
   try {
     return JSON.parse(decrypted)
   } catch {
