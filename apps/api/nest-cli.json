@@ -9,6 +9,10 @@
         "include": "generated/prisma/**/*",
         "exclude": "**/*.ts",
         "outDir": "dist"
+      },
+      {
+        "include": "common/i18n/swagger/**/*",
+        "outDir": "dist"
       }
     ]
   }

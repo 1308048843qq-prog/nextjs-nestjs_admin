@@ -77,15 +77,17 @@ function translateSwaggerDoc(doc: any, locale: any) {
   return translated;
 }
 
-// 加载 locales JSON
-function loadLocales() {
+// 加载后端专属 Swagger locales JSON
+function loadSwaggerLocales() {
   const possiblePaths = [
-    // 相对 apps/api 目录开发环境
-    path.join(process.cwd(), "../web/src/i18n/locales"),
-    path.join(process.cwd(), "apps/web/src/i18n/locales"),
-    // 相对打包后目录
-    path.join(__dirname, "../../../../apps/web/src/i18n/locales"),
-    path.join(__dirname, "../../web/src/i18n/locales"),
+    // 1. 开发环境：相对 process.cwd() (假设在 apps/api 目录下运行)
+    path.join(process.cwd(), "src/common/i18n/swagger"),
+    // 2. 开发环境：相对 process.cwd() (假设在 monorepo 根目录下运行)
+    path.join(process.cwd(), "apps/api/src/common/i18n/swagger"),
+    // 3. 生产打包环境：相对 __dirname (main.js 在 dist 目录下，nest-cli.json 已配置 assets 自动拷贝)
+    path.join(__dirname, "common/i18n/swagger"),
+    // 4. 备用兼容路径
+    path.join(__dirname, "../src/common/i18n/swagger"),
   ];
   
   let localesDir = "";
@@ -97,17 +99,17 @@ function loadLocales() {
   }
   
   if (!localesDir) {
-    console.warn("[Swagger i18n] 找不到前端 locales i18n 目录，将使用默认 Key 兜底");
+    console.warn("[Swagger i18n] 找不到后端 Swagger 语言包目录，将不进行翻译");
     return { zh: {}, en: {} };
   }
   
   try {
     const zh = JSON.parse(fs.readFileSync(path.join(localesDir, "zh.json"), "utf-8"));
     const en = JSON.parse(fs.readFileSync(path.join(localesDir, "en.json"), "utf-8"));
-    console.log(`[Swagger i18n] 成功加载语言包，路径: ${localesDir}`);
+    console.log(`[Swagger i18n] 成功加载 Swagger 语言包，路径: ${localesDir}`);
     return { zh, en };
   } catch (err) {
-    console.error("[Swagger i18n] 加载语言包失败: ", err);
+    console.error("[Swagger i18n] 加载 Swagger 语言包失败: ", err);
     return { zh: {}, en: {} };
   }
 }
@@ -165,7 +167,7 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config);
 
   // 注入 i18n 动态翻译并注册双语 Swagger 端点
-  const { zh, en } = loadLocales();
+  const { zh, en } = loadSwaggerLocales();
   const zhDocument = translateSwaggerDoc(document, zh);
   const enDocument = translateSwaggerDoc(document, en);
 
