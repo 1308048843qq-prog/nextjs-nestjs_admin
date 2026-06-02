@@ -16,6 +16,7 @@ import { ProjectHeader } from "./components/project-header"
 import { MembersTab } from "./components/members-tab"
 import { StagesTab } from "./components/stages-tab"
 import { TasksTab } from "./components/tasks-tab"
+import { AttachmentsTab } from "./components/attachments-tab"
 import { ActivityTab } from "./components/activity-tab"
 
 function ProjectDetailContent() {
@@ -81,6 +82,7 @@ function ProjectDetailContent() {
                 <TabsTrigger value="members">{t("project.tab.members")}</TabsTrigger>
                 <TabsTrigger value="stages">{t("project.tab.stages")}</TabsTrigger>
                 <TabsTrigger value="tasks">{t("project.tab.tasks")}</TabsTrigger>
+                <TabsTrigger value="attachments">{t("project.tab.attachments")}</TabsTrigger>
                 <TabsTrigger value="activity">{t("project.tab.activity")}</TabsTrigger>
               </TabsList>
               <TabsContent value="members" className="pt-4">
@@ -91,6 +93,9 @@ function ProjectDetailContent() {
               </TabsContent>
               <TabsContent value="tasks" className="pt-4">
                 <TasksTab projectId={id} users={users} onMutated={invalidateProject} />
+              </TabsContent>
+              <TabsContent value="attachments" className="pt-4">
+                <AttachmentsTab projectId={id} onMutated={invalidateProject} />
               </TabsContent>
               <TabsContent value="activity" className="pt-4">
                 <ActivityTab projectId={id} users={users} />

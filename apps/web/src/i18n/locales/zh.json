@@ -468,20 +468,21 @@
     "menu": "菜单管理",
     "message": "消息中心",
     "monitor": "系统监控",
+    "myTasks": "我的任务",
     "notice": "通知公告",
     "online": "在线用户",
     "operLog": "操作日志",
     "org": "组织管理",
     "post": "岗位管理",
+    "project": "项目管理",
+    "projectDetail": "项目详情",
+    "projectList": "项目",
     "role": "角色管理",
     "server": "服务监控",
     "system": "系统管理",
     "tenant": "租户管理",
     "user": "用户管理",
-    "myTasks": "我的任务",
-    "project": "项目管理",
-    "projectDetail": "项目详情",
-    "projectList": "项目"
+    "projectKanban": "任务看板"
   },
   "monitor": {
     "accessLog": {
@@ -971,10 +972,31 @@
       }
     },
     "add": "新建项目",
+    "attachment": {
+      "empty": "暂无附件",
+      "fileName": "文件名",
+      "fileSize": "大小",
+      "title": "附件",
+      "upload": "上传",
+      "uploadFail": "上传失败",
+      "uploaded": "文件已上传",
+      "uploader": "上传者",
+      "uploading": "上传中..."
+    },
+    "comment": {
+      "added": "评论已添加",
+      "contentRequired": "评论内容为必填项",
+      "editing": "正在编辑评论",
+      "empty": "暂无评论",
+      "placeholder": "写一条评论...",
+      "send": "发送",
+      "title": "评论"
+    },
     "deleteConfirm": "确定要删除项目“{{name}}”吗？",
     "deleteTitle": "删除项目",
     "edit": "编辑项目",
     "fields": {
+      "createdAt": "创建时间",
       "description": "描述",
       "dueDate": "截止日期",
       "name": "项目名称",
@@ -995,6 +1017,10 @@
     },
     "formDesc": "填写项目基本信息。",
     "invalidId": "无效的项目 ID",
+    "kanban": {
+      "selectProject": "选择项目",
+      "selectProjectHint": "请选择一个项目以查看其任务看板"
+    },
     "member": {
       "add": "添加成员",
       "addDesc": "选择用户并分配项目角色。",
@@ -1022,6 +1048,7 @@
       "add": "新建阶段",
       "edit": "编辑阶段",
       "formDesc": "定义阶段详情。",
+      "milestone": "里程碑",
       "name": "阶段名称",
       "owner": "阶段负责人"
     },
@@ -1037,6 +1064,7 @@
     },
     "tab": {
       "activity": "活动",
+      "attachments": "附件",
       "members": "成员",
       "stages": "阶段",
       "tasks": "任务"
@@ -1044,6 +1072,7 @@
     "task": {
       "add": "新建任务",
       "assignee": "负责人",
+      "detailDesc": "查看并管理此任务的评论和附件",
       "edit": "编辑任务",
       "formDesc": "定义任务详情。"
     },

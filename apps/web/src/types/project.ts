@@ -9,6 +9,8 @@ export type {
   ProjectStage,
   ProjectTask,
   ProjectActivity,
+  ProjectTaskComment,
+  ProjectAttachment,
   MyTaskStats,
   PageResult,
 } from "@repo/shared"

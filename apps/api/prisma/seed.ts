@@ -462,6 +462,23 @@ async function main() {
     { id: 241, parentId: 203, name: "TaskAdd", title: "permissions.add", type: 3, permission: "project:task:add" },
     { id: 242, parentId: 203, name: "TaskEdit", title: "permissions.edit", type: 3, permission: "project:task:edit" },
     { id: 243, parentId: 203, name: "TaskDelete", title: "permissions.delete", type: 3, permission: "project:task:remove" },
+
+    // 二期（协同版）：任务看板页面
+    { id: 204, parentId: 200, name: "ProjectKanban", title: "menuTitles.projectKanban", type: 2, path: "/project/kanban", component: "project/kanban", icon: "LayoutGrid", permission: "project:task:list", sort: 4 },
+
+    // 二期（协同版）：任务评论按钮权限
+    { id: 250, parentId: 203, name: "CommentList", title: "permissions.query", type: 3, permission: "project:comment:list" },
+    { id: 251, parentId: 203, name: "CommentAdd", title: "permissions.add", type: 3, permission: "project:comment:add" },
+    { id: 252, parentId: 203, name: "CommentEdit", title: "permissions.edit", type: 3, permission: "project:comment:edit" },
+    { id: 253, parentId: 203, name: "CommentDelete", title: "permissions.delete", type: 3, permission: "project:comment:remove" },
+
+    // 二期（协同版）：项目/任务附件按钮权限
+    { id: 260, parentId: 203, name: "AttachmentList", title: "permissions.query", type: 3, permission: "project:attachment:list" },
+    { id: 261, parentId: 203, name: "AttachmentAdd", title: "permissions.add", type: 3, permission: "project:attachment:add" },
+    { id: 262, parentId: 203, name: "AttachmentDelete", title: "permissions.delete", type: 3, permission: "project:attachment:remove" },
+
+    // 二期（协同版）：到期/延期提醒手动触发
+    { id: 270, parentId: 203, name: "ReminderRun", title: "permissions.run", type: 3, permission: "project:reminder:run" },
   ];
 
   for (const menu of menuData) {

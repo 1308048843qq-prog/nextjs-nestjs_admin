@@ -39,6 +39,12 @@ export class CreateStageDto {
   @Max(100)
   progress?: number = 0;
 
+  @ApiPropertyOptional({ description: "是否里程碑：0否 1是", enum: [0, 1], example: 0 })
+  @IsOptional()
+  @IsInt()
+  @IsIn([0, 1])
+  isMilestone?: number = 0;
+
   @ApiPropertyOptional({ description: "计划开始时间(ISO)" })
   @IsOptional()
   @IsDateString()

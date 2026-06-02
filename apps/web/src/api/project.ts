@@ -65,3 +65,30 @@ export const projectTaskApi = {
   remove: (id: number) =>
     api.delete(`/api/project/task/${id}`).then(unwrap),
 }
+
+/** 任务评论（协同版） */
+export const projectCommentApi = {
+  list: (taskId: number, params?: Record<string, unknown>) =>
+    api.get('/api/project/comment', { params: { taskId, ...params } }).then(unwrap),
+  create: (data: { taskId: number; content: string }) =>
+    api.post('/api/project/comment', data).then(unwrap),
+  update: (id: number, data: { content: string }) =>
+    api.put(`/api/project/comment/${id}`, data).then(unwrap),
+  remove: (id: number) =>
+    api.delete(`/api/project/comment/${id}`).then(unwrap),
+}
+
+/** 项目 / 任务附件（协同版） */
+export const projectAttachmentApi = {
+  list: (params: { projectId?: number; taskId?: number }) =>
+    api.get('/api/project/attachment', { params }).then(unwrap),
+  create: (data: { projectId: number; taskId?: number; fileId: number }) =>
+    api.post('/api/project/attachment', data).then(unwrap),
+  remove: (id: number) =>
+    api.delete(`/api/project/attachment/${id}`).then(unwrap),
+}
+
+/** 到期 / 延期提醒（协同版） */
+export const projectReminderApi = {
+  run: () => api.post('/api/project/reminder/run').then(unwrap),
+}

@@ -653,13 +653,14 @@ model ProjectMember {
 model ProjectStage {
   id        Int       @id @default(autoincrement())
   projectId Int
-  name      String
-  ownerId   Int? // 阶段负责人
-  status    Int       @default(0) // 0未开始 1进行中 2已完成
-  progress  Int       @default(0) // 阶段进度 0-100
-  planStart DateTime?
-  planEnd   DateTime?
-  sort      Int       @default(0)
+  name        String
+  ownerId     Int? // 阶段负责人
+  status      Int       @default(0) // 0未开始 1进行中 2已完成
+  progress    Int       @default(0) // 阶段进度 0-100
+  isMilestone Int       @default(0) // 是否里程碑：0否 1是
+  planStart   DateTime?
+  planEnd     DateTime?
+  sort        Int       @default(0)
   remark    String?
   createBy  Int?
   updateBy  Int?
@@ -728,5 +729,48 @@ model ProjectActivity {
   @@index([projectId])
   @@index([tenantId])
   @@index([createdAt])
+  @@schema("project")
+}
+
+/// 任务评论表
+model ProjectTaskComment {
+  id        Int      @id @default(autoincrement())
+  projectId Int
+  taskId    Int
+  content   String
+  createBy  Int?
+  updateBy  Int?
+  deleted   Int      @default(0)
+  tenantId  Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([taskId])
+  @@index([projectId])
+  @@index([tenantId])
+  @@index([deleted])
+  @@schema("project")
+}
+
+/// 项目 / 任务附件表（关联 file.SysFile）
+model ProjectAttachment {
+  id         Int      @id @default(autoincrement())
+  projectId  Int
+  taskId     Int? // 为空表示项目级附件，否则为任务级附件
+  fileId     Int // 关联 file.SysFile.id
+  fileName   String
+  url        String?
+  fileSize   BigInt   @default(0)
+  fileSuffix String?
+  createBy   Int?
+  deleted    Int      @default(0)
+  tenantId   Int?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([projectId])
+  @@index([taskId])
+  @@index([tenantId])
+  @@index([deleted])
   @@schema("project")
 }

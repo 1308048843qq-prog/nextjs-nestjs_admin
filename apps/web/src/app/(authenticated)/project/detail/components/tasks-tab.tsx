@@ -36,9 +36,10 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog"
 import { DateTimePicker } from "@/components/ui/date-time-picker"
-import { Plus, Edit, Trash2, Play, CheckCircle2 } from "lucide-react"
+import { Plus, Edit, Trash2, Play, CheckCircle2, MessageSquare } from "lucide-react"
 import type { ProjectTask, ProjectStage } from "@/types/project"
 import type { SysUser } from "@/types/system"
+import { TaskDetailDialog } from "./task-detail-dialog"
 
 const TASK_STATUS_VARIANT: Record<number, string> = {
   0: "bg-muted text-muted-foreground border-transparent",
@@ -85,6 +86,7 @@ export function TasksTab({ projectId, users, onMutated }: TasksTabProps) {
   const [editing, setEditing] = useState<ProjectTask | null>(null)
   const [form, setForm] = useState<TaskFormData>(emptyForm)
   const [stageFilter, setStageFilter] = useState<string>("")
+  const [detailTask, setDetailTask] = useState<ProjectTask | null>(null)
 
   const { data: stages = [] } = useQuery<ProjectStage[]>({
     queryKey: ["project-stages", projectId],
@@ -239,6 +241,9 @@ export function TasksTab({ projectId, users, onMutated }: TasksTabProps) {
                   {canManage && (
                     <TableCell className="text-center">
                       <div className="flex items-center justify-center gap-1">
+                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setDetailTask(task)}>
+                          <MessageSquare className="h-3.5 w-3.5" />
+                        </Button>
                         {task.status !== 1 && task.status !== 2 && (
                           <Button variant="ghost" size="icon" className="h-7 w-7"
                             onClick={() => statusMutation.mutate({ id: task.id, status: 1 })}>
@@ -273,6 +278,13 @@ export function TasksTab({ projectId, users, onMutated }: TasksTabProps) {
           </TableBody>
         </Table>
       </div>
+
+      <TaskDetailDialog
+        task={detailTask}
+        projectId={projectId}
+        open={!!detailTask}
+        onOpenChange={(o) => { if (!o) setDetailTask(null) }}
+      />
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-[520px]">

@@ -35,7 +35,8 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog"
 import { DateTimePicker } from "@/components/ui/date-time-picker"
-import { Plus, Edit, Trash2 } from "lucide-react"
+import { Switch } from "@/components/ui/switch"
+import { Plus, Edit, Trash2, Flag } from "lucide-react"
 import type { ProjectStage } from "@/types/project"
 import type { SysUser } from "@/types/system"
 
@@ -50,6 +51,7 @@ interface StageFormData {
   ownerId: number | null
   status: number
   progress: number
+  isMilestone: number
   planStart: string
   planEnd: string
   sort: number
@@ -60,6 +62,7 @@ const emptyForm: StageFormData = {
   ownerId: null,
   status: 0,
   progress: 0,
+  isMilestone: 0,
   planStart: "",
   planEnd: "",
   sort: 0,
@@ -131,6 +134,7 @@ export function StagesTab({ projectId, users, onMutated }: StagesTabProps) {
       ownerId: s.ownerId ?? null,
       status: s.status,
       progress: s.progress,
+      isMilestone: s.isMilestone ?? 0,
       planStart: s.planStart || "",
       planEnd: s.planEnd || "",
       sort: s.sort,
@@ -148,6 +152,7 @@ export function StagesTab({ projectId, users, onMutated }: StagesTabProps) {
       ownerId: form.ownerId ?? undefined,
       status: form.status,
       progress: form.progress,
+      isMilestone: form.isMilestone,
       planStart: form.planStart || undefined,
       planEnd: form.planEnd || undefined,
       sort: form.sort,
@@ -186,7 +191,14 @@ export function StagesTab({ projectId, users, onMutated }: StagesTabProps) {
             {stages.length ? (
               stages.map((s) => (
                 <TableRow key={s.id}>
-                  <TableCell className="font-medium">{s.name}</TableCell>
+                  <TableCell className="font-medium">
+                    <div className="flex items-center gap-1.5">
+                      {s.isMilestone === 1 && (
+                        <Flag className="h-3.5 w-3.5 text-amber-500" aria-label={t("project.stage.milestone")} />
+                      )}
+                      {s.name}
+                    </div>
+                  </TableCell>
                   <TableCell>{userName(s.ownerId)}</TableCell>
                   <TableCell className="text-center">
                     <Badge className={`text-xs ${STAGE_STATUS_VARIANT[s.status] ?? ""}`}>
@@ -292,6 +304,16 @@ export function StagesTab({ projectId, users, onMutated }: StagesTabProps) {
                 min={0}
                 value={form.sort}
                 onChange={(e) => setForm((p) => ({ ...p, sort: Number(e.target.value) }))}
+              />
+            </div>
+            <div className="col-span-2 flex items-center justify-between rounded-md border px-3 py-2">
+              <div className="flex items-center gap-2">
+                <Flag className="h-4 w-4 text-amber-500" />
+                <Label className="cursor-pointer">{t("project.stage.milestone")}</Label>
+              </div>
+              <Switch
+                checked={form.isMilestone === 1}
+                onCheckedChange={(c: boolean) => setForm((p) => ({ ...p, isMilestone: c ? 1 : 0 }))}
               />
             </div>
             <div className="space-y-1.5">

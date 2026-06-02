@@ -8,7 +8,8 @@ const ModelsWithDeleted = [
   'SysUser', 'SysRole', 'SysMenu', 'SysDept', 'SysPost',
   'SysDictType', 'SysDictData', 'SysJob', 'SysNotice', 'SysServer',
   // 项目管理模块（ProjectActivity 为不可变动态流水，无 deleted 列，故不在此列）
-  'Project', 'ProjectMember', 'ProjectStage', 'ProjectTask'
+  'Project', 'ProjectMember', 'ProjectStage', 'ProjectTask',
+  'ProjectTaskComment', 'ProjectAttachment'
 ];
 
 // 包含租户隔离(tenantId 字段)的业务模型。
@@ -24,7 +25,8 @@ const ModelsWithTenant = [
   'SysChatGroup', 'SysChatGroupMember', 'SysChatGroupMessage', 'SysChatMessage',
   'SysConfigGroup',
   // 项目管理模块（均含 tenantId 列）
-  'Project', 'ProjectMember', 'ProjectStage', 'ProjectTask', 'ProjectActivity'
+  'Project', 'ProjectMember', 'ProjectStage', 'ProjectTask', 'ProjectActivity',
+  'ProjectTaskComment', 'ProjectAttachment'
 ];
 
 @Injectable()
@@ -227,7 +229,8 @@ export class PrismaService
 function modelHasCreateBy(modelName: string): boolean {
   return ['SysUser', 'SysRole', 'SysMenu', 'SysDept', 'SysPost', 'SysDictType', 'SysDictData', 'SysJob', 'SysNotice', 'SysServer',
     // 项目管理模块（ProjectActivity 用 operatorId 记录操作人，不走 createBy 自动注入）
-    'Project', 'ProjectMember', 'ProjectStage', 'ProjectTask'].includes(modelName);
+    'Project', 'ProjectMember', 'ProjectStage', 'ProjectTask',
+    'ProjectTaskComment', 'ProjectAttachment'].includes(modelName);
 }
 
 // dataScope=5 时按 createBy 过滤的白名单模型。
@@ -243,5 +246,7 @@ function isCreateByScopedModel(modelName: string): boolean {
 // 注意：SysNotice 无 updateBy 列，故不在此列表(仅有 createBy)。
 function modelHasUpdateBy(modelName: string): boolean {
   return ['SysUser', 'SysRole', 'SysMenu', 'SysDept', 'SysPost', 'SysDictType', 'SysDictData', 'SysJob', 'SysServer',
-    'Project', 'ProjectMember', 'ProjectStage', 'ProjectTask'].includes(modelName);
+    'Project', 'ProjectMember', 'ProjectStage', 'ProjectTask',
+    // ProjectAttachment 无 updateBy 列，故不在此列
+    'ProjectTaskComment'].includes(modelName);
 }

@@ -294,6 +294,7 @@ export interface ProjectStage {
   ownerId?: number | null;
   status: number;
   progress: number;
+  isMilestone?: number;
   planStart?: string | null;
   planEnd?: string | null;
   sort: number;
@@ -346,5 +347,36 @@ export interface MyTaskStats {
   doing: number;
   done: number;
   overdue: number;
+}
+
+/** 任务评论（协同版，含作者补充字段） */
+export interface ProjectTaskComment {
+  id: number;
+  projectId: number;
+  taskId: number;
+  content: string;
+  createBy?: number | null;
+  updateBy?: number | null;
+  createdAt: string;
+  updatedAt: string;
+  // 接口补充字段
+  authorName?: string | null;
+  authorAvatar?: string | null;
+}
+
+/** 项目 / 任务附件（协同版，含上传人补充字段） */
+export interface ProjectAttachment {
+  id: number;
+  projectId: number;
+  taskId?: number | null;
+  fileId: number;
+  fileName: string;
+  url?: string | null;
+  fileSize: string;
+  fileSuffix?: string | null;
+  createBy?: number | null;
+  createdAt: string;
+  // 接口补充字段
+  uploaderName?: string | null;
 }
 
