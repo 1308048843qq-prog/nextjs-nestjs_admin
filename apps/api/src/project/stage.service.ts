@@ -115,9 +115,10 @@ export class ProjectStageService extends BaseCrudService {
 
   // 重算阶段进度：阶段下已完成任务数 / 总任务数
   async recalcProgress(stageId: number) {
-    const total = await this.prisma.projectTask.count({ where: { stageId } });
+    // 任务组(taskType=1)为汇总分组线，不计入进度统计
+    const total = await this.prisma.projectTask.count({ where: { stageId, taskType: { not: 1 } } });
     if (total === 0) return;
-    const done = await this.prisma.projectTask.count({ where: { stageId, status: 2 } });
+    const done = await this.prisma.projectTask.count({ where: { stageId, status: 2, taskType: { not: 1 } } });
     const progress = Math.round((done / total) * 100);
     const status = progress >= 100 ? 2 : progress > 0 ? 1 : 0;
     await this.prisma.projectStage.update({ where: { id: stageId }, data: { progress, status } });

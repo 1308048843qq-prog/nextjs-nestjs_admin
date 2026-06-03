@@ -39,21 +39,21 @@ function menuItemToNavItem(menu: MenuTreeNode, t: TFunction): NavItem {
     .filter((c) => c.visible === 1)
     .sort((a, b) => a.sort - b.sort);
 
-  // Only children that resolve to a real path can be navigable sub-links.
-  // Path-less children would otherwise become dead "#" links, so drop them.
+  // Recurse so directory nodes (type=1, no path) can wrap deeper collapsibles,
+  // enabling 3+ level menus. Children with neither a real path nor navigable
+  // descendants resolve to empty collapsibles and are dropped below.
   const subItems = visibleChildren
-    .filter((c) => hasRealPath(c.path))
-    .map((c) => ({
-      title: t(c.title) || c.title,
-      url: c.path as string,
-      icon: getIcon(c.icon),
-      external: c.isFrame === 1,
-    }));
+    .map((c) => menuItemToNavItem(c, t))
+    .filter((item) => {
+      if ("url" in item && item.url) return true;
+      if ("items" in item && item.items && item.items.length > 0) return true;
+      return false;
+    }) as (NavLink | NavCollapsible)[];
 
-  // A node with children — or any node lacking a real path — is rendered as a
-  // non-navigating collapsible group/expander (no `url`), never an `href="#"`
-  // that looks clickable but does nothing.
-  if (visibleChildren.length > 0 || !hasRealPath(menu.path)) {
+  // A node with navigable descendants — or any node lacking a real path — is
+  // rendered as a non-navigating collapsible group/expander (no `url`), never
+  // an `href="#"` that looks clickable but does nothing.
+  if (subItems.length > 0 || !hasRealPath(menu.path)) {
     return {
       title: t(menu.title) || menu.title,
       icon,

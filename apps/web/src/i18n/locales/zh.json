@@ -129,6 +129,7 @@
       "preparingChatLink": "正在准备聊天链接，请稍候再试",
       "unableToPrepareChatLink": "无法准备聊天链接"
     },
+    "confirm": "确认",
     "confirmDelete": "您确定要删除吗？",
     "confirmDeleteTitle": "确认删除",
     "createFail": "创建失败",
@@ -457,6 +458,7 @@
     "budgetManagement": "预算管理",
     "changeManagement": "变更管理",
     "chat": "即时聊天",
+    "cockpit": "管理驾驶舱",
     "config": "系统配置",
     "costManagement": "成本管理",
     "dashboard": "控制台",
@@ -482,9 +484,16 @@
     "personnelLoad": "人员负荷",
     "post": "岗位管理",
     "project": "项目管理",
+    "projectAnalysis": "分析",
+    "projectControl": "控制",
+    "projectCore": "核心",
     "projectDetail": "项目详情",
+    "projectGantt": "甘特图",
+    "projectGroup": "项目组",
     "projectKanban": "任务看板",
     "projectList": "项目",
+    "projectOperation": "操作",
+    "projectOverview": "项目概览",
     "resourceManagement": "资源分配",
     "riskManagement": "风险管理",
     "role": "角色管理",
@@ -492,9 +501,7 @@
     "system": "系统管理",
     "tenant": "租户管理",
     "timelogManagement": "工时表",
-    "user": "用户管理",
-    "cockpit": "管理驾驶舱",
-    "projectOverview": "项目概览"
+    "user": "用户管理"
   },
   "monitor": {
     "accessLog": {
@@ -1148,6 +1155,7 @@
       "dueDate": "截止日期",
       "name": "项目名称",
       "owner": "负责人",
+      "parentTask": "父任务",
       "planEnd": "计划结束",
       "planStart": "计划开始",
       "priority": "优先级",
@@ -1160,9 +1168,45 @@
       "taskStat": "任务（已完成/总数）",
       "taskStatus": "任务状态",
       "taskTitle": "任务标题",
+      "taskType": "任务类型",
       "type": "类型"
     },
     "formDesc": "填写项目基本信息。",
+    "gantt": {
+      "allProjects": "所有项目",
+      "legend": "图例",
+      "milestone": "里程碑",
+      "noPlan": "未设置计划",
+      "noTasks": "该项目下尚无任务",
+      "selectProject": "选择项目",
+      "task": "任务",
+      "taskGroup": "任务组",
+      "timeline": "时间线",
+      "title": "甘特图",
+      "untitledRange": "无日期"
+    },
+    "group": {
+      "add": "添加分组",
+      "addChild": "添加子分组",
+      "all": "全部项目",
+      "deleteConfirm": "您确定要删除分组\"{{name}}\"吗？此操作无法撤销。",
+      "deleteTitle": "删除分组",
+      "edit": "编辑分组",
+      "fields": {
+        "name": "分组名称",
+        "parent": "父级分组",
+        "projectCount": "项目数",
+        "remark": "备注",
+        "sort": "排序"
+      },
+      "formDesc": "使用分层分组树对项目进行分类。",
+      "placeholder": {
+        "name": "请输入分组名称",
+        "remark": "可选备注"
+      },
+      "root": "顶层",
+      "title": "项目分组"
+    },
     "invalidId": "无效的项目 ID",
     "issue": {
       "add": "添加问题",
@@ -1298,7 +1342,13 @@
       "assignee": "负责人",
       "detailDesc": "查看并管理此任务的评论和附件",
       "edit": "编辑任务",
-      "formDesc": "定义任务详情。"
+      "formDesc": "定义任务详情。",
+      "noParent": "无（顶层）",
+      "taskType": {
+        "1": "任务组",
+        "2": "任务",
+        "3": "里程碑"
+      }
     },
     "taskAction": {
       "done": "完成",

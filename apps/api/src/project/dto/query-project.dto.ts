@@ -20,6 +20,12 @@ export class QueryProjectDto extends PaginationDto {
   @IsString()
   projectType?: string;
 
+  @ApiPropertyOptional({ description: "所属分组ID（含子分组，由 service 处理）" })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  groupId?: number;
+
   @ApiPropertyOptional({ description: "状态：0草稿 1进行中 2已完成 3已关闭" })
   @IsOptional()
   @Type(() => Number)

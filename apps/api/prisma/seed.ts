@@ -437,10 +437,26 @@ async function main() {
 
     // ── 项目管理 ────────────────────────────────────────────────
     { id: 200, parentId: null, name: "ProjectManage", title: "menuTitles.project", type: 1, icon: "FolderKanban", sort: 8 },
-    { id: 201, parentId: 200, name: "MyTasks", title: "menuTitles.myTasks", type: 2, path: "/project/my-tasks", component: "project/my-tasks", icon: "ListChecks", permission: "project:task:list", sort: 1 },
-    { id: 202, parentId: 200, name: "ProjectList", title: "menuTitles.projectList", type: 2, path: "/project/list", component: "project/list", icon: "FolderKanban", permission: "project:project:list", sort: 2 },
+    // 二级目录（分组），把扁平页面包成三级菜单：核心 / 管控 / 经营 / 分析
+    { id: 600, parentId: 200, name: "ProjectCoreGroup", title: "menuTitles.projectCore", type: 1, icon: "Rocket", sort: 1 },
+    { id: 601, parentId: 200, name: "ProjectControlGroup", title: "menuTitles.projectControl", type: 1, icon: "ShieldCheck", sort: 2 },
+    { id: 602, parentId: 200, name: "ProjectOperationGroup", title: "menuTitles.projectOperation", type: 1, icon: "Wallet", sort: 3 },
+    { id: 603, parentId: 200, name: "ProjectAnalysisGroup", title: "menuTitles.projectAnalysis", type: 1, icon: "ChartPie", sort: 4 },
+
+    { id: 201, parentId: 600, name: "MyTasks", title: "menuTitles.myTasks", type: 2, path: "/project/my-tasks", component: "project/my-tasks", icon: "ListChecks", permission: "project:task:list", sort: 1 },
+    { id: 202, parentId: 600, name: "ProjectList", title: "menuTitles.projectList", type: 2, path: "/project/list", component: "project/list", icon: "FolderKanban", permission: "project:project:list", sort: 2 },
+    // 项目分组（树/分类）管理页
+    { id: 611, parentId: 600, name: "ProjectGroupManage", title: "menuTitles.projectGroup", type: 2, path: "/project/group", component: "project/group", icon: "FolderTree", permission: "project:group:list", sort: 5 },
+    // 甘特图（任务组分组线 / 任务线 / 里程碑点）
+    { id: 610, parentId: 600, name: "ProjectGantt", title: "menuTitles.projectGantt", type: 2, path: "/project/gantt", component: "project/gantt", icon: "GanttChartSquare", permission: "project:task:list", sort: 6 },
     // 项目详情页：物理路由 + 隐藏菜单(visible=0)，经 ?id= 入参，避免 Catch-all
-    { id: 203, parentId: 200, name: "ProjectDetail", title: "menuTitles.projectDetail", type: 2, path: "/project/detail", component: "project/detail", icon: "Info", permission: "project:project:query", sort: 3, visible: 0 },
+    { id: 203, parentId: 600, name: "ProjectDetail", title: "menuTitles.projectDetail", type: 2, path: "/project/detail", component: "project/detail", icon: "Info", permission: "project:project:query", sort: 9, visible: 0 },
+
+    // 项目分组按钮级权限
+    { id: 620, parentId: 611, name: "GroupList", title: "permissions.query", type: 3, permission: "project:group:list" },
+    { id: 621, parentId: 611, name: "GroupAdd", title: "permissions.add", type: 3, permission: "project:group:add" },
+    { id: 622, parentId: 611, name: "GroupEdit", title: "permissions.edit", type: 3, permission: "project:group:edit" },
+    { id: 623, parentId: 611, name: "GroupDelete", title: "permissions.delete", type: 3, permission: "project:group:remove" },
 
     // 项目管理按钮级权限 (type=3)
     { id: 210, parentId: 202, name: "ProjectAdd", title: "permissions.add", type: 3, permission: "project:project:add" },
@@ -464,7 +480,7 @@ async function main() {
     { id: 243, parentId: 203, name: "TaskDelete", title: "permissions.delete", type: 3, permission: "project:task:remove" },
 
     // 二期（协同版）：任务看板页面
-    { id: 204, parentId: 200, name: "ProjectKanban", title: "menuTitles.projectKanban", type: 2, path: "/project/kanban", component: "project/kanban", icon: "LayoutGrid", permission: "project:task:list", sort: 4 },
+    { id: 204, parentId: 600, name: "ProjectKanban", title: "menuTitles.projectKanban", type: 2, path: "/project/kanban", component: "project/kanban", icon: "LayoutGrid", permission: "project:task:list", sort: 4 },
 
     // 二期（协同版）：任务评论按钮权限
     { id: 250, parentId: 203, name: "CommentList", title: "permissions.query", type: 3, permission: "project:comment:list" },
@@ -481,11 +497,11 @@ async function main() {
     { id: 270, parentId: 203, name: "ReminderRun", title: "permissions.run", type: 3, permission: "project:reminder:run" },
 
     // ── 三期（管控版）菜单页面 ────────────────────────────────
-    { id: 205, parentId: 200, name: "ProjectRiskList", title: "menuTitles.riskManagement", type: 2, path: "/project/risk", component: "project/risk", icon: "ShieldAlert", permission: "project:risk:list", sort: 5 },
-    { id: 206, parentId: 200, name: "ProjectIssueList", title: "menuTitles.issueManagement", type: 2, path: "/project/issue", component: "project/issue", icon: "Bug", permission: "project:issue:list", sort: 6 },
-    { id: 207, parentId: 200, name: "ProjectChangeList", title: "menuTitles.changeManagement", type: 2, path: "/project/change", component: "project/change", icon: "GitPullRequest", permission: "project:change:list", sort: 7 },
-    { id: 208, parentId: 200, name: "ProjectApprovalList", title: "menuTitles.approvalManagement", type: 2, path: "/project/approval", component: "project/approval", icon: "ClipboardCheck", permission: "project:approval:list", sort: 8 },
-    { id: 209, parentId: 200, name: "ProjectAcceptanceList", title: "menuTitles.acceptanceManagement", type: 2, path: "/project/acceptance", component: "project/acceptance", icon: "CheckCircle", permission: "project:acceptance:list", sort: 9 },
+    { id: 205, parentId: 601, name: "ProjectRiskList", title: "menuTitles.riskManagement", type: 2, path: "/project/risk", component: "project/risk", icon: "ShieldAlert", permission: "project:risk:list", sort: 1 },
+    { id: 206, parentId: 601, name: "ProjectIssueList", title: "menuTitles.issueManagement", type: 2, path: "/project/issue", component: "project/issue", icon: "Bug", permission: "project:issue:list", sort: 2 },
+    { id: 207, parentId: 601, name: "ProjectChangeList", title: "menuTitles.changeManagement", type: 2, path: "/project/change", component: "project/change", icon: "GitPullRequest", permission: "project:change:list", sort: 3 },
+    { id: 208, parentId: 601, name: "ProjectApprovalList", title: "menuTitles.approvalManagement", type: 2, path: "/project/approval", component: "project/approval", icon: "ClipboardCheck", permission: "project:approval:list", sort: 4 },
+    { id: 209, parentId: 601, name: "ProjectAcceptanceList", title: "menuTitles.acceptanceManagement", type: 2, path: "/project/acceptance", component: "project/acceptance", icon: "CheckCircle", permission: "project:acceptance:list", sort: 5 },
 
     // 三期（管控版）按钮级权限 — 风险
     { id: 280, parentId: 205, name: "RiskList", title: "permissions.query", type: 3, permission: "project:risk:list" },
@@ -512,11 +528,11 @@ async function main() {
     { id: 323, parentId: 209, name: "AcceptanceDelete", title: "permissions.delete", type: 3, permission: "project:acceptance:remove" },
 
     // ── 四期（经营版）菜单页面 ────────────────────────────────
-    { id: 215, parentId: 200, name: "ProjectTimelogList", title: "menuTitles.timelogManagement", type: 2, path: "/project/timelog", component: "project/timelog", icon: "Clock", permission: "project:timelog:list", sort: 10 },
-    { id: 216, parentId: 200, name: "ProjectResourceList", title: "menuTitles.resourceManagement", type: 2, path: "/project/resource", component: "project/resource", icon: "Users", permission: "project:resource:list", sort: 11 },
-    { id: 217, parentId: 200, name: "ProjectPersonnelLoad", title: "menuTitles.personnelLoad", type: 2, path: "/project/personnel-load", component: "project/personnel-load", icon: "Gauge", permission: "project:resource:list", sort: 12 },
-    { id: 218, parentId: 200, name: "ProjectBudgetList", title: "menuTitles.budgetManagement", type: 2, path: "/project/budget", component: "project/budget", icon: "Wallet", permission: "project:budget:list", sort: 13 },
-    { id: 219, parentId: 200, name: "ProjectCostList", title: "menuTitles.costManagement", type: 2, path: "/project/cost", component: "project/cost", icon: "DollarSign", permission: "project:cost:list", sort: 14 },
+    { id: 215, parentId: 602, name: "ProjectTimelogList", title: "menuTitles.timelogManagement", type: 2, path: "/project/timelog", component: "project/timelog", icon: "Clock", permission: "project:timelog:list", sort: 1 },
+    { id: 216, parentId: 602, name: "ProjectResourceList", title: "menuTitles.resourceManagement", type: 2, path: "/project/resource", component: "project/resource", icon: "Users", permission: "project:resource:list", sort: 2 },
+    { id: 217, parentId: 602, name: "ProjectPersonnelLoad", title: "menuTitles.personnelLoad", type: 2, path: "/project/personnel-load", component: "project/personnel-load", icon: "Gauge", permission: "project:resource:list", sort: 3 },
+    { id: 218, parentId: 602, name: "ProjectBudgetList", title: "menuTitles.budgetManagement", type: 2, path: "/project/budget", component: "project/budget", icon: "Wallet", permission: "project:budget:list", sort: 4 },
+    { id: 219, parentId: 602, name: "ProjectCostList", title: "menuTitles.costManagement", type: 2, path: "/project/cost", component: "project/cost", icon: "DollarSign", permission: "project:cost:list", sort: 5 },
 
     // 四期（经营版）按钮级权限 — 工时
     { id: 330, parentId: 215, name: "TimelogList", title: "permissions.query", type: 3, permission: "project:timelog:list" },
@@ -540,11 +556,12 @@ async function main() {
     { id: 363, parentId: 219, name: "CostDelete", title: "permissions.delete", type: 3, permission: "project:cost:remove" },
 
     // ── 五期（决策版 / 数据分析）菜单页面 ──────────────────────
-    { id: 220, parentId: 200, name: "ProjectOverview", title: "menuTitles.projectOverview", type: 2, path: "/project/overview", component: "project/overview", icon: "ChartPie", permission: "project:analytics:view", sort: 15 },
-    { id: 221, parentId: 200, name: "ProjectCockpit", title: "menuTitles.cockpit", type: 2, path: "/project/cockpit", component: "project/cockpit", icon: "LayoutDashboard", permission: "project:analytics:view", sort: 16 },
+    // 注意：ID 用 612/613，避免与项目成员按钮权限 220/221 冲突
+    { id: 612, parentId: 603, name: "ProjectOverview", title: "menuTitles.projectOverview", type: 2, path: "/project/overview", component: "project/overview", icon: "ChartPie", permission: "project:analytics:view", sort: 1 },
+    { id: 613, parentId: 603, name: "ProjectCockpit", title: "menuTitles.cockpit", type: 2, path: "/project/cockpit", component: "project/cockpit", icon: "LayoutDashboard", permission: "project:analytics:view", sort: 2 },
     // 五期（决策版）按钮级权限 — 数据分析查看
-    { id: 370, parentId: 220, name: "AnalyticsView", title: "permissions.query", type: 3, permission: "project:analytics:view" },
-    { id: 371, parentId: 221, name: "CockpitView", title: "permissions.query", type: 3, permission: "project:analytics:view" },
+    { id: 370, parentId: 612, name: "AnalyticsView", title: "permissions.query", type: 3, permission: "project:analytics:view" },
+    { id: 371, parentId: 613, name: "CockpitView", title: "permissions.query", type: 3, permission: "project:analytics:view" },
   ];
 
   for (const menu of menuData) {

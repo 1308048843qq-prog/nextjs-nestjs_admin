@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 import { BullModule } from "@nestjs/bullmq";
 import { SysNoticeModule } from "../sys/notice/notice.module";
 import { ProjectController } from "./project.controller";
+import { ProjectGroupController } from "./group.controller";
 import { ProjectMemberController } from "./member.controller";
 import { ProjectStageController } from "./stage.controller";
 import { ProjectTaskController } from "./task.controller";
@@ -19,6 +20,7 @@ import { ProjectBudgetController } from "./budget.controller";
 import { ProjectCostController } from "./cost.controller";
 import { ProjectAnalyticsController } from "./analytics.controller";
 import { ProjectService } from "./project.service";
+import { ProjectGroupService } from "./group.service";
 import { ProjectMemberService } from "./member.service";
 import { ProjectStageService } from "./stage.service";
 import { ProjectTaskService } from "./task.service";
@@ -45,6 +47,7 @@ import { ProjectAnalyticsService } from "./analytics.service";
   ],
   controllers: [
     ProjectController,
+    ProjectGroupController,
     ProjectMemberController,
     ProjectStageController,
     ProjectTaskController,
@@ -64,6 +67,7 @@ import { ProjectAnalyticsService } from "./analytics.service";
   ],
   providers: [
     ProjectService,
+    ProjectGroupService,
     ProjectMemberService,
     ProjectStageService,
     ProjectTaskService,

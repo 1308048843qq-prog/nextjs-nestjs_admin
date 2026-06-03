@@ -18,6 +18,22 @@ export const projectApi = {
     api.delete(`/api/project/project/${id}`).then(unwrap),
 }
 
+/** 项目分组（树/分类） */
+export const projectGroupApi = {
+  tree: (params?: Record<string, unknown>) =>
+    api.get('/api/project/group/tree', { params }).then(unwrap),
+  list: (params?: Record<string, unknown>) =>
+    api.get('/api/project/group', { params }).then(unwrap),
+  get: (id: number) =>
+    api.get(`/api/project/group/${id}`).then(unwrap),
+  create: (data: Record<string, unknown>) =>
+    api.post('/api/project/group', data).then(unwrap),
+  update: (id: number, data: Record<string, unknown>) =>
+    api.put(`/api/project/group/${id}`, data).then(unwrap),
+  remove: (id: number) =>
+    api.delete(`/api/project/group/${id}`).then(unwrap),
+}
+
 /** 项目成员 */
 export const projectMemberApi = {
   list: (projectId: number) =>
@@ -54,6 +70,8 @@ export const projectTaskApi = {
     api.get('/api/project/task/my', { params }).then(unwrap),
   myStats: () =>
     api.get('/api/project/task/my/stats').then(unwrap),
+  gantt: (projectId: number) =>
+    api.get('/api/project/task/gantt', { params: { projectId } }).then(unwrap),
   get: (id: number) =>
     api.get(`/api/project/task/${id}`).then(unwrap),
   create: (data: Record<string, unknown>) =>

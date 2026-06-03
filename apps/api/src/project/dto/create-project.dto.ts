@@ -19,6 +19,11 @@ export class CreateProjectDto {
   @IsString()
   name: string;
 
+  @ApiPropertyOptional({ description: "所属分组ID（ProjectGroup.id）" })
+  @IsOptional()
+  @IsInt()
+  groupId?: number;
+
   @ApiPropertyOptional({ description: "项目类型（字典 project_type）", example: "delivery" })
   @IsOptional()
   @IsString()

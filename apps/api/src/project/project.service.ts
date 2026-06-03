@@ -32,6 +32,11 @@ export class ProjectService extends BaseCrudService {
     if (query.projectType) where.projectType = query.projectType;
     if (query.status !== undefined) where.status = query.status;
     if (query.priority !== undefined) where.priority = query.priority;
+    if (query.groupId !== undefined) {
+      // 选中分组时，连同其所有子孙分组的项目一并返回
+      const groupIds = await this.collectGroupIds(query.groupId);
+      where.groupId = { in: groupIds };
+    }
 
     const result = await this.paginate({
       where,
@@ -65,6 +70,7 @@ export class ProjectService extends BaseCrudService {
       data: {
         projectNo,
         name: dto.name,
+        groupId: dto.groupId ?? null,
         projectType: dto.projectType ?? null,
         priority: dto.priority ?? 2,
         status: dto.status ?? 0,
@@ -112,6 +118,7 @@ export class ProjectService extends BaseCrudService {
       data: {
         projectNo: dto.projectNo,
         name: dto.name,
+        groupId: dto.groupId,
         projectType: dto.projectType,
         priority: dto.priority,
         status: dto.status,
@@ -193,13 +200,37 @@ export class ProjectService extends BaseCrudService {
 
   // 重算项目整体进度：已完成任务数 / 总任务数（无任务则保持手动进度）
   async recalcProgress(projectId: number) {
-    const total = await this.prisma.projectTask.count({ where: { projectId } });
+    // 任务组(taskType=1)为汇总分组线，不计入进度统计
+    const total = await this.prisma.projectTask.count({ where: { projectId, taskType: { not: 1 } } });
     if (total === 0) return;
     const done = await this.prisma.projectTask.count({
-      where: { projectId, status: 2 },
+      where: { projectId, status: 2, taskType: { not: 1 } },
     });
     const progress = Math.round((done / total) * 100);
     await this.prisma.project.update({ where: { id: projectId }, data: { progress } });
+  }
+
+  // 收集某分组及其所有子孙分组的 id（用于按分组筛选项目时包含下级）
+  private async collectGroupIds(rootId: number): Promise<number[]> {
+    const all = await this.prisma.projectGroup.findMany({
+      select: { id: true, parentId: true },
+    });
+    const childrenMap = new Map<number, number[]>();
+    all.forEach((g) => {
+      if (g.parentId != null) {
+        const arr = childrenMap.get(g.parentId) ?? [];
+        arr.push(g.id);
+        childrenMap.set(g.parentId, arr);
+      }
+    });
+    const result: number[] = [];
+    const stack = [rootId];
+    while (stack.length) {
+      const cur = stack.pop()!;
+      result.push(cur);
+      stack.push(...(childrenMap.get(cur) ?? []));
+    }
+    return result;
   }
 
   // 生成租户内项目编号：PRJ-YYYYMM-NNN
@@ -250,6 +281,17 @@ export class ProjectService extends BaseCrudService {
       : [];
     const ownerMap = new Map(owners.map((u) => [u.id, u]));
 
+    const groupIds = Array.from(
+      new Set(items.map((p) => p.groupId as number).filter((v): v is number => !!v)),
+    );
+    const groups = groupIds.length
+      ? await this.prisma.projectGroup.findMany({
+          where: { id: { in: groupIds } },
+          select: { id: true, name: true },
+        })
+      : [];
+    const groupMap = new Map(groups.map((g) => [g.id, g.name]));
+
     const projectIds = items.map((p) => p.id as number);
     const [memberGroups, taskGroups, doneGroups] = await Promise.all([
       this.prisma.projectMember.groupBy({ by: ["projectId"], where: { projectId: { in: projectIds } }, _count: { _all: true } }),
@@ -265,6 +307,7 @@ export class ProjectService extends BaseCrudService {
       return {
         ...p,
         ownerName: owner ? owner.nickname || owner.username : null,
+        groupName: groupMap.get(p.groupId as number) ?? null,
         memberCount: memberCount.get(p.id as number) ?? 0,
         taskCount: taskCount.get(p.id as number) ?? 0,
         taskDoneCount: doneCount.get(p.id as number) ?? 0,

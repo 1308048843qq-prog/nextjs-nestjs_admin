@@ -21,6 +21,17 @@ export class CreateTaskDto {
   @IsInt()
   stageId?: number;
 
+  @ApiPropertyOptional({ description: "上级任务ID（任务树）" })
+  @IsOptional()
+  @IsInt()
+  parentId?: number;
+
+  @ApiPropertyOptional({ description: "任务类型：1任务组(分组线) 2任务(线) 3里程碑(点)", enum: [1, 2, 3], example: 2 })
+  @IsOptional()
+  @IsInt()
+  @IsIn([1, 2, 3])
+  taskType?: number = 2;
+
   @ApiProperty({ description: "任务标题", example: "完成首页设计稿" })
   @IsString()
   title: string;
@@ -53,6 +64,11 @@ export class CreateTaskDto {
   @Min(0)
   @Max(100)
   progress?: number = 0;
+
+  @ApiPropertyOptional({ description: "计划开始时间(ISO，甘特图起点)" })
+  @IsOptional()
+  @IsDateString()
+  planStart?: string;
 
   @ApiPropertyOptional({ description: "截止时间(ISO)" })
   @IsOptional()
@@ -105,6 +121,13 @@ export class QueryTaskDto extends PaginationDto {
   @Type(() => Number)
   @IsInt()
   status?: number;
+
+  @ApiPropertyOptional({ description: "任务类型：1任务组 2任务 3里程碑" })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @IsIn([1, 2, 3])
+  taskType?: number;
 
   @ApiPropertyOptional({ description: "标题（模糊）" })
   @IsOptional()

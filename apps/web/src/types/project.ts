@@ -5,6 +5,7 @@
 
 export type {
   Project,
+  ProjectGroup,
   ProjectMember,
   ProjectStage,
   ProjectTask,
@@ -36,6 +37,7 @@ export interface ProjectQueryParams {
   priority?: number | string
   projectType?: string
   ownerId?: number
+  groupId?: number
 }
 
 /** 项目任务查询参数 */

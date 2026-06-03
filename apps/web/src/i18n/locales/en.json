@@ -129,6 +129,7 @@
       "preparingChatLink": "Preparing your chat link, please try again in a moment",
       "unableToPrepareChatLink": "Unable to prepare chat link"
     },
+    "confirm": "Confirm",
     "confirmDelete": "Are you sure you want to delete?",
     "confirmDeleteTitle": "Confirm deletion",
     "createFail": "Create failed",
@@ -483,9 +484,15 @@
     "personnelLoad": "Personnel Load",
     "post": "Posts",
     "project": "Project Management",
+    "projectAnalysis": "Analytics",
+    "projectControl": "Control",
+    "projectCore": "Core",
     "projectDetail": "Project Detail",
+    "projectGantt": "Gantt Chart",
+    "projectGroup": "Project Groups",
     "projectKanban": "Task Board",
     "projectList": "Projects",
+    "projectOperation": "Operations",
     "projectOverview": "Project Overview",
     "resourceManagement": "Resource Allocation",
     "riskManagement": "Risk Management",
@@ -1148,6 +1155,7 @@
       "dueDate": "Due Date",
       "name": "Project Name",
       "owner": "Owner",
+      "parentTask": "Parent Task",
       "planEnd": "Planned End",
       "planStart": "Planned Start",
       "priority": "Priority",
@@ -1160,9 +1168,45 @@
       "taskStat": "Tasks (Done/Total)",
       "taskStatus": "Task Status",
       "taskTitle": "Task Title",
+      "taskType": "Task Type",
       "type": "Type"
     },
     "formDesc": "Fill in the basic project information.",
+    "gantt": {
+      "allProjects": "All projects",
+      "legend": "Legend",
+      "milestone": "Milestone",
+      "noPlan": "No schedule set",
+      "noTasks": "No tasks under this project yet",
+      "selectProject": "Select a project",
+      "task": "Task",
+      "taskGroup": "Task Group",
+      "timeline": "Timeline",
+      "title": "Gantt Chart",
+      "untitledRange": "No dates"
+    },
+    "group": {
+      "add": "Add Group",
+      "addChild": "Add Subgroup",
+      "all": "All Projects",
+      "deleteConfirm": "Are you sure you want to delete group \"{{name}}\"? This cannot be undone.",
+      "deleteTitle": "Delete Group",
+      "edit": "Edit Group",
+      "fields": {
+        "name": "Group Name",
+        "parent": "Parent Group",
+        "projectCount": "Projects",
+        "remark": "Remark",
+        "sort": "Sort"
+      },
+      "formDesc": "Categorize projects with a hierarchical group tree.",
+      "placeholder": {
+        "name": "Enter group name",
+        "remark": "Optional remark"
+      },
+      "root": "Top Level",
+      "title": "Project Groups"
+    },
     "invalidId": "Invalid project ID",
     "issue": {
       "add": "Add Issue",
@@ -1298,7 +1342,13 @@
       "assignee": "Assignee",
       "detailDesc": "View and manage comments and attachments for this task",
       "edit": "Edit Task",
-      "formDesc": "Define the task details."
+      "formDesc": "Define the task details.",
+      "noParent": "None (top level)",
+      "taskType": {
+        "1": "Task Group",
+        "2": "Task",
+        "3": "Milestone"
+      }
     },
     "taskAction": {
       "done": "Done",

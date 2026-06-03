@@ -12,6 +12,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { Spinner } from "@/components/ui/spinner"
 import type { Project } from "@/types/project"
 import type { SysUser } from "@/types/system"
+import { ProjectGroupTree } from "../components/project-group-tree"
 import { ProjectHeader } from "./components/project-header"
 import { MembersTab } from "./components/members-tab"
 import { StagesTab } from "./components/stages-tab"
@@ -53,6 +54,12 @@ function ProjectDetailContent() {
 
   const { icon: PageIcon, title: pageTitle } = useCurrentPageMeta()
   const handleBack = useCallback(() => router.push("/project/list"), [router])
+  // 左侧项目组树：点击分组跳回列表并按该分组筛选
+  const handleSelectGroup = useCallback(
+    (gid: number | null) =>
+      router.push(gid != null ? `/project/list?groupId=${gid}` : "/project/list"),
+    [router],
+  )
 
   if (!Number.isFinite(id) || id <= 0) {
     return (
@@ -71,7 +78,13 @@ function ProjectDetailContent() {
             <Spinner />
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
+            <ProjectGroupTree
+              selectedId={project.groupId ?? null}
+              onSelect={handleSelectGroup}
+              className="shrink-0 lg:w-60"
+            />
+            <div className="min-w-0 flex-1 space-y-4">
             <ProjectHeader
               project={project}
               onBack={handleBack}
@@ -101,6 +114,7 @@ function ProjectDetailContent() {
                 <ActivityTab projectId={id} users={users} />
               </TabsContent>
             </Tabs>
+            </div>
           </div>
         )}
       </SectionPageLayout.Content>
