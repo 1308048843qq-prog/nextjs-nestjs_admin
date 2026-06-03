@@ -67,12 +67,12 @@ export function ProjectPicker({ value, projectName, onChange, className }: Proje
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-3xl">
+        <DialogContent className="w-full overflow-hidden sm:max-w-3xl">
           <DialogHeader>
             <DialogTitle>{t("project.picker.title")}</DialogTitle>
             <DialogDescription>{t("project.picker.desc")}</DialogDescription>
           </DialogHeader>
-          <div className="flex h-[420px] flex-col gap-3 sm:flex-row">
+          <div className="flex h-[420px] min-w-0 flex-col gap-3 sm:flex-row">
             <ProjectGroupTree
               selectedId={groupId}
               onSelect={setGroupId}
