@@ -1,19 +1,10 @@
 "use client"
 
-import { type ReactNode } from "react"
-import { useTranslation } from "react-i18next"
-import { useQuery } from "@tanstack/react-query"
-import { projectApi } from "@/lib/api"
+import { type ReactNode, useState } from "react"
 import { useCurrentPageMeta } from "@/hooks/use-current-page-meta"
 import { SectionPageLayout } from "@/components/layout/components/section-page-layout"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import type { Project } from "@/types/project"
+import { useTranslation } from "react-i18next"
+import { ProjectPicker } from "../components/project-picker"
 
 interface ControlShellProps {
   projectId: number | null
@@ -33,12 +24,7 @@ export function ControlShell({
 }: ControlShellProps) {
   const { t } = useTranslation()
   const { icon: PageIcon, title: pageTitle } = useCurrentPageMeta()
-
-  const { data: projectResult } = useQuery({
-    queryKey: ["control-projects"],
-    queryFn: () => projectApi.list({ page: 1, pageSize: 1000 }),
-  })
-  const projects: Project[] = projectResult?.items || []
+  const [projectName, setProjectName] = useState<string | null>(null)
 
   return (
     <SectionPageLayout>
@@ -47,21 +33,15 @@ export function ControlShell({
         <div className="space-y-4">
           <div className="bg-card flex flex-wrap items-center gap-2 rounded-lg border p-4">
             <span className="text-sm font-medium">{t("project.fields.projectName")}:</span>
-            <Select
-              value={projectId != null ? String(projectId) : ""}
-              onValueChange={(v: string | null) => onProjectChange(v ? Number(v) : null)}
-            >
-              <SelectTrigger className="h-9 w-64">
-                <SelectValue placeholder={t("project.kanban.selectProject")} />
-              </SelectTrigger>
-              <SelectContent>
-                {projects.map((p) => (
-                  <SelectItem key={p.id} value={String(p.id)}>
-                    {p.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <ProjectPicker
+              value={projectId}
+              projectName={projectName}
+              onChange={(p) => {
+                onProjectChange(p.id)
+                setProjectName(p.name)
+              }}
+              className="w-64"
+            />
             {projectId != null && <div className="ml-auto flex items-center gap-2">{toolbar}</div>}
           </div>
 

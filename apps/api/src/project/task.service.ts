@@ -11,6 +11,7 @@ import {
   UpdateTaskDto,
   QueryTaskDto,
   QueryMyTaskDto,
+  CreateTaskDependencyDto,
 } from "./dto/task.dto";
 
 @Injectable()
@@ -129,7 +130,107 @@ export class ProjectTaskService extends BaseCrudService {
         roots.push(node);
       }
     });
-    return roots;
+
+    const deps = await this.prisma.projectTaskDependency.findMany({
+      where: { projectId },
+      orderBy: { id: "asc" },
+    });
+    return { tasks: roots, deps };
+  }
+
+  // 任务依赖列表（甘特图依赖连线）
+  async listDeps(projectId: number) {
+    await this.ensureProject(projectId);
+    return this.prisma.projectTaskDependency.findMany({
+      where: { projectId },
+      orderBy: { id: "asc" },
+    });
+  }
+
+  // 新增任务依赖：校验同项目、非自环、无重复、无成环
+  async addDep(dto: CreateTaskDependencyDto) {
+    await this.ensureProject(dto.projectId);
+    if (dto.fromTaskId === dto.toTaskId) {
+      throw new BadRequestException("前置任务与后置任务不能相同");
+    }
+    const [from, to] = await Promise.all([
+      this.prisma.projectTask.findUnique({ where: { id: dto.fromTaskId } }),
+      this.prisma.projectTask.findUnique({ where: { id: dto.toTaskId } }),
+    ]);
+    if (!from || from.projectId !== dto.projectId || !to || to.projectId !== dto.projectId) {
+      throw new BadRequestException("任务不存在或不属于该项目");
+    }
+
+    const existing = await this.prisma.projectTaskDependency.findMany({
+      where: { projectId: dto.projectId },
+      select: { fromTaskId: true, toTaskId: true },
+    });
+    if (existing.some((d) => d.fromTaskId === dto.fromTaskId && d.toTaskId === dto.toTaskId)) {
+      throw new BadRequestException("该依赖关系已存在");
+    }
+    // 成环检测：若已能从 toTask 到达 fromTask，则新增 from->to 会成环
+    if (this.wouldCreateCycle(existing, dto.fromTaskId, dto.toTaskId)) {
+      throw new BadRequestException("不能创建循环依赖");
+    }
+
+    const dep = await this.prisma.projectTaskDependency.create({
+      data: {
+        projectId: dto.projectId,
+        fromTaskId: dto.fromTaskId,
+        toTaskId: dto.toTaskId,
+        type: dto.type ?? 1,
+      },
+    });
+    await this.activity.record({
+      projectId: dto.projectId,
+      action: "task.dependency.add",
+      targetType: "taskDependency",
+      targetId: dep.id,
+      detail: { from: from.title, to: to.title },
+    });
+    return dep;
+  }
+
+  // 删除任务依赖
+  async removeDep(id: number) {
+    const dep = await this.findDepOrThrow(id);
+    await this.prisma.projectTaskDependency.delete({ where: { id } });
+    await this.activity.record({
+      projectId: dep.projectId,
+      action: "task.dependency.remove",
+      targetType: "taskDependency",
+      targetId: id,
+    });
+    return { id };
+  }
+
+  private async findDepOrThrow(id: number) {
+    const dep = await this.prisma.projectTaskDependency.findUnique({ where: { id } });
+    if (!dep) throw new BadRequestException("依赖关系不存在");
+    return dep;
+  }
+
+  // 在现有有向边集合上，判断新增 from->to 是否会成环（即 to 是否已可达 from）
+  private wouldCreateCycle(
+    edges: Array<{ fromTaskId: number; toTaskId: number }>,
+    fromTaskId: number,
+    toTaskId: number,
+  ): boolean {
+    const adj = new Map<number, number[]>();
+    for (const e of edges) {
+      if (!adj.has(e.fromTaskId)) adj.set(e.fromTaskId, []);
+      adj.get(e.fromTaskId)!.push(e.toTaskId);
+    }
+    const visited = new Set<number>();
+    const stack = [toTaskId];
+    while (stack.length) {
+      const cur = stack.pop()!;
+      if (cur === fromTaskId) return true;
+      if (visited.has(cur)) continue;
+      visited.add(cur);
+      for (const next of adj.get(cur) ?? []) stack.push(next);
+    }
+    return false;
   }
 
   // 创建任务：写入后重算阶段/项目进度，并通知负责人

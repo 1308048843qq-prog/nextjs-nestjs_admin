@@ -640,10 +640,11 @@ model Project {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
-  group      ProjectGroup?     @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  group      ProjectGroup?           @relation(fields: [groupId], references: [id], onDelete: SetNull)
   members    ProjectMember[]
   stages     ProjectStage[]
   tasks      ProjectTask[]
+  taskDeps   ProjectTaskDependency[]
   activities ProjectActivity[]
 
   @@index([status])
@@ -735,12 +736,40 @@ model ProjectTask {
   stage    ProjectStage? @relation(fields: [stageId], references: [id], onDelete: SetNull)
   parent   ProjectTask?  @relation("ProjectTaskTree", fields: [parentId], references: [id], onDelete: SetNull)
   children ProjectTask[] @relation("ProjectTaskTree")
+  depsFrom ProjectTaskDependency[] @relation("TaskDepFrom")
+  depsTo   ProjectTaskDependency[] @relation("TaskDepTo")
 
   @@index([projectId])
   @@index([stageId])
   @@index([parentId])
   @@index([assigneeId])
   @@index([status])
+  @@index([tenantId])
+  @@index([deleted])
+  @@schema("project")
+}
+
+/// 任务依赖关系表（甘特图依赖连线：前置任务 -> 后置任务）
+model ProjectTaskDependency {
+  id         Int      @id @default(autoincrement())
+  projectId  Int
+  fromTaskId Int // 前置任务（predecessor）
+  toTaskId   Int // 后置任务（successor）
+  type       Int      @default(1) // 依赖类型：1 FS(完成-开始) 2 SS(开始-开始) 3 FF(完成-完成) 4 SF(开始-完成)
+  createBy   Int?
+  updateBy   Int?
+  deleted    Int      @default(0)
+  tenantId   Int?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  project  Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  fromTask ProjectTask @relation("TaskDepFrom", fields: [fromTaskId], references: [id], onDelete: Cascade)
+  toTask   ProjectTask @relation("TaskDepTo", fields: [toTaskId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@index([fromTaskId])
+  @@index([toTaskId])
   @@index([tenantId])
   @@index([deleted])
   @@schema("project")

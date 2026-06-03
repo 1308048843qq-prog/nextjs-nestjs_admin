@@ -82,6 +82,13 @@ export const projectTaskApi = {
     api.put(`/api/project/task/${id}/status`, { status }).then(unwrap),
   remove: (id: number) =>
     api.delete(`/api/project/task/${id}`).then(unwrap),
+  // 任务依赖（甘特图依赖连线）
+  listDeps: (projectId: number) =>
+    api.get('/api/project/task/dep', { params: { projectId } }).then(unwrap),
+  addDep: (data: { projectId: number; fromTaskId: number; toTaskId: number; type?: number }) =>
+    api.post('/api/project/task/dep', data).then(unwrap),
+  removeDep: (id: number) =>
+    api.delete(`/api/project/task/dep/${id}`).then(unwrap),
 }
 
 /** 任务评论（协同版） */

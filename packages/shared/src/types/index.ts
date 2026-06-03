@@ -352,6 +352,23 @@ export interface ProjectTask {
   children?: ProjectTask[];
 }
 
+/** 任务依赖关系（甘特图依赖连线：前置 -> 后置） */
+export interface ProjectTaskDependency {
+  id: number;
+  projectId: number;
+  fromTaskId: number;
+  toTaskId: number;
+  type: number; // 1 FS 2 SS 3 FF 4 SF
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** 甘特图数据：任务树 + 依赖 */
+export interface ProjectGanttData {
+  tasks: ProjectTask[];
+  deps: ProjectTaskDependency[];
+}
+
 /** 项目动态 / 操作日志 */
 export interface ProjectActivity {
   id: number;

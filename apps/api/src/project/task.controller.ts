@@ -17,6 +17,7 @@ import {
   QueryTaskDto,
   QueryMyTaskDto,
   ChangeTaskStatusDto,
+  CreateTaskDependencyDto,
 } from "./dto/task.dto";
 import { JwtAuthGuard } from "../common/guards/jwt-auth.guard";
 import { PermissionsGuard } from "../common/guards/permissions.guard";
@@ -46,9 +47,30 @@ export class ProjectTaskController {
 
   @Get("gantt")
   @RequirePermissions("project:task:list")
-  @ApiOperation({ summary: "甘特图任务树（按项目）" })
+  @ApiOperation({ summary: "甘特图任务树 + 依赖（按项目）" })
   gantt(@Query("projectId", ParseIntPipe) projectId: number) {
     return this.taskService.gantt(projectId);
+  }
+
+  @Get("dep")
+  @RequirePermissions("project:task:list")
+  @ApiOperation({ summary: "任务依赖列表（按项目）" })
+  listDeps(@Query("projectId", ParseIntPipe) projectId: number) {
+    return this.taskService.listDeps(projectId);
+  }
+
+  @Post("dep")
+  @RequirePermissions("project:task:edit")
+  @ApiOperation({ summary: "新增任务依赖" })
+  addDep(@Body() dto: CreateTaskDependencyDto) {
+    return this.taskService.addDep(dto);
+  }
+
+  @Delete("dep/:id")
+  @RequirePermissions("project:task:edit")
+  @ApiOperation({ summary: "删除任务依赖" })
+  removeDep(@Param("id", ParseIntPipe) id: number) {
+    return this.taskService.removeDep(id);
   }
 
   @Get()

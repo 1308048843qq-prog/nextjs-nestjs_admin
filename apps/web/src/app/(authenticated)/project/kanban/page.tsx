@@ -4,21 +4,15 @@ import { useState } from "react"
 import { toast } from "sonner"
 import { useTranslation } from "react-i18next"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
-import { projectApi, projectTaskApi } from "@/lib/api"
+import { projectTaskApi } from "@/lib/api"
 import { useCurrentPageMeta } from "@/hooks/use-current-page-meta"
 import { useDict } from "@/hooks/use-dict"
 import { SectionPageLayout } from "@/components/layout/components/section-page-layout"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
 import { GripVertical } from "lucide-react"
-import type { Project, ProjectTask } from "@/types/project"
+import type { ProjectTask } from "@/types/project"
+import { ProjectPicker } from "../components/project-picker"
 
 // 看板列：与 task_status 字典保持一致（0 待处理 / 1 进行中 / 2 已完成 / 3 已关闭）
 const COLUMNS = [0, 1, 2, 3]
@@ -45,14 +39,9 @@ export default function ProjectKanbanPage() {
   const { icon: PageIcon, title: pageTitle } = useCurrentPageMeta()
 
   const [projectId, setProjectId] = useState<number | null>(null)
+  const [projectName, setProjectName] = useState<string | null>(null)
   const [dragId, setDragId] = useState<number | null>(null)
   const [overCol, setOverCol] = useState<number | null>(null)
-
-  const { data: projectResult } = useQuery({
-    queryKey: ["kanban-projects"],
-    queryFn: () => projectApi.list({ page: 1, pageSize: 1000 }),
-  })
-  const projects: Project[] = projectResult?.items || []
 
   const { data: taskResult } = useQuery({
     queryKey: ["kanban-tasks", projectId],
@@ -87,21 +76,15 @@ export default function ProjectKanbanPage() {
         <div className="space-y-4">
           <div className="bg-card flex items-center gap-2 rounded-lg border p-4">
             <span className="text-sm font-medium">{t("project.fields.projectName")}:</span>
-            <Select
-              value={projectId != null ? String(projectId) : ""}
-              onValueChange={(v: string | null) => setProjectId(v ? Number(v) : null)}
-            >
-              <SelectTrigger className="h-9 w-64">
-                <SelectValue placeholder={t("project.kanban.selectProject")} />
-              </SelectTrigger>
-              <SelectContent>
-                {projects.map((p) => (
-                  <SelectItem key={p.id} value={String(p.id)}>
-                    {p.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <ProjectPicker
+              value={projectId}
+              projectName={projectName}
+              onChange={(p) => {
+                setProjectId(p.id)
+                setProjectName(p.name)
+              }}
+              className="w-64"
+            />
           </div>
 
           {projectId == null ? (
