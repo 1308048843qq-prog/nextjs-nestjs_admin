@@ -9,7 +9,7 @@ const ModelsWithDeleted = [
   'SysDictType', 'SysDictData', 'SysJob', 'SysNotice', 'SysServer',
   // 项目管理模块（ProjectActivity 为不可变动态流水，无 deleted 列，故不在此列）
   'ProjectGroup',
-  'Project', 'ProjectMember', 'ProjectStage', 'ProjectTask',
+  'Project', 'ProjectMember', 'ProjectStage', 'ProjectTask', 'ProjectTaskDependency',
   'ProjectTaskComment', 'ProjectAttachment',
   // Phase 3 过程管控
   'ProjectRisk', 'ProjectIssue', 'ProjectChange', 'ProjectApproval', 'ProjectAcceptance',
@@ -31,7 +31,7 @@ const ModelsWithTenant = [
   'SysConfigGroup',
   // 项目管理模块（均含 tenantId 列）
   'ProjectGroup',
-  'Project', 'ProjectMember', 'ProjectStage', 'ProjectTask', 'ProjectActivity',
+  'Project', 'ProjectMember', 'ProjectStage', 'ProjectTask', 'ProjectTaskDependency', 'ProjectActivity',
   'ProjectTaskComment', 'ProjectAttachment',
   // Phase 3 过程管控
   'ProjectRisk', 'ProjectIssue', 'ProjectChange', 'ProjectApproval', 'ProjectAcceptance',
@@ -240,7 +240,7 @@ function modelHasCreateBy(modelName: string): boolean {
   return ['SysUser', 'SysRole', 'SysMenu', 'SysDept', 'SysPost', 'SysDictType', 'SysDictData', 'SysJob', 'SysNotice', 'SysServer',
     // 项目管理模块（ProjectActivity 用 operatorId 记录操作人，不走 createBy 自动注入）
     'ProjectGroup',
-    'Project', 'ProjectMember', 'ProjectStage', 'ProjectTask',
+    'Project', 'ProjectMember', 'ProjectStage', 'ProjectTask', 'ProjectTaskDependency',
     'ProjectTaskComment', 'ProjectAttachment',
     // Phase 3 过程管控
     'ProjectRisk', 'ProjectIssue', 'ProjectChange', 'ProjectApproval', 'ProjectAcceptance',
@@ -262,7 +262,7 @@ function isCreateByScopedModel(modelName: string): boolean {
 function modelHasUpdateBy(modelName: string): boolean {
   return ['SysUser', 'SysRole', 'SysMenu', 'SysDept', 'SysPost', 'SysDictType', 'SysDictData', 'SysJob', 'SysServer',
     'ProjectGroup',
-    'Project', 'ProjectMember', 'ProjectStage', 'ProjectTask',
+    'Project', 'ProjectMember', 'ProjectStage', 'ProjectTask', 'ProjectTaskDependency',
     // ProjectAttachment 无 updateBy 列，故不在此列
     'ProjectTaskComment',
     // Phase 3 过程管控（均含 updateBy 列）

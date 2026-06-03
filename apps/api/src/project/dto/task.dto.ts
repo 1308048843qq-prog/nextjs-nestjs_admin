@@ -96,6 +96,27 @@ export class ChangeTaskStatusDto {
   status: number;
 }
 
+/** 创建任务依赖（前置任务 -> 后置任务） */
+export class CreateTaskDependencyDto {
+  @ApiProperty({ description: "所属项目ID" })
+  @IsInt()
+  projectId: number;
+
+  @ApiProperty({ description: "前置任务ID（predecessor）" })
+  @IsInt()
+  fromTaskId: number;
+
+  @ApiProperty({ description: "后置任务ID（successor）" })
+  @IsInt()
+  toTaskId: number;
+
+  @ApiPropertyOptional({ description: "依赖类型：1 FS 2 SS 3 FF 4 SF", enum: [1, 2, 3, 4], example: 1 })
+  @IsOptional()
+  @IsInt()
+  @IsIn([1, 2, 3, 4])
+  type?: number = 1;
+}
+
 /** 任务列表查询参数 */
 export class QueryTaskDto extends PaginationDto {
   @ApiPropertyOptional({ description: "所属项目ID" })

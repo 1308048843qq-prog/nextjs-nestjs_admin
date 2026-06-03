@@ -9,6 +9,8 @@ export type {
   ProjectMember,
   ProjectStage,
   ProjectTask,
+  ProjectTaskDependency,
+  ProjectGanttData,
   ProjectActivity,
   ProjectTaskComment,
   ProjectAttachment,

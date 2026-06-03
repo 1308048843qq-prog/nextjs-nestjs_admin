@@ -1174,6 +1174,13 @@
     "formDesc": "Fill in the basic project information.",
     "gantt": {
       "allProjects": "All projects",
+      "depAddFail": "Failed to create dependency",
+      "depAdded": "Dependency created",
+      "depDragHandle": "Drag to create a task dependency",
+      "depHint": "Tip: drag from the dot on the right edge of a task bar onto another task to create a dependency; click a connector line to delete it",
+      "depRemoveHint": "Click to delete this dependency",
+      "depRemoved": "Dependency removed",
+      "dependency": "Dependency",
       "legend": "Legend",
       "milestone": "Milestone",
       "noPlan": "No schedule set",
@@ -1263,6 +1270,13 @@
       },
       "normal": "Normal",
       "overloaded": "Overloaded"
+    },
+    "picker": {
+      "desc": "Filter by group and pick a project",
+      "empty": "No projects",
+      "placeholder": "Select a project...",
+      "searchPlaceholder": "Search projects",
+      "title": "Select Project"
     },
     "placeholder": {
       "description": "Enter project description",

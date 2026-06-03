@@ -4,7 +4,7 @@ import { useState } from "react"
 import { toast } from "sonner"
 import { useTranslation } from "react-i18next"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
-import { projectTaskApi, projectStageApi } from "@/lib/api"
+import { projectTaskApi } from "@/lib/api"
 import { useDict } from "@/hooks/use-dict"
 import { usePermissions } from "@/hooks/use-permissions"
 import { Button } from "@/components/ui/button"
@@ -37,7 +37,7 @@ import {
 } from "@/components/ui/dialog"
 import { DateTimePicker } from "@/components/ui/date-time-picker"
 import { Plus, Edit, Trash2, Play, CheckCircle2, MessageSquare } from "lucide-react"
-import type { ProjectTask, ProjectStage } from "@/types/project"
+import type { ProjectTask } from "@/types/project"
 import type { SysUser } from "@/types/system"
 import { TaskDetailDialog } from "./task-detail-dialog"
 
@@ -52,7 +52,6 @@ interface TaskFormData {
   title: string
   taskType: number
   parentId: number | null
-  stageId: number | null
   assigneeId: number | null
   priority: number
   status: number
@@ -65,7 +64,6 @@ const emptyForm: TaskFormData = {
   title: "",
   taskType: 2,
   parentId: null,
-  stageId: null,
   assigneeId: null,
   priority: 2,
   status: 0,
@@ -97,19 +95,14 @@ export function TasksTab({ projectId, users, onMutated }: TasksTabProps) {
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState<ProjectTask | null>(null)
   const [form, setForm] = useState<TaskFormData>(emptyForm)
-  const [stageFilter, setStageFilter] = useState<string>("")
+  const [typeFilter, setTypeFilter] = useState<string>("all")
   const [detailTask, setDetailTask] = useState<ProjectTask | null>(null)
 
-  const { data: stages = [] } = useQuery<ProjectStage[]>({
-    queryKey: ["project-stages", projectId],
-    queryFn: () => projectStageApi.list(projectId),
-  })
-
   const { data: result } = useQuery({
-    queryKey: ["project-tasks", projectId, stageFilter],
+    queryKey: ["project-tasks", projectId, typeFilter],
     queryFn: () => {
       const params: Record<string, unknown> = { projectId, page: 1, pageSize: 100 }
-      if (stageFilter && stageFilter !== "all") params.stageId = Number(stageFilter)
+      if (typeFilter && typeFilter !== "all") params.taskType = Number(typeFilter)
       return projectTaskApi.list(params)
     },
   })
@@ -118,7 +111,6 @@ export function TasksTab({ projectId, users, onMutated }: TasksTabProps) {
 
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ["project-tasks", projectId] })
-    queryClient.invalidateQueries({ queryKey: ["project-stages", projectId] })
     onMutated()
   }
 
@@ -164,7 +156,6 @@ export function TasksTab({ projectId, users, onMutated }: TasksTabProps) {
       title: task.title,
       taskType: task.taskType ?? 2,
       parentId: task.parentId ?? null,
-      stageId: task.stageId ?? null,
       assigneeId: task.assigneeId ?? null,
       priority: task.priority,
       status: task.status,
@@ -184,7 +175,6 @@ export function TasksTab({ projectId, users, onMutated }: TasksTabProps) {
       title: form.title.trim(),
       taskType: form.taskType,
       parentId: form.parentId ?? undefined,
-      stageId: form.stageId ?? undefined,
       assigneeId: form.assigneeId ?? undefined,
       priority: form.priority,
       status: form.status,
@@ -204,18 +194,16 @@ export function TasksTab({ projectId, users, onMutated }: TasksTabProps) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="text-sm font-medium">{t("project.stage.name")}:</span>
-          <Select value={stageFilter} onValueChange={(v: string | null) => setStageFilter(v ?? "")}>
+          <span className="text-sm font-medium">{t("project.fields.taskType")}:</span>
+          <Select value={typeFilter} onValueChange={(v: string | null) => setTypeFilter(v ?? "all")}>
             <SelectTrigger className="h-9 w-44">
               <SelectValue placeholder={t("common.status.all")} />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">{t("common.status.all")}</SelectItem>
-              {stages.map((s) => (
-                <SelectItem key={s.id} value={String(s.id)}>
-                  {s.name}
-                </SelectItem>
-              ))}
+              <SelectItem value="1">{t("project.task.taskType.1")}</SelectItem>
+              <SelectItem value="2">{t("project.task.taskType.2")}</SelectItem>
+              <SelectItem value="3">{t("project.task.taskType.3")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -233,7 +221,6 @@ export function TasksTab({ projectId, users, onMutated }: TasksTabProps) {
             <TableRow>
               <TableHead>{t("project.fields.taskTitle")}</TableHead>
               <TableHead className="text-center">{t("project.fields.taskType")}</TableHead>
-              <TableHead>{t("project.fields.stageName")}</TableHead>
               <TableHead>{t("project.task.assignee")}</TableHead>
               <TableHead className="text-center">{t("project.fields.priority")}</TableHead>
               <TableHead className="text-center">{t("project.fields.taskStatus")}</TableHead>
@@ -251,7 +238,6 @@ export function TasksTab({ projectId, users, onMutated }: TasksTabProps) {
                       {t(`project.task.taskType.${task.taskType ?? 2}`)}
                     </Badge>
                   </TableCell>
-                  <TableCell>{task.stageName || "-"}</TableCell>
                   <TableCell>{task.assigneeName || "-"}</TableCell>
                   <TableCell className="text-center">{priorityLabel(task.priority)}</TableCell>
                   <TableCell className="text-center">
@@ -294,7 +280,7 @@ export function TasksTab({ projectId, users, onMutated }: TasksTabProps) {
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={canManage ? 8 : 7} className="h-20 text-center text-muted-foreground">
+                <TableCell colSpan={canManage ? 7 : 6} className="h-20 text-center text-muted-foreground">
                   {t("common.noData")}
                 </TableCell>
               </TableRow>
@@ -357,24 +343,6 @@ export function TasksTab({ projectId, users, onMutated }: TasksTabProps) {
                         {tk.title}
                       </SelectItem>
                     ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1.5">
-              <Label>{t("project.fields.stageName")}</Label>
-              <Select
-                value={form.stageId != null ? String(form.stageId) : ""}
-                onValueChange={(v: string | null) => setForm((p) => ({ ...p, stageId: v ? Number(v) : null }))}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder={t("project.placeholder.select")} />
-                </SelectTrigger>
-                <SelectContent>
-                  {stages.map((s) => (
-                    <SelectItem key={s.id} value={String(s.id)}>
-                      {s.name}
-                    </SelectItem>
-                  ))}
                 </SelectContent>
               </Select>
             </div>
