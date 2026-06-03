@@ -50,22 +50,34 @@ const TASK_STATUS_VARIANT: Record<number, string> = {
 
 interface TaskFormData {
   title: string
+  taskType: number
+  parentId: number | null
   stageId: number | null
   assigneeId: number | null
   priority: number
   status: number
+  planStart: string
   dueDate: string
   description: string
 }
 
 const emptyForm: TaskFormData = {
   title: "",
+  taskType: 2,
+  parentId: null,
   stageId: null,
   assigneeId: null,
   priority: 2,
   status: 0,
+  planStart: "",
   dueDate: "",
   description: "",
+}
+
+const TASK_TYPE_VARIANT: Record<number, string> = {
+  1: "bg-violet-500/10 text-violet-600 border-violet-500/20",
+  2: "bg-blue-500/10 text-blue-600 border-blue-500/20",
+  3: "bg-amber-500/10 text-amber-600 border-amber-500/20",
 }
 
 interface TasksTabProps {
@@ -150,10 +162,13 @@ export function TasksTab({ projectId, users, onMutated }: TasksTabProps) {
     setEditing(task)
     setForm({
       title: task.title,
+      taskType: task.taskType ?? 2,
+      parentId: task.parentId ?? null,
       stageId: task.stageId ?? null,
       assigneeId: task.assigneeId ?? null,
       priority: task.priority,
       status: task.status,
+      planStart: task.planStart || "",
       dueDate: task.dueDate || "",
       description: task.description || "",
     })
@@ -167,10 +182,13 @@ export function TasksTab({ projectId, users, onMutated }: TasksTabProps) {
     }
     const data: Record<string, unknown> = {
       title: form.title.trim(),
+      taskType: form.taskType,
+      parentId: form.parentId ?? undefined,
       stageId: form.stageId ?? undefined,
       assigneeId: form.assigneeId ?? undefined,
       priority: form.priority,
       status: form.status,
+      planStart: form.planStart || undefined,
       dueDate: form.dueDate || undefined,
       description: form.description || undefined,
     }
@@ -214,6 +232,7 @@ export function TasksTab({ projectId, users, onMutated }: TasksTabProps) {
           <TableHeader>
             <TableRow>
               <TableHead>{t("project.fields.taskTitle")}</TableHead>
+              <TableHead className="text-center">{t("project.fields.taskType")}</TableHead>
               <TableHead>{t("project.fields.stageName")}</TableHead>
               <TableHead>{t("project.task.assignee")}</TableHead>
               <TableHead className="text-center">{t("project.fields.priority")}</TableHead>
@@ -227,6 +246,11 @@ export function TasksTab({ projectId, users, onMutated }: TasksTabProps) {
               tasks.map((task) => (
                 <TableRow key={task.id}>
                   <TableCell className="font-medium">{task.title}</TableCell>
+                  <TableCell className="text-center">
+                    <Badge className={`text-xs ${TASK_TYPE_VARIANT[task.taskType ?? 2] ?? ""}`}>
+                      {t(`project.task.taskType.${task.taskType ?? 2}`)}
+                    </Badge>
+                  </TableCell>
                   <TableCell>{task.stageName || "-"}</TableCell>
                   <TableCell>{task.assigneeName || "-"}</TableCell>
                   <TableCell className="text-center">{priorityLabel(task.priority)}</TableCell>
@@ -270,7 +294,7 @@ export function TasksTab({ projectId, users, onMutated }: TasksTabProps) {
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={canManage ? 7 : 6} className="h-20 text-center text-muted-foreground">
+                <TableCell colSpan={canManage ? 8 : 7} className="h-20 text-center text-muted-foreground">
                   {t("common.noData")}
                 </TableCell>
               </TableRow>
@@ -296,6 +320,45 @@ export function TasksTab({ projectId, users, onMutated }: TasksTabProps) {
             <div className="col-span-2 space-y-1.5">
               <Label>{t("project.fields.taskTitle")} *</Label>
               <Input value={form.title} onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))} />
+            </div>
+            <div className="space-y-1.5">
+              <Label>{t("project.fields.taskType")}</Label>
+              <Select
+                value={String(form.taskType)}
+                onValueChange={(v: string | null) => setForm((p) => ({ ...p, taskType: Number(v) }))}
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="1">{t("project.task.taskType.1")}</SelectItem>
+                  <SelectItem value="2">{t("project.task.taskType.2")}</SelectItem>
+                  <SelectItem value="3">{t("project.task.taskType.3")}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label>{t("project.fields.parentTask")}</Label>
+              <Select
+                value={form.parentId != null ? String(form.parentId) : "none"}
+                onValueChange={(v: string | null) =>
+                  setForm((p) => ({ ...p, parentId: v && v !== "none" ? Number(v) : null }))
+                }
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder={t("project.placeholder.select")} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">{t("project.task.noParent")}</SelectItem>
+                  {tasks
+                    .filter((tk) => tk.id !== editing?.id)
+                    .map((tk) => (
+                      <SelectItem key={tk.id} value={String(tk.id)}>
+                        {tk.title}
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="space-y-1.5">
               <Label>{t("project.fields.stageName")}</Label>
@@ -369,7 +432,11 @@ export function TasksTab({ projectId, users, onMutated }: TasksTabProps) {
                 </SelectContent>
               </Select>
             </div>
-            <div className="col-span-2 space-y-1.5">
+            <div className="space-y-1.5">
+              <Label>{t("project.fields.planStart")}</Label>
+              <DateTimePicker value={form.planStart} onChange={(v) => setForm((p) => ({ ...p, planStart: v }))} className="w-full" />
+            </div>
+            <div className="space-y-1.5">
               <Label>{t("project.fields.dueDate")}</Label>
               <DateTimePicker value={form.dueDate} onChange={(v) => setForm((p) => ({ ...p, dueDate: v }))} className="w-full" />
             </div>

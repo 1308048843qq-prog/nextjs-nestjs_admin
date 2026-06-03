@@ -245,10 +245,28 @@ export interface SysUserNotice {
 // ============================================================================
 
 /** 项目（含列表/详情接口补充的统计字段） */
+/** 项目分组 / 分类（自引用树） */
+export interface ProjectGroup {
+  id: number;
+  parentId?: number | null;
+  name: string;
+  sort: number;
+  remark?: string | null;
+  createBy?: number | null;
+  updateBy?: number | null;
+  tenantId?: number | null;
+  createdAt: string;
+  updatedAt: string;
+  // 接口补充字段
+  children?: ProjectGroup[];
+  projectCount?: number;
+}
+
 export interface Project {
   id: number;
   projectNo: string;
   name: string;
+  groupId?: number | null;
   projectType?: string | null;
   priority: number;
   status: number;
@@ -267,6 +285,7 @@ export interface Project {
   updatedAt: string;
   // 接口补充字段
   ownerName?: string | null;
+  groupName?: string | null;
   memberCount?: number;
   taskCount?: number;
   taskDoneCount?: number;
@@ -311,12 +330,15 @@ export interface ProjectTask {
   id: number;
   projectId: number;
   stageId?: number | null;
+  parentId?: number | null;
+  taskType: number; // 1任务组(分组线) 2任务(线) 3里程碑(点)
   title: string;
   description?: string | null;
   assigneeId?: number | null;
   priority: number;
   status: number;
   progress: number;
+  planStart?: string | null;
   dueDate?: string | null;
   finishedAt?: string | null;
   sort: number;
@@ -327,6 +349,7 @@ export interface ProjectTask {
   assigneeName?: string | null;
   projectName?: string | null;
   stageName?: string | null;
+  children?: ProjectTask[];
 }
 
 /** 项目动态 / 操作日志 */

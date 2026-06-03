@@ -115,6 +115,18 @@ export function NavGroup({ title, items }: NavGroupProps) {
 }
 
 /**
+ * Recursively flatten a collapsible's items into leaf links. Used by the
+ * collapsed-rail dropdown, which renders a flat list and cannot nest.
+ */
+function flattenNavLinks(items: (NavLink | NavCollapsible)[]): NavLink[] {
+  return items.flatMap((it) =>
+    'items' in it && Array.isArray(it.items)
+      ? flattenNavLinks(it.items)
+      : [it as NavLink]
+  )
+}
+
+/**
  * Navigation badge component
  */
 function NavBadge({ children }: { children: ReactNode }) {
@@ -169,7 +181,6 @@ function SidebarMenuCollapsible({
   item: NavCollapsible
   href: string
 }) {
-  const { setOpenMobile } = useSidebar()
   const translate = useMenuTranslate()
   // 检查当前路径是否匹配子菜单项
   const isSubItemActive = checkIsActive(href, item)
@@ -208,31 +219,92 @@ function SidebarMenuCollapsible({
       <CollapsibleContent className='CollapsibleContent'>
         <SidebarMenuSub>
           {item.items.map((subItem) => (
-            <SidebarMenuSubItem key={subItem.title}>
-              <SidebarMenuSubButton
-                isActive={checkIsActive(href, subItem)}
-                render={
-                  subItem.external ? (
-                    <a
-                      href={subItem.url}
-                      target='_blank'
-                      rel='noopener noreferrer'
-                      onClick={() => setOpenMobile(false)}
-                    />
-                  ) : (
-                    <Link href={subItem.url} onClick={() => setOpenMobile(false)} />
-                  )
-                }
-              >
-                {subItem.icon && <subItem.icon className='shrink-0' />}
-                <span className='min-w-0 flex-1 truncate group-data-[collapsible=icon]:hidden'>{translate(subItem.title)}</span>
-                {subItem.badge && <NavBadge>{subItem.badge}</NavBadge>}
-              </SidebarMenuSubButton>
-            </SidebarMenuSubItem>
+            <SidebarMenuSubNode
+              key={subItem.title}
+              item={subItem}
+              href={href}
+            />
           ))}
         </SidebarMenuSub>
       </CollapsibleContent>
     </Collapsible>
+  )
+}
+
+/**
+ * Renders a single node inside a collapsible sub-menu. Leaf links render as
+ * sub-buttons; nodes that themselves carry children render as a nested
+ * collapsible, enabling 3+ level deep menus.
+ */
+function SidebarMenuSubNode({
+  item,
+  href,
+}: {
+  item: NavLink | NavCollapsible
+  href: string
+}) {
+  const { setOpenMobile } = useSidebar()
+  const translate = useMenuTranslate()
+  const isNested = 'items' in item && Array.isArray(item.items)
+
+  const isSubItemActive = checkIsActive(href, item)
+  const [isOpen, setIsOpen] = useState(() => isSubItemActive)
+  useEffect(() => {
+    if (isSubItemActive) setIsOpen(true)
+  }, [isSubItemActive])
+
+  if (isNested) {
+    const collapsible = item as NavCollapsible
+    return (
+      <Collapsible
+        open={isOpen}
+        onOpenChange={setIsOpen}
+        className='group/subcollapsible'
+        render={<SidebarMenuSubItem />}
+      >
+        <CollapsibleTrigger
+          className='group/subcollapsible-trigger'
+          render={<SidebarMenuSubButton />}
+        >
+          {collapsible.icon && <collapsible.icon className='shrink-0' />}
+          <span className='min-w-0 flex-1 truncate group-data-[collapsible=icon]:hidden'>{translate(collapsible.title)}</span>
+          {collapsible.badge && <NavBadge>{collapsible.badge}</NavBadge>}
+          <ChevronRight className='ms-auto size-4 shrink-0 transition-transform duration-200 group-data-[panel-open]/subcollapsible-trigger:rotate-90 group-data-[collapsible=icon]:hidden' />
+        </CollapsibleTrigger>
+        <CollapsibleContent className='CollapsibleContent'>
+          <SidebarMenuSub>
+            {collapsible.items.map((child) => (
+              <SidebarMenuSubNode key={child.title} item={child} href={href} />
+            ))}
+          </SidebarMenuSub>
+        </CollapsibleContent>
+      </Collapsible>
+    )
+  }
+
+  const leaf = item as NavLink
+  return (
+    <SidebarMenuSubItem>
+      <SidebarMenuSubButton
+        isActive={checkIsActive(href, leaf)}
+        render={
+          leaf.external ? (
+            <a
+              href={leaf.url}
+              target='_blank'
+              rel='noopener noreferrer'
+              onClick={() => setOpenMobile(false)}
+            />
+          ) : (
+            <Link href={leaf.url} onClick={() => setOpenMobile(false)} />
+          )
+        }
+      >
+        {leaf.icon && <leaf.icon className='shrink-0' />}
+        <span className='min-w-0 flex-1 truncate group-data-[collapsible=icon]:hidden'>{translate(leaf.title)}</span>
+        {leaf.badge && <NavBadge>{leaf.badge}</NavBadge>}
+      </SidebarMenuSubButton>
+    </SidebarMenuSubItem>
   )
 }
 
@@ -276,7 +348,7 @@ function SidebarMenuCollapsedDropdown({
               {translate(item.title)} {item.badge ? `(${item.badge})` : ''}
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            {item.items.map((sub) => (
+            {flattenNavLinks(item.items).map((sub) => (
               <DropdownMenuItem
                 key={`${sub.title}-${sub.url}`}
                 render={

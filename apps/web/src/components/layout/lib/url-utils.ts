@@ -54,6 +54,11 @@ export function checkIsActive(
     // Check if any sub-item matches
     if (
       items.some((i) => {
+        // Recurse into nested collapsibles (3+ level menus) so an active
+        // deep page still marks its ancestor directories as active.
+        if (i && 'items' in i && Array.isArray(i.items)) {
+          return checkIsActive(href, i as NavItem)
+        }
         if (!i?.url) return false
         const subItemUrl = urlToString(i.url)
         if (!subItemUrl) return false

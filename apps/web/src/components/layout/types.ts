@@ -16,7 +16,7 @@ export type NavLink = BaseNavItem & {
 }
 
 export type NavCollapsible = BaseNavItem & {
-  items: (BaseNavItem & { url: string; external?: boolean })[]
+  items: (NavLink | NavCollapsible)[]
   url?: never
   type?: never
 }

@@ -44,6 +44,13 @@ export class ProjectTaskController {
     return this.taskService.myTaskStats();
   }
 
+  @Get("gantt")
+  @RequirePermissions("project:task:list")
+  @ApiOperation({ summary: "甘特图任务树（按项目）" })
+  gantt(@Query("projectId", ParseIntPipe) projectId: number) {
+    return this.taskService.gantt(projectId);
+  }
+
   @Get()
   @RequirePermissions("project:task:list")
   @ApiOperation({ summary: "分页查询任务列表" })

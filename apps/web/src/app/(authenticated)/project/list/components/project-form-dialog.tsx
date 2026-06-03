@@ -22,7 +22,10 @@ import {
 } from "@/components/ui/dialog"
 import { DateTimePicker } from "@/components/ui/date-time-picker"
 import { useDict } from "@/hooks/use-dict"
+import { useQuery } from "@tanstack/react-query"
+import { projectGroupApi } from "@/lib/api"
 import type { SysUser } from "@/types/system"
+import type { ProjectGroup } from "@/types/project"
 
 export interface ProjectFormData {
   projectNo: string
@@ -31,6 +34,7 @@ export interface ProjectFormData {
   priority: number
   status: number
   ownerId: number | null
+  groupId: number | null
   description: string
   planStart: string
   planEnd: string
@@ -62,6 +66,10 @@ export function ProjectFormDialog({
   const { dict: typeDict } = useDict("project_type")
   const { dict: priorityDict } = useDict("project_priority")
   const { dict: statusDict } = useDict("project_status")
+  const { data: groups = [] } = useQuery<ProjectGroup[]>({
+    queryKey: ["project-group-flat"],
+    queryFn: () => projectGroupApi.list(),
+  })
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -144,6 +152,27 @@ export function ProjectFormDialog({
               </Select>
             </div>
           )}
+          <div className="space-y-1.5">
+            <Label>{t("menuTitles.projectGroup")}</Label>
+            <Select
+              value={formData.groupId != null ? String(formData.groupId) : "none"}
+              onValueChange={(v: string | null) =>
+                setFormData((p) => ({ ...p, groupId: v && v !== "none" ? Number(v) : null }))
+              }
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder={t("project.placeholder.select")} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">{t("project.group.root")}</SelectItem>
+                {groups.map((g) => (
+                  <SelectItem key={g.id} value={String(g.id)}>
+                    {g.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
           <div className="space-y-1.5">
             <Label>{t("project.fields.owner")}</Label>
             <Select

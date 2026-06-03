@@ -592,10 +592,35 @@ model SysSmsLog {
 // ============================================================================
 
 /// 项目主表
+/// 项目分组 / 分类（自引用树，用于对项目台账做层级归类）
+model ProjectGroup {
+  id        Int      @id @default(autoincrement())
+  parentId  Int? // 上级分组（null 为顶级）
+  name      String // 分组名称
+  sort      Int      @default(0)
+  remark    String?
+  createBy  Int?
+  updateBy  Int?
+  deleted   Int      @default(0)
+  tenantId  Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  parent   ProjectGroup?  @relation("ProjectGroupTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children ProjectGroup[] @relation("ProjectGroupTree")
+  projects Project[]
+
+  @@index([parentId])
+  @@index([tenantId])
+  @@index([deleted])
+  @@schema("project")
+}
+
 model Project {
   id          Int       @id @default(autoincrement())
   projectNo   String // 项目编号（租户内唯一，由 service 校验）
   name        String // 项目名称
+  groupId     Int? // 所属分组（ProjectGroup.id）
   projectType String? // 项目类型（字典 project_type）
   priority    Int       @default(2) // 优先级：1低 2中 3高 4紧急
   status      Int       @default(0) // 状态流：0草稿 1进行中 2已完成 3已关闭
@@ -615,6 +640,7 @@ model Project {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
+  group      ProjectGroup?     @relation(fields: [groupId], references: [id], onDelete: SetNull)
   members    ProjectMember[]
   stages     ProjectStage[]
   tasks      ProjectTask[]
@@ -622,6 +648,7 @@ model Project {
 
   @@index([status])
   @@index([ownerId])
+  @@index([groupId])
   @@index([tenantId])
   @@index([deleted])
   @@schema("project")
@@ -684,13 +711,16 @@ model ProjectTask {
   id          Int       @id @default(autoincrement())
   projectId   Int
   stageId     Int?
+  parentId    Int? // 上级任务（任务树，null 为顶级）
+  taskType    Int       @default(2) // 任务类型：1任务组(分组线) 2任务(线) 3里程碑(点)
   title       String
   description String?
   assigneeId  Int? // 任务负责人
   priority    Int       @default(2) // 1低 2中 3高 4紧急
   status      Int       @default(0) // 0待处理 1进行中 2已完成 3已关闭
   progress    Int       @default(0) // 完成度 0-100
-  dueDate     DateTime? // 截止时间
+  planStart   DateTime? // 计划开始（甘特图起点）
+  dueDate     DateTime? // 截止时间（甘特图终点 / 里程碑节点）
   finishedAt  DateTime? // 完成时间
   sort        Int       @default(0)
   remark      String?
@@ -701,11 +731,14 @@ model ProjectTask {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
-  project Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  stage   ProjectStage? @relation(fields: [stageId], references: [id], onDelete: SetNull)
+  project  Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  stage    ProjectStage? @relation(fields: [stageId], references: [id], onDelete: SetNull)
+  parent   ProjectTask?  @relation("ProjectTaskTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children ProjectTask[] @relation("ProjectTaskTree")
 
   @@index([projectId])
   @@index([stageId])
+  @@index([parentId])
   @@index([assigneeId])
   @@index([status])
   @@index([tenantId])

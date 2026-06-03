@@ -38,6 +38,7 @@ export class ProjectTaskService extends BaseCrudService {
     if (query.stageId !== undefined) where.stageId = query.stageId;
     if (query.assigneeId !== undefined) where.assigneeId = query.assigneeId;
     if (query.status !== undefined) where.status = query.status;
+    if (query.taskType !== undefined) where.taskType = query.taskType;
     if (query.title) where.title = { contains: query.title };
 
     const result = await this.paginate({
@@ -105,21 +106,51 @@ export class ProjectTaskService extends BaseCrudService {
     return enriched;
   }
 
+  // 甘特图：返回某项目下完整任务树（含负责人姓名），按 sort 排序，供前端按 planStart~dueDate 渲染
+  async gantt(projectId: number) {
+    await this.ensureProject(projectId);
+    const rows = await this.prisma.projectTask.findMany({
+      where: { projectId },
+      orderBy: [{ sort: "asc" }, { id: "asc" }],
+    });
+    const enriched = (await this.enrichTasks(
+      rows as Array<Record<string, unknown>>,
+    )) as Array<Record<string, unknown>>;
+
+    const map = new Map<number, Record<string, unknown> & { children: unknown[] }>();
+    enriched.forEach((t) => map.set(t.id as number, { ...t, children: [] }));
+
+    const roots: Array<Record<string, unknown>> = [];
+    map.forEach((node) => {
+      const parentId = node.parentId as number | null;
+      if (parentId != null && map.has(parentId)) {
+        (map.get(parentId)!.children as unknown[]).push(node);
+      } else {
+        roots.push(node);
+      }
+    });
+    return roots;
+  }
+
   // 创建任务：写入后重算阶段/项目进度，并通知负责人
   async create(dto: CreateTaskDto) {
     await this.ensureProject(dto.projectId);
     if (dto.stageId) await this.ensureStage(dto.stageId, dto.projectId);
+    if (dto.parentId) await this.ensureParent(dto.parentId, dto.projectId);
 
     const task = await this.prisma.projectTask.create({
       data: {
         projectId: dto.projectId,
         stageId: dto.stageId ?? null,
+        parentId: dto.parentId ?? null,
+        taskType: dto.taskType ?? 2,
         title: dto.title,
         description: dto.description ?? null,
         assigneeId: dto.assigneeId ?? null,
         priority: dto.priority ?? 2,
         status: dto.status ?? 0,
         progress: dto.progress ?? 0,
+        planStart: dto.planStart ? new Date(dto.planStart) : null,
         dueDate: dto.dueDate ? new Date(dto.dueDate) : null,
         sort: dto.sort ?? 0,
         remark: dto.remark ?? null,
@@ -146,17 +177,24 @@ export class ProjectTaskService extends BaseCrudService {
   async update(id: number, dto: UpdateTaskDto) {
     const old = await this.findOneOrThrow<{ projectId: number; stageId: number | null; assigneeId: number | null; title: string }>(id);
     if (dto.stageId) await this.ensureStage(dto.stageId, old.projectId);
+    if (dto.parentId !== undefined && dto.parentId !== null) {
+      if (dto.parentId === id) throw new BadRequestException("上级任务不能是自身");
+      await this.ensureParent(dto.parentId, old.projectId);
+    }
 
     const task = await this.prisma.projectTask.update({
       where: { id },
       data: {
         stageId: dto.stageId,
+        parentId: dto.parentId,
+        taskType: dto.taskType,
         title: dto.title,
         description: dto.description,
         assigneeId: dto.assigneeId,
         priority: dto.priority,
         status: dto.status,
         progress: dto.progress,
+        planStart: dto.planStart ? new Date(dto.planStart) : undefined,
         dueDate: dto.dueDate ? new Date(dto.dueDate) : undefined,
         sort: dto.sort,
         remark: dto.remark,
@@ -274,6 +312,13 @@ export class ProjectTaskService extends BaseCrudService {
     const stage = await this.prisma.projectStage.findUnique({ where: { id: stageId } });
     if (!stage || stage.projectId !== projectId) {
       throw new BadRequestException("阶段不存在或不属于该项目");
+    }
+  }
+
+  private async ensureParent(parentId: number, projectId: number) {
+    const parent = await this.prisma.projectTask.findUnique({ where: { id: parentId } });
+    if (!parent || parent.projectId !== projectId) {
+      throw new BadRequestException("上级任务不存在或不属于该项目");
     }
   }
 }

@@ -17,6 +17,23 @@ import {
 } from '@/components/ui/command'
 import { getNavGroupsForPath } from './layout/lib/sidebar-view-registry'
 import { ScrollArea } from './ui/scroll-area'
+import type { NavItem } from './layout/types'
+
+// 将一个（可能多级嵌套的）导航项递归展开为所有可跳转叶子，crumb 记录层级路径
+function flattenLeaves(
+  item: NavItem,
+  prefix = ''
+): { url: string; crumb: string }[] {
+  if ('url' in item && item.url) {
+    const crumb = prefix ? `${prefix} / ${item.title}` : item.title
+    return [{ url: item.url, crumb }]
+  }
+  if ('items' in item && item.items) {
+    const next = prefix ? `${prefix} / ${item.title}` : item.title
+    return item.items.flatMap((child) => flattenLeaves(child, next))
+  }
+  return []
+}
 
 export function CommandMenu() {
   const { t } = useTranslation()
@@ -47,14 +64,14 @@ export function CommandMenu() {
             <CommandEmpty>{t('common.status.noResultsFound')}</CommandEmpty>
             {navGroups.map((group) => (
               <CommandGroup key={group.id || group.title} heading={group.title}>
-                {group.items.map((navItem, i) => {
+                {group.items.flatMap((navItem, i) => {
                   if (navItem.url)
                     return (
                       <CommandItem
                         key={`${navItem.url}-${i}`}
                         value={navItem.title}
                         onSelect={() => {
-                          runCommand(() => router.push(navItem.url))
+                          runCommand(() => router.push(navItem.url as string))
                         }}
                       >
                         <div className='flex size-4 items-center justify-center'>
@@ -64,18 +81,19 @@ export function CommandMenu() {
                       </CommandItem>
                     )
 
-                  return navItem.items?.map((subItem, i) => (
+                  // 递归展开多级目录下的所有可跳转叶子页面
+                  return flattenLeaves(navItem).map((leaf, j) => (
                     <CommandItem
-                      key={`${navItem.title}-${subItem.url}-${i}`}
-                      value={`${navItem.title}-${subItem.url}`}
+                      key={`${navItem.title}-${leaf.url}-${i}-${j}`}
+                      value={`${navItem.title}-${leaf.crumb}`}
                       onSelect={() => {
-                        runCommand(() => router.push(subItem.url))
+                        runCommand(() => router.push(leaf.url))
                       }}
                     >
                       <div className='flex size-4 items-center justify-center'>
                         <ArrowRight className='text-muted-foreground/80 size-2' />
                       </div>
-                      {navItem.title} <ChevronRight /> {subItem.title}
+                      {navItem.title} <ChevronRight /> {leaf.crumb}
                     </CommandItem>
                   ))
                 })}
