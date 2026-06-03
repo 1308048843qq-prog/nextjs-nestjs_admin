@@ -1,18 +1,23 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
+import { ProjectDerivedService } from "./derived.service";
 
 /**
  * 决策版（数据分析层）只读聚合服务。
  * 不新增数据模型，纯粹聚合 Phase 1~4 已有的项目/任务/风险/工时/预算/成本数据。
+ * 实际成本统一取派生口径：人力成本(工时×费率) + 非人力实际支出。
  * 所有查询经由 PrismaService 的 $extends 拦截器自动注入租户隔离与逻辑删除过滤。
  */
 @Injectable()
 export class ProjectAnalyticsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly derived: ProjectDerivedService,
+  ) {}
 
   /** 项目总览：项目/任务/风险/工时/成本的全局计数 */
   async overview() {
-    const [projects, tasks, overdueTasks, risks, hoursAgg, costAgg, budgetAgg] = await Promise.all([
+    const [projects, tasks, overdueTasks, risks, hoursAgg, costAgg, budgetAgg, labor] = await Promise.all([
       this.prisma.project.groupBy({ by: ["status"], _count: { _all: true } }),
       this.prisma.projectTask.groupBy({ by: ["status"], _count: { _all: true } }),
       this.prisma.projectTask.count({
@@ -22,6 +27,7 @@ export class ProjectAnalyticsService {
       this.prisma.projectTimelog.aggregate({ _sum: { hours: true } }),
       this.prisma.projectCost.aggregate({ _sum: { amount: true } }),
       this.prisma.projectBudget.aggregate({ _sum: { amount: true } }),
+      this.derived.globalLaborCost(),
     ]);
 
     const projectStatus = this.fillCounts(projects, "status", 4);
@@ -52,7 +58,9 @@ export class ProjectAnalyticsService {
       },
       cost: {
         totalHours: hoursAgg._sum.hours ?? 0,
-        totalCost: costAgg._sum.amount ?? 0,
+        laborCost: labor.total,
+        expenseCost: costAgg._sum.amount ?? 0,
+        totalCost: Math.round((labor.total + (costAgg._sum.amount ?? 0)) * 100) / 100,
         totalBudget: budgetAgg._sum.amount ?? 0,
       },
     };
@@ -127,24 +135,29 @@ export class ProjectAnalyticsService {
     };
   }
 
-  /** 成本分析：预算 vs 成本 + 按类别 */
+  /** 成本分析：预算 vs 实际成本(人力折算 + 非人力支出) + 按类别 */
   async costAnalysis(projectId?: number) {
     const where: Record<string, unknown> = {};
     if (projectId) where.projectId = projectId;
-    const [budgetAgg, costAgg, costByCategory] = await Promise.all([
+    const [budgetAgg, expenseAgg, expenseByCategory, labor] = await Promise.all([
       this.prisma.projectBudget.aggregate({ where, _sum: { amount: true } }),
       this.prisma.projectCost.aggregate({ where, _sum: { amount: true } }),
       this.prisma.projectCost.groupBy({ by: ["category"], where, _sum: { amount: true } }),
+      projectId ? this.derived.laborCost(projectId) : this.derived.globalLaborCost(),
     ]);
     const totalBudget = budgetAgg._sum.amount ?? 0;
-    const totalCost = costAgg._sum.amount ?? 0;
+    const laborCost = labor.total;
+    const expenseCost = expenseAgg._sum.amount ?? 0;
+    const totalCost = Math.round((laborCost + expenseCost) * 100) / 100;
     return {
       totalBudget,
+      laborCost,
+      expenseCost,
       totalCost,
-      variance: totalBudget - totalCost,
+      variance: Math.round((totalBudget - totalCost) * 100) / 100,
       usageRate: totalBudget > 0 ? Math.round((totalCost / totalBudget) * 100) : 0,
       overBudget: totalCost > totalBudget,
-      byCategory: costByCategory.map((x) => ({
+      byCategory: expenseByCategory.map((x) => ({
         category: x.category ?? "未分类",
         amount: x._sum.amount ?? 0,
       })),
@@ -179,19 +192,18 @@ export class ProjectAnalyticsService {
     });
     if (!project) return null;
 
-    const [taskTotal, overdue, highRisk, budgetAgg, costAgg] = await Promise.all([
+    const [taskTotal, overdue, highRisk, costSummary] = await Promise.all([
       this.prisma.projectTask.count({ where: { projectId } }),
       this.prisma.projectTask.count({
         where: { projectId, dueDate: { lt: new Date() }, status: { in: [0, 1] } },
       }),
       this.prisma.projectRisk.count({ where: { projectId, level: { in: [3, 4] }, status: { in: [0, 1] } } }),
-      this.prisma.projectBudget.aggregate({ where: { projectId }, _sum: { amount: true } }),
-      this.prisma.projectCost.aggregate({ where: { projectId }, _sum: { amount: true } }),
+      this.derived.costSummary(projectId),
     ]);
 
     const overdueRate = taskTotal > 0 ? overdue / taskTotal : 0;
-    const totalBudget = budgetAgg._sum.amount ?? 0;
-    const totalCost = costAgg._sum.amount ?? 0;
+    const totalBudget = costSummary.totalBudget;
+    const totalCost = costSummary.actualCost;
     const usageRate = totalBudget > 0 ? totalCost / totalBudget : 0;
 
     // 扣分项

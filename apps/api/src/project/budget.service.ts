@@ -2,6 +2,7 @@ import { Injectable, BadRequestException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 import { BaseCrudService } from "../common/services/base-crud.service";
 import { ProjectActivityService } from "./activity.service";
+import { ProjectDerivedService } from "./derived.service";
 import { CreateBudgetDto, UpdateBudgetDto, QueryBudgetDto } from "./dto/budget.dto";
 
 @Injectable()
@@ -9,6 +10,7 @@ export class ProjectBudgetService extends BaseCrudService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly activity: ProjectActivityService,
+    private readonly derived: ProjectDerivedService,
   ) {
     super();
   }
@@ -74,16 +76,18 @@ export class ProjectBudgetService extends BaseCrudService {
     return { id };
   }
 
-  /** 预算 vs 实际成本汇总（成本偏差分析） */
+  /** 预算 vs 实际成本汇总（实际成本取派生口径：人力折算 + 非人力支出） */
   async summary(projectId: number) {
-    const [budgetAgg, costAgg] = await Promise.all([
-      this.prisma.projectBudget.aggregate({ where: { projectId }, _sum: { amount: true } }),
-      this.prisma.projectCost.aggregate({ where: { projectId }, _sum: { amount: true } }),
-    ]);
-    const totalBudget = budgetAgg._sum.amount ?? 0;
-    const totalCost = costAgg._sum.amount ?? 0;
-    const variance = totalBudget - totalCost;
-    const usageRate = totalBudget > 0 ? Math.round((totalCost / totalBudget) * 100) : 0;
-    return { projectId, totalBudget, totalCost, variance, usageRate, overBudget: totalCost > totalBudget };
+    const s = await this.derived.costSummary(projectId);
+    return {
+      projectId,
+      totalBudget: s.totalBudget,
+      laborCost: s.laborCost,
+      expenseCost: s.expenseCost,
+      totalCost: s.actualCost,
+      variance: s.variance,
+      usageRate: s.executionRate,
+      overBudget: s.overBudget,
+    };
   }
 }

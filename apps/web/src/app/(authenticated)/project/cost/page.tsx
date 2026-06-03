@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { Badge } from "@/components/ui/badge"
 import {
   Table,
   TableBody,
@@ -43,7 +44,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Plus, Pencil, Trash2 } from "lucide-react"
-import type { ProjectCost, ProjectBudget } from "@/types/project"
+import type { ProjectCost, ProjectBudget, ProjectCostSummary } from "@/types/project"
 import { ControlShell } from "../_control/control-shell"
 
 interface CostForm {
@@ -64,6 +65,15 @@ const defaultForm: CostForm = {
   remark: "",
 }
 
+function MetricCard({ label, value, accent }: { label: string; value: string | number; accent?: string }) {
+  return (
+    <div className="bg-card rounded-lg border px-4 py-3">
+      <div className="text-muted-foreground text-xs">{label}</div>
+      <div className={`mt-1 text-lg font-semibold ${accent ?? ""}`}>{value}</div>
+    </div>
+  )
+}
+
 export default function ProjectCostPage() {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
@@ -75,13 +85,20 @@ export default function ProjectCostPage() {
   const [form, setForm] = useState<CostForm>(defaultForm)
   const [deleting, setDeleting] = useState<ProjectCost | null>(null)
 
+  // 派生实际成本汇总（人力工时折算 + 非人力支出 vs 预算）
+  const { data: summary } = useQuery<ProjectCostSummary>({
+    queryKey: ["project-cost-summary", projectId],
+    queryFn: () => projectCostApi.summary(projectId as number),
+    enabled: !!projectId,
+  })
+
+  // 非人力实际支出（基础录入）
   const { data: result } = useQuery({
     queryKey: ["project-costs", projectId],
     queryFn: () => projectCostApi.list({ projectId, page: 1, pageSize: 500 }),
     enabled: !!projectId,
   })
   const items: ProjectCost[] = result?.items || []
-  const totalCost: number = result?.totalCost ?? 0
 
   const { data: budgetResult } = useQuery({
     queryKey: ["project-budgets-options", projectId],
@@ -91,6 +108,11 @@ export default function ProjectCostPage() {
   const budgets: ProjectBudget[] = budgetResult?.items || []
   const budgetName = (id?: number | null) =>
     id ? budgets.find((b) => b.id === id)?.name || "-" : "-"
+
+  const invalidate = () => {
+    queryClient.invalidateQueries({ queryKey: ["project-costs", projectId] })
+    queryClient.invalidateQueries({ queryKey: ["project-cost-summary", projectId] })
+  }
 
   const saveMutation = useMutation({
     mutationFn: () => {
@@ -108,7 +130,7 @@ export default function ProjectCostPage() {
     onSuccess: () => {
       toast.success(editing ? t("project.msg.updateSuccess") : t("project.msg.createSuccess"))
       setFormOpen(false)
-      queryClient.invalidateQueries({ queryKey: ["project-costs", projectId] })
+      invalidate()
     },
     onError: (err: any) =>
       toast.error(err?.response?.data?.message || t("common.updateFail")),
@@ -119,7 +141,7 @@ export default function ProjectCostPage() {
     onSuccess: () => {
       toast.success(t("common.deleteSuccess"))
       setDeleting(null)
-      queryClient.invalidateQueries({ queryKey: ["project-costs", projectId] })
+      invalidate()
     },
     onError: (err: any) =>
       toast.error(err?.response?.data?.message || t("common.deleteFail")),
@@ -149,68 +171,132 @@ export default function ProjectCostPage() {
       projectId={projectId}
       onProjectChange={setProjectId}
       toolbar={
+        projectId &&
         hasPermission("project:cost:add") && (
           <Button size="sm" onClick={openCreate}>
             <Plus className="mr-1 h-4 w-4" />
-            {t("project.cost.add")}
+            {t("project.cost.addExpense")}
           </Button>
         )
       }
     >
-      <div className="bg-card mb-3 flex items-center gap-2 rounded-lg border px-4 py-3 text-sm">
-        <span className="text-muted-foreground">{t("project.cost.totalCost")}:</span>
-        <span className="font-semibold">{totalCost}</span>
-      </div>
-      <div className="bg-card rounded-lg border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t("project.cost.fields.name")}</TableHead>
-              <TableHead>{t("project.cost.fields.category")}</TableHead>
-              <TableHead>{t("project.cost.fields.amount")}</TableHead>
-              <TableHead>{t("project.cost.fields.budget")}</TableHead>
-              <TableHead>{t("project.cost.fields.costDate")}</TableHead>
-              <TableHead className="text-right">{t("common.operation")}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {items.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={6} className="text-muted-foreground h-24 text-center">
-                  {t("common.noData")}
-                </TableCell>
-              </TableRow>
-            ) : (
-              items.map((c) => (
-                <TableRow key={c.id}>
-                  <TableCell className="font-medium">{c.name}</TableCell>
-                  <TableCell>{c.category || "-"}</TableCell>
-                  <TableCell>{c.amount}</TableCell>
-                  <TableCell>{budgetName(c.budgetId)}</TableCell>
-                  <TableCell>{c.costDate ? c.costDate.slice(0, 10) : "-"}</TableCell>
-                  <TableCell className="text-right">
-                    {hasPermission("project:cost:edit") && (
-                      <Button variant="ghost" size="icon" onClick={() => openEdit(c)}>
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                    )}
-                    {hasPermission("project:cost:remove") && (
-                      <Button variant="ghost" size="icon" onClick={() => setDeleting(c)}>
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    )}
-                  </TableCell>
+      {!projectId ? (
+        <div className="bg-card text-muted-foreground rounded-lg border px-4 py-10 text-center text-sm">
+          {t("project.cost.selectProjectFirst")}
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {/* 派生实际成本汇总卡片 */}
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+            <MetricCard label={t("project.cost.laborCost")} value={summary?.laborCost ?? 0} />
+            <MetricCard label={t("project.cost.expenseCost")} value={summary?.expenseCost ?? 0} />
+            <MetricCard label={t("project.cost.actualCost")} value={summary?.actualCost ?? 0} />
+            <MetricCard label={t("project.cost.totalBudget")} value={summary?.totalBudget ?? 0} />
+            <MetricCard
+              label={t("project.cost.variance")}
+              value={summary?.variance ?? 0}
+              accent={(summary?.variance ?? 0) < 0 ? "text-red-600" : "text-emerald-600"}
+            />
+            <MetricCard
+              label={t("project.cost.executionRate")}
+              value={`${summary?.executionRate ?? 0}%`}
+              accent={summary?.overBudget ? "text-red-600" : undefined}
+            />
+          </div>
+
+          {/* 人力成本明细（工时 × 费率，自动折算，只读） */}
+          <div className="bg-card rounded-lg border">
+            <div className="flex items-center justify-between border-b px-4 py-2">
+              <span className="text-sm font-medium">{t("project.cost.laborBreakdown")}</span>
+              <span className="text-muted-foreground text-xs">{t("project.cost.laborHint")}</span>
+            </div>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("project.cost.fields.member")}</TableHead>
+                  <TableHead>{t("project.cost.fields.hours")}</TableHead>
+                  <TableHead>{t("project.cost.fields.rate")}</TableHead>
+                  <TableHead className="text-right">{t("project.cost.fields.laborAmount")}</TableHead>
                 </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </div>
+              </TableHeader>
+              <TableBody>
+                {(summary?.laborByUser?.length ?? 0) === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={4} className="text-muted-foreground h-20 text-center">
+                      {t("common.noData")}
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  summary!.laborByUser.map((u) => (
+                    <TableRow key={u.userId}>
+                      <TableCell className="font-medium">{u.userName || `#${u.userId}`}</TableCell>
+                      <TableCell>{u.hours}</TableCell>
+                      <TableCell>{u.rate}</TableCell>
+                      <TableCell className="text-right font-medium">{u.cost}</TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+
+          {/* 非人力实际支出（基础录入：差旅/采购等） */}
+          <div className="bg-card rounded-lg border">
+            <div className="flex items-center justify-between border-b px-4 py-2">
+              <span className="text-sm font-medium">{t("project.cost.expenseList")}</span>
+              <Badge variant="secondary" className="text-xs">{t("project.cost.expenseEditable")}</Badge>
+            </div>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("project.cost.fields.name")}</TableHead>
+                  <TableHead>{t("project.cost.fields.category")}</TableHead>
+                  <TableHead>{t("project.cost.fields.amount")}</TableHead>
+                  <TableHead>{t("project.cost.fields.budget")}</TableHead>
+                  <TableHead>{t("project.cost.fields.costDate")}</TableHead>
+                  <TableHead className="text-right">{t("common.operation")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {items.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={6} className="text-muted-foreground h-20 text-center">
+                      {t("common.noData")}
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  items.map((c) => (
+                    <TableRow key={c.id}>
+                      <TableCell className="font-medium">{c.name}</TableCell>
+                      <TableCell>{c.category || "-"}</TableCell>
+                      <TableCell>{c.amount}</TableCell>
+                      <TableCell>{budgetName(c.budgetId)}</TableCell>
+                      <TableCell>{c.costDate ? c.costDate.slice(0, 10) : "-"}</TableCell>
+                      <TableCell className="text-right">
+                        {hasPermission("project:cost:edit") && (
+                          <Button variant="ghost" size="icon" onClick={() => openEdit(c)}>
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                        )}
+                        {hasPermission("project:cost:remove") && (
+                          <Button variant="ghost" size="icon" onClick={() => setDeleting(c)}>
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </div>
+      )}
 
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>{editing ? t("project.cost.edit") : t("project.cost.add")}</DialogTitle>
+            <DialogTitle>{editing ? t("project.cost.editExpense") : t("project.cost.addExpense")}</DialogTitle>
           </DialogHeader>
           <div className="grid gap-4 py-2">
             <div className="grid gap-2">

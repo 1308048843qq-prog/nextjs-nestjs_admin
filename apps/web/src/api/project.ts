@@ -202,16 +202,10 @@ export const projectTimelogApi = {
     api.delete(`/api/project/timelog/${id}`).then(unwrap),
 }
 
-/** 资源投入 + 人员负载 */
+/** 资源利用率 + 人员负载（只读派生，由任务分配 + 工时填报推算） */
 export const projectResourceApi = {
-  list: (params?: Record<string, unknown>) =>
-    api.get('/api/project/resource', { params }).then(unwrap),
-  create: (data: Record<string, unknown>) =>
-    api.post('/api/project/resource', data).then(unwrap),
-  update: (id: number, data: Record<string, unknown>) =>
-    api.put(`/api/project/resource/${id}`, data).then(unwrap),
-  remove: (id: number) =>
-    api.delete(`/api/project/resource/${id}`).then(unwrap),
+  utilization: (projectId: number) =>
+    api.get('/api/project/resource/utilization', { params: { projectId } }).then(unwrap),
   load: () => api.get('/api/project/resource/load').then(unwrap),
 }
 
@@ -229,7 +223,7 @@ export const projectBudgetApi = {
     api.get('/api/project/budget/summary', { params: { projectId } }).then(unwrap),
 }
 
-/** 项目成本 */
+/** 项目成本：非人力实际支出录入(基础) + 实际成本汇总(派生只读) */
 export const projectCostApi = {
   list: (params?: Record<string, unknown>) =>
     api.get('/api/project/cost', { params }).then(unwrap),
@@ -239,6 +233,8 @@ export const projectCostApi = {
     api.put(`/api/project/cost/${id}`, data).then(unwrap),
   remove: (id: number) =>
     api.delete(`/api/project/cost/${id}`).then(unwrap),
+  summary: (projectId: number) =>
+    api.get('/api/project/cost/summary', { params: { projectId } }).then(unwrap),
 }
 
 // ── 五期（决策版 / 数据分析） ────────────────────────────────

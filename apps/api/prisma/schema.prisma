@@ -661,6 +661,7 @@ model ProjectMember {
   projectId Int
   userId    Int
   roleType  Int      @default(2) // 项目角色：1负责人 2成员 3观察者
+  costRate  Float    @default(0) // 人员费率（元/工时，基础录入），实际人力成本 = 工时 × 费率
   joinedAt  DateTime @default(now())
   createBy  Int?
   updateBy  Int?

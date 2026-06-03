@@ -1133,18 +1133,35 @@
       "title": "评论"
     },
     "cost": {
+      "actualCost": "实际成本",
       "add": "添加费用",
+      "addExpense": "新增费用",
       "edit": "编辑费用",
+      "editExpense": "编辑费用",
+      "executionRate": "执行率",
+      "expenseCost": "非人工费用",
+      "expenseEditable": "手动录入",
+      "expenseList": "非人工费用",
       "fields": {
         "amount": "金额",
         "budget": "关联预算",
         "category": "类别",
         "costDate": "费用日期",
+        "hours": "工时",
+        "laborAmount": "金额",
+        "member": "成员",
         "name": "项目名称",
+        "rate": "费率",
         "remark": "备注"
       },
+      "laborBreakdown": "人工成本明细",
+      "laborCost": "人工成本",
+      "laborHint": "自动计算：已记录工时 × 成员成本费率",
       "noBudget": "未关联预算",
-      "totalCost": "总成本"
+      "selectProjectFirst": "请先选择项目以查看计算得出的成本指标。",
+      "totalBudget": "总预算",
+      "totalCost": "总成本",
+      "variance": "差异"
     },
     "deleteConfirm": "确定要删除项目“{{name}}”吗？",
     "deleteTitle": "删除项目",
@@ -1247,6 +1264,8 @@
     "member": {
       "add": "添加成员",
       "addDesc": "选择用户并分配项目角色。",
+      "costRate": "成本费率",
+      "costRateHint": "每工作小时成本（用于人工成本核算）",
       "joinedAt": "加入时间",
       "role": "角色",
       "setOwner": "设为所有者",
@@ -1256,16 +1275,21 @@
       "createSuccess": "创建成功",
       "memberAdded": "成员已添加",
       "ownerSet": "负责人设置成功",
+      "rateUpdated": "成本费率已更新",
       "statusUpdated": "状态已更新",
       "taskStatusUpdated": "任务状态已更新",
       "updateSuccess": "更新成功"
     },
     "personnelLoad": {
+      "derivedHint": "基于跨项目任务分配和工时记录生成（只读）。",
       "fields": {
+        "activeTasks": "进行中的任务",
+        "pendingTasks": "待处理任务",
         "projectCount": "项目",
         "projects": "项目列表",
         "status": "状态",
         "totalAllocation": "总分配",
+        "totalHours": "已记录工时",
         "user": "成员"
       },
       "normal": "正常",
@@ -1287,11 +1311,20 @@
     },
     "resource": {
       "add": "添加资源",
+      "derivedHint": "利用率由任务分配和工时记录生成（只读）。成本费率由项目成员维护。",
       "edit": "编辑资源",
       "fields": {
         "allocationPct": "分配百分比",
+        "assignedTasks": "已分配任务",
+        "costRate": "成本费率",
+        "doneTasks": "已完成",
         "endDate": "结束日期",
+        "hours": "已记录工时",
+        "laborCost": "人工成本",
+        "openTasks": "待处理任务",
+        "overdueTasks": "逾期",
         "roleName": "角色",
+        "roleType": "角色",
         "startDate": "开始日期",
         "user": "成员"
       }

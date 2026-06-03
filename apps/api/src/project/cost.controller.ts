@@ -11,6 +11,7 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import { ProjectCostService } from "./cost.service";
+import { ProjectDerivedService } from "./derived.service";
 import { CreateCostDto, UpdateCostDto, QueryCostDto } from "./dto/cost.dto";
 import { JwtAuthGuard } from "../common/guards/jwt-auth.guard";
 import { PermissionsGuard } from "../common/guards/permissions.guard";
@@ -22,11 +23,21 @@ import { ApiTags, ApiOperation, ApiBearerAuth } from "@nestjs/swagger";
 @UseGuards(JwtAuthGuard, PermissionsGuard)
 @Controller("project/cost")
 export class ProjectCostController {
-  constructor(private readonly service: ProjectCostService) {}
+  constructor(
+    private readonly service: ProjectCostService,
+    private readonly derived: ProjectDerivedService,
+  ) {}
+
+  @Get("summary")
+  @RequirePermissions("project:cost:list")
+  @ApiOperation({ summary: "实际成本汇总（人力自动折算 + 非人力支出 vs 预算偏差，只读派生）" })
+  summary(@Query("projectId", ParseIntPipe) projectId: number) {
+    return this.derived.costSummary(projectId);
+  }
 
   @Get()
   @RequirePermissions("project:cost:list")
-  @ApiOperation({ summary: "成本分页列表" })
+  @ApiOperation({ summary: "非人力实际支出分页列表（基础录入）" })
   findAll(@Query() query: QueryCostDto) {
     return this.service.list(query);
   }

@@ -1,4 +1,4 @@
-import { IsInt, IsOptional, IsIn } from "class-validator";
+import { IsInt, IsOptional, IsIn, IsNumber, Min } from "class-validator";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 
 export class CreateProjectMemberDto {
@@ -15,11 +15,24 @@ export class CreateProjectMemberDto {
   @IsInt()
   @IsIn([1, 2, 3])
   roleType?: number = 2;
+
+  @ApiPropertyOptional({ description: "人员费率（元/工时，用于实际人力成本推算）", example: 0 })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  costRate?: number;
 }
 
 export class UpdateProjectMemberDto {
-  @ApiProperty({ description: "项目角色：1负责人 2成员 3观察者", enum: [1, 2, 3] })
+  @ApiPropertyOptional({ description: "项目角色：1负责人 2成员 3观察者", enum: [1, 2, 3] })
+  @IsOptional()
   @IsInt()
   @IsIn([1, 2, 3])
-  roleType: number;
+  roleType?: number;
+
+  @ApiPropertyOptional({ description: "人员费率（元/工时）", example: 0 })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  costRate?: number;
 }
