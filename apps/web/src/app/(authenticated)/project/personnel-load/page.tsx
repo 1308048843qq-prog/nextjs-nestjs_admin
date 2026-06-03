@@ -32,12 +32,17 @@ export default function ProjectPersonnelLoadPage() {
       <SectionPageLayout.Title icon={PageIcon}>{pageTitle}</SectionPageLayout.Title>
       <SectionPageLayout.Content>
         <div className="bg-card rounded-lg border">
+          <div className="text-muted-foreground border-b px-4 py-2 text-xs">
+            {t("project.personnelLoad.derivedHint")}
+          </div>
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>{t("project.personnelLoad.fields.user")}</TableHead>
                 <TableHead>{t("project.personnelLoad.fields.projectCount")}</TableHead>
-                <TableHead className="w-64">{t("project.personnelLoad.fields.totalAllocation")}</TableHead>
+                <TableHead className="w-56">{t("project.personnelLoad.fields.activeTasks")}</TableHead>
+                <TableHead>{t("project.personnelLoad.fields.pendingTasks")}</TableHead>
+                <TableHead>{t("project.personnelLoad.fields.totalHours")}</TableHead>
                 <TableHead>{t("project.personnelLoad.fields.projects")}</TableHead>
                 <TableHead>{t("project.personnelLoad.fields.status")}</TableHead>
               </TableRow>
@@ -45,7 +50,7 @@ export default function ProjectPersonnelLoadPage() {
             <TableBody>
               {items.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={5} className="text-muted-foreground h-24 text-center">
+                  <TableCell colSpan={7} className="text-muted-foreground h-24 text-center">
                     {t("common.noData")}
                   </TableCell>
                 </TableRow>
@@ -56,10 +61,12 @@ export default function ProjectPersonnelLoadPage() {
                     <TableCell>{row.projectCount}</TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
-                        <Progress value={Math.min(row.totalAllocation, 100)} className="h-2" />
-                        <span className="w-12 text-right text-sm">{row.totalAllocation}%</span>
+                        <Progress value={Math.min(row.activeTasks * 20, 100)} className="h-2" />
+                        <span className="w-8 text-right text-sm">{row.activeTasks}</span>
                       </div>
                     </TableCell>
+                    <TableCell>{row.pendingTasks}</TableCell>
+                    <TableCell>{row.totalHours}</TableCell>
                     <TableCell className="max-w-xs truncate text-sm">
                       {row.projects.join("、") || "-"}
                     </TableCell>

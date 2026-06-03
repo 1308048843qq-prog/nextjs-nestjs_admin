@@ -35,10 +35,10 @@ import { ProjectChangeService } from "./change.service";
 import { ProjectApprovalService } from "./approval.service";
 import { ProjectAcceptanceService } from "./acceptance.service";
 import { ProjectTimelogService } from "./timelog.service";
-import { ProjectResourceService } from "./resource.service";
 import { ProjectBudgetService } from "./budget.service";
 import { ProjectCostService } from "./cost.service";
 import { ProjectAnalyticsService } from "./analytics.service";
+import { ProjectDerivedService } from "./derived.service";
 
 @Module({
   imports: [
@@ -82,10 +82,10 @@ import { ProjectAnalyticsService } from "./analytics.service";
     ProjectApprovalService,
     ProjectAcceptanceService,
     ProjectTimelogService,
-    ProjectResourceService,
     ProjectBudgetService,
     ProjectCostService,
     ProjectAnalyticsService,
+    ProjectDerivedService,
   ],
   exports: [ProjectService],
 })

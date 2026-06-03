@@ -1133,18 +1133,35 @@
       "title": "Comments"
     },
     "cost": {
+      "actualCost": "Actual Cost",
       "add": "Add Cost",
+      "addExpense": "Add Expense",
       "edit": "Edit Cost",
+      "editExpense": "Edit Expense",
+      "executionRate": "Execution Rate",
+      "expenseCost": "Non-labor Expense",
+      "expenseEditable": "Manual entry",
+      "expenseList": "Non-labor Expenses",
       "fields": {
         "amount": "Amount",
         "budget": "Linked Budget",
         "category": "Category",
         "costDate": "Cost Date",
+        "hours": "Hours",
+        "laborAmount": "Amount",
+        "member": "Member",
         "name": "Item Name",
+        "rate": "Rate",
         "remark": "Remark"
       },
+      "laborBreakdown": "Labor Cost Breakdown",
+      "laborCost": "Labor Cost",
+      "laborHint": "Auto-calculated: logged hours x member cost rate",
       "noBudget": "No linked budget",
-      "totalCost": "Total Cost"
+      "selectProjectFirst": "Select a project to view derived cost metrics.",
+      "totalBudget": "Total Budget",
+      "totalCost": "Total Cost",
+      "variance": "Variance"
     },
     "deleteConfirm": "Are you sure you want to delete project \"{{name}}\"?",
     "deleteTitle": "Delete Project",
@@ -1247,6 +1264,8 @@
     "member": {
       "add": "Add Member",
       "addDesc": "Select a user and assign a project role.",
+      "costRate": "Cost Rate",
+      "costRateHint": "Cost per work hour (for labor cost derivation)",
       "joinedAt": "Joined At",
       "role": "Role",
       "setOwner": "Set as Owner",
@@ -1256,16 +1275,21 @@
       "createSuccess": "Created successfully",
       "memberAdded": "Member added",
       "ownerSet": "Owner set successfully",
+      "rateUpdated": "Cost rate updated",
       "statusUpdated": "Status updated",
       "taskStatusUpdated": "Task status updated",
       "updateSuccess": "Updated successfully"
     },
     "personnelLoad": {
+      "derivedHint": "Derived from task assignments and timelogs across projects (read-only).",
       "fields": {
+        "activeTasks": "In-progress Tasks",
+        "pendingTasks": "Pending Tasks",
         "projectCount": "Projects",
         "projects": "Project List",
         "status": "Status",
         "totalAllocation": "Total Allocation",
+        "totalHours": "Logged Hours",
         "user": "Member"
       },
       "normal": "Normal",
@@ -1287,11 +1311,20 @@
     },
     "resource": {
       "add": "Add Resource",
+      "derivedHint": "Utilization is derived from task assignments and timelogs (read-only). Cost rate is maintained on project members.",
       "edit": "Edit Resource",
       "fields": {
         "allocationPct": "Allocation %",
+        "assignedTasks": "Assigned Tasks",
+        "costRate": "Cost Rate",
+        "doneTasks": "Done",
         "endDate": "End Date",
+        "hours": "Logged Hours",
+        "laborCost": "Labor Cost",
+        "openTasks": "Open Tasks",
+        "overdueTasks": "Overdue",
         "roleName": "Role",
+        "roleType": "Role",
         "startDate": "Start Date",
         "user": "Member"
       }

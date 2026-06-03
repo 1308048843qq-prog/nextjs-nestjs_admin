@@ -20,11 +20,12 @@ export type {
   ProjectApproval,
   ProjectAcceptance,
   ProjectTimelog,
-  ProjectResource,
+  ProjectResourceUtilization,
   ProjectPersonnelLoad,
   ProjectBudget,
   ProjectBudgetSummary,
   ProjectCost,
+  ProjectCostSummary,
   MyTaskStats,
   PageResult,
 } from "@repo/shared"

@@ -297,6 +297,7 @@ export interface ProjectMember {
   projectId: number;
   userId: number;
   roleType: number;
+  costRate: number; // 人员费率（元/工时，基础录入），实际人力成本 = 工时 × 费率
   joinedAt: string;
   createdAt: string;
   updatedAt: string;
@@ -523,27 +524,29 @@ export interface ProjectTimelog {
   userIdName?: string | null;
 }
 
-/** 资源投入 / 人员分配 */
-export interface ProjectResource {
-  id: number;
-  projectId: number;
+/** 资源利用率行（由任务分配 + 工时填报派生，只读） */
+export interface ProjectResourceUtilization {
   userId: number;
-  roleName?: string | null;
-  allocationPct: number;
-  startDate?: string | null;
-  endDate?: string | null;
-  remark?: string | null;
-  createdAt: string;
-  updatedAt: string;
-  userIdName?: string | null;
+  userName?: string | null;
+  roleType: number;
+  costRate: number;
+  assignedTasks: number;
+  openTasks: number;
+  overdueTasks: number;
+  doneTasks: number;
+  hours: number;
+  laborCost: number;
 }
 
-/** 人员负载（跨项目汇总） */
+/** 人员负载（跨项目按人聚合 进行中/待办任务，派生只读） */
 export interface ProjectPersonnelLoad {
   userId: number;
   userName?: string | null;
-  totalAllocation: number;
   projectCount: number;
+  activeTasks: number;
+  pendingTasks: number;
+  overdueTasks: number;
+  totalHours: number;
   projects: string[];
   overloaded: boolean;
 }
@@ -560,14 +563,37 @@ export interface ProjectBudget {
   updatedAt: string;
 }
 
-/** 预算 vs 成本偏差汇总 */
+/** 预算 vs 实际成本偏差汇总（实际成本 = 人力折算 + 非人力支出） */
 export interface ProjectBudgetSummary {
   projectId: number;
   totalBudget: number;
+  laborCost: number;
+  expenseCost: number;
   totalCost: number;
   variance: number;
   usageRate: number;
   overBudget: boolean;
+}
+
+/** 实际成本汇总（人力工时折算 + 非人力支出 vs 预算，派生只读） */
+export interface ProjectCostSummary {
+  projectId: number;
+  laborCost: number;
+  expenseCost: number;
+  actualCost: number;
+  totalBudget: number;
+  variance: number;
+  executionRate: number;
+  overBudget: boolean;
+  laborByUser: {
+    userId: number;
+    userName?: string | null;
+    hours: number;
+    rate: number;
+    cost: number;
+  }[];
+  expenseByCategory: { category?: string | null; amount: number }[];
+  budgetByCategory: { category?: string | null; amount: number }[];
 }
 
 /** 项目成本记录 */

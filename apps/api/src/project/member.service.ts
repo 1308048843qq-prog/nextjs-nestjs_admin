@@ -58,6 +58,7 @@ export class ProjectMemberService extends BaseCrudService {
         projectId: dto.projectId,
         userId: dto.userId,
         roleType: dto.roleType ?? 2,
+        costRate: dto.costRate ?? 0,
       },
     });
 
@@ -75,9 +76,12 @@ export class ProjectMemberService extends BaseCrudService {
   // 修改成员项目角色
   async update(id: number, dto: UpdateProjectMemberDto) {
     const member = await this.findOneOrThrow<{ projectId: number }>(id);
+    const data: Record<string, unknown> = {};
+    if (dto.roleType !== undefined) data.roleType = dto.roleType;
+    if (dto.costRate !== undefined) data.costRate = dto.costRate;
     const updated = await this.prisma.projectMember.update({
       where: { id },
-      data: { roleType: dto.roleType },
+      data,
     });
     await this.activity.record({
       projectId: member.projectId,
